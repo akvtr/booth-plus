@@ -34,6 +34,8 @@ button[aria-pressed='true'] {
   border-color: var(--bp-color-brand);
   background: var(--bp-color-brand);
   color: #fff;
+  /* Keeps white text on its own color in dark mode. */
+  filter: var(--bp-dark-restore-filter, none);
 }
 
 .mark {
@@ -43,4 +45,10 @@ button[aria-pressed='true'] {
   color: #fff;
   font-size: 10px;
   line-height: 16px;
+  filter: var(--bp-dark-restore-filter, none);
+}
+
+/* The pressed button is restored as a whole; restoring the mark again would invert it back. */
+button[aria-pressed='true'] .mark {
+  filter: none;
 }
