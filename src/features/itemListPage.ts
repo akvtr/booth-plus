@@ -38,7 +38,6 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
     compatibleAvatarsFor: (itemId) => avatarCompatibility.compatibleAvatarsFor(itemId),
     sidePanel,
   });
-  const menuItems = [...ngFilter.menuItems];
   void recordSeenItem(location.href);
 
   const stopObserving = observeCards(document.body, (card) => {
@@ -46,7 +45,7 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
     itemBadges.handleCard(card);
     saleGlow.handleCard(card);
     avatarCompatibility.handleCard(card);
-    attachCardMenu(card, menuItems);
+    attachCardMenu(card, ngFilter.menuItems);
     quickPreview.handleCard(card);
   });
   const unmountMenu = mountExtensionMenu({ countExcluded: () => ngFilter.countExcluded() });
