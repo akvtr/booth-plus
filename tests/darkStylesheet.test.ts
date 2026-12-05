@@ -66,6 +66,9 @@ it('names the color role of each property', () => {
   expect(roleOfProperty('--charcoal-text4')).toBe('text');
   expect(roleOfProperty('--charcoal-border-default')).toBe('border');
   expect(roleOfProperty('--charcoal-brand-press')).toBeNull();
+  expect(roleOfProperty('--shop-theme-contents-color')).toBe('background');
+  expect(roleOfProperty('--shop-theme-link-color')).toBe('text');
+  expect(roleOfProperty('--shop-theme-price-color')).toBeNull();
   expect(roleOfProperty('box-shadow')).toBe('border');
   expect(roleOfProperty('--tw-shadow')).toBe('border');
   expect(roleOfProperty('width')).toBeNull();

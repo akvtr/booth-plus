@@ -39,8 +39,9 @@ export function roleOfProperty(name: string): ColorRole | null {
     if (PALETTE_DEFINITION.test(name)) return null;
     // charcoal's older semantic tokens hold literal colors and are named after their use.
     // Tailwind keeps gradient colors in --tw-gradient-from, --tw-gradient-to and --tw-gradient-stops.
-    if (/background|surface|container|bg|gradient/.test(name)) return 'background';
-    if (/text|icon/.test(name)) return 'text';
+    // Shop themes paint their content panels and item cards with --shop-theme-contents-color.
+    if (/background|surface|container|contents|bg|gradient/.test(name)) return 'background';
+    if (/text|icon|link/.test(name)) return 'text';
     // Tailwind keeps shadow colors in --tw-shadow and --tw-shadow-color.
     if (/border|divider|shadow/.test(name)) return 'border';
     return null;
