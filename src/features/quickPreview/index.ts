@@ -2,6 +2,7 @@ import type { ItemCard } from '@/src/booth/card';
 import { ItemNotFoundError, type ItemJson } from '@/src/booth/itemJson';
 import type { OwnedAvatar } from '@/src/storage/ownedAvatars';
 import { MESSAGES } from '@/src/ui/messages';
+import { createImageViewer } from './imageViewer';
 import { buildPreviewContent, PREVIEW_TITLE_ID, type Gallery } from './previewContent';
 import dialogStyles from './quickPreview.css?inline';
 import './quickPreviewButton.css';
@@ -55,6 +56,7 @@ function previewIcon(): SVGSVGElement {
 export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
   // Kept for the page view: reopening a preview should not ask BOOTH again.
   const items = new Map<number, Promise<ItemJson>>();
+  const imageViewer = createImageViewer();
   let hoveredCard: ItemCard | null = null;
   let dialog: { host: HTMLElement; backdrop: HTMLElement; body: HTMLElement; close: HTMLButtonElement } | null =
     null;
@@ -144,7 +146,11 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
     try {
       const item = await loadItem(card.id);
       if (request !== openCount) return;
-      const content = buildPreviewContent(item, options.compatibleAvatarsFor(card.id));
+      const originals = item.images.map((image) => image.original);
+      const content = buildPreviewContent(item, options.compatibleAvatarsFor(card.id), (index) =>
+        // The preview follows the enlarged picture, so closing the viewer leaves it on the same one.
+        imageViewer.open(originals, index, (shown) => content.gallery.show(shown)),
+      );
       body.replaceChildren(content.root);
       gallery = content.gallery;
     } catch (error) {
@@ -233,6 +239,7 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
       closePreview();
       document.removeEventListener('keydown', onKeydown);
       dialog?.host.remove();
+      imageViewer.dispose();
       dialog = null;
     },
   };
