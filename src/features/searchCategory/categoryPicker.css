@@ -1,0 +1,130 @@
+/* Rendered inside a shadow root placed in BOOTH's search form; design tokens are inherited from the page. */
+:host {
+  all: initial;
+  /* Sits inside the input's right end, left of BOOTH's search button (24px wide, 8px from the edge). */
+  position: absolute;
+  top: 50%;
+  right: 36px;
+  transform: translateY(-50%);
+  /* Above BOOTH's search suggestions, which share the header. */
+  z-index: var(--bp-z-card-ui);
+  display: block;
+  font-family: inherit;
+  color: var(--bp-color-text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 200px;
+  height: 24px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--bp-color-search-border);
+  border-radius: 12px;
+  background: var(--bp-color-surface);
+  color: var(--bp-color-text);
+  font: inherit;
+  font-size: var(--bp-font-size-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pill:hover,
+.pill[aria-expanded='true'] {
+  background: var(--bp-color-hover);
+}
+
+.pill-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.5;
+  color: var(--bp-color-text-sub);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 280px;
+  /* Leaves the page below the sticky header in view on short windows. */
+  max-height: min(560px, calc(100vh - var(--bp-header-height) - 24px));
+  overflow-y: auto;
+  padding: 6px 0;
+  border: 1px solid var(--bp-color-border);
+  border-radius: 8px;
+  background: var(--bp-color-surface);
+  box-shadow: var(--bp-shadow);
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.heading {
+  padding: 8px 14px 4px;
+  color: var(--bp-color-text-sub);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.separator {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--bp-color-border);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 14px 0 24px;
+  border: none;
+  background: transparent;
+  color: var(--bp-color-text);
+  font: inherit;
+  font-size: var(--bp-font-size-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover,
+.option:focus-visible {
+  background: var(--bp-color-hover);
+  outline: none;
+}
+
+.option-label {
+  flex: 1;
+}
+
+.check {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+  color: var(--bp-color-brand);
+  visibility: hidden;
+}
+
+.option[aria-checked='true'] .check {
+  visibility: visible;
+}
