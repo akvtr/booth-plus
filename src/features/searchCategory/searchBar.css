@@ -1,14 +1,16 @@
 /*
- * Reshapes BOOTH's header search box into a rounded pill, a little wider than BOOTH's own.
- * BOOTH sets these with Tailwind's important utilities, so each rule needs !important and a more
- * specific selector.
+ * Reshapes BOOTH's header search box into a rounded pill, widened to make room for the category
+ * picker. BOOTH sets these with Tailwind's important utilities, so each rule needs !important and
+ * a more specific selector.
  */
 :root {
-  /* BOOTH's own widths (600px and 450px) plus room for longer keywords. */
+  /* BOOTH's own widths (600px and 450px) plus room for the picker. */
   --bp-search-box-max-width: 760px;
   --bp-search-form-max-width: 610px;
   /* Half of BOOTH's 32px box height, which makes the ends round. */
   --bp-search-radius: 16px;
+  /* BOOTH's own right padding, which keeps the text clear of its search button. */
+  --bp-search-button-space: 40px;
 }
 
 div.item-search-box {
@@ -21,6 +23,7 @@ div.item-search-box > form.item-search {
 
 div.item-search-box > form.item-search input {
   border-radius: var(--bp-search-radius) 0 0 var(--bp-search-radius) !important;
+  padding-right: calc(var(--bp-search-button-space) + var(--bp-search-category-width, 0px)) !important;
 }
 
 /* BOOTH's detailed search button, which closes the box on the right. */
