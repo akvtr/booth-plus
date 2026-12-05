@@ -3,7 +3,7 @@ import { AVATAR_CATEGORY_ID, ItemNotFoundError, type ItemJson } from '@/src/boot
 import { checkOwnedAvatars } from '@/src/features/ownedItems/avatarDetection';
 import { LIBRARY_REQUEST_INTERVAL_MS } from '@/src/features/ownedItems/librarySync';
 import type { AvatarSummary } from '@/src/storage/items';
-import { findUncheckedIds, listDetectedAvatars } from '@/src/storage/ownedAvatars';
+import { findUncheckedIds, listDetectedAvatars, mergeOwnedAvatars, parseAvatarInput } from '@/src/storage/ownedAvatars';
 
 const CLOTHING_CATEGORY_ID = 209;
 
@@ -50,4 +50,17 @@ it('finds unchecked owned items and lists avatars still owned', () => {
   const results = { 1: { id: 1, name: 'Plum' }, 2: null, 9: { id: 9, name: 'Sold off' } };
   expect(findUncheckedIds(owned, results)).toEqual([3]);
   expect(listDetectedAvatars(owned, results)).toEqual([{ id: 1, name: 'Plum' }]);
+});
+
+it('reads an avatar id from a bare id or an item url', () => {
+  expect(parseAvatarInput(' 7770415 ')).toBe(7770415);
+  expect(parseAvatarInput('https://booth.pm/ja/items/7770415')).toBe(7770415);
+  expect(parseAvatarInput('Plum')).toBeNull();
+});
+
+it('merges manual avatars over detected ones', () => {
+  expect(mergeOwnedAvatars([{ id: 1, name: 'A' }, { id: 2, name: 'B' }], [{ id: 2, name: 'B2' }])).toEqual([
+    { id: 2, name: 'B2', isManual: true },
+    { id: 1, name: 'A', isManual: false },
+  ]);
 });

@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { ngRulesItem } from '@/src/storage/items';
+import { avatarCheckResultsItem, manualAvatarsItem, ngRulesItem, ownedItemsItem } from '@/src/storage/items';
 import { addExcludedShop } from '@/src/storage/ngRules';
 import { mountExtensionMenu } from '@/src/ui/extensionMenu';
 
@@ -13,6 +13,7 @@ let unmount: () => void = () => {};
 beforeEach(() => fakeBrowser.reset());
 afterEach(() => {
   unmount();
+  vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
 
@@ -81,4 +82,43 @@ it('moves from floating into the search box once it is rendered', async () => {
 
   expect(host.parentElement).toBe(searchBox);
   expect(host.classList.contains('bp-floating')).toBe(false);
+});
+
+async function submitAvatar(shadow: ShadowRoot, value: string): Promise<void> {
+  const input = shadow.querySelector<HTMLInputElement>('.avatar-form input')!;
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+  shadow.querySelector<HTMLFormElement>('.avatar-form')!.requestSubmit();
+  await flush();
+}
+
+it('lists detected avatars and adds, rejects and removes manual ones', async () => {
+  await ownedItemsItem.setValue({ bought: [1], gift: [], free: [] });
+  await avatarCheckResultsItem.setValue({ 1: { id: 1, name: 'Detected' } });
+  const fetchMock = vi.fn(async (url: string) =>
+    url.includes('/items/7770415.json')
+      ? new Response(JSON.stringify({ id: 7770415, name: 'Plum' }))
+      : new Response('', { status: 404 }),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  expect(shadow.querySelector('.avatar-source')).not.toBeNull();
+
+  await submitAvatar(shadow, 'not an item');
+  expect(shadow.querySelector('.error')).not.toBeNull();
+
+  await submitAvatar(shadow, 'https://komado.booth.pm/items/7770415');
+  expect(await manualAvatarsItem.getValue()).toEqual([{ id: 7770415, name: 'Plum' }]);
+  expect(shadow.querySelector('.error')).toBeNull();
+
+  await submitAvatar(shadow, '999');
+  expect(shadow.querySelector('.error')!.textContent).toBe('商品が見つかりませんでした');
+  expect(shadow.querySelector<HTMLInputElement>('.avatar-form input')!.value).toBe('999');
+
+  const avatarItems = [...shadow.querySelectorAll('.avatar-form ~ ul li')];
+  expect(avatarItems.map((item) => item.querySelector('a')!.textContent)).toEqual(['Plum', 'Detected']);
+  avatarItems[0]!.querySelector<HTMLButtonElement>('.link-button')!.click();
+  await flush();
+  expect(await manualAvatarsItem.getValue()).toEqual([]);
 });

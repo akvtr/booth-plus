@@ -1,8 +1,11 @@
+import { fetchItemJson, ItemNotFoundError } from '@/src/booth/itemJson';
 import { HEADER } from '@/src/booth/selectors';
-import { LIBRARY_URL, shopUrl } from '@/src/booth/urls';
+import { getLanguage, itemPageUrl, LIBRARY_URL, shopUrl } from '@/src/booth/urls';
 import { compileKeyword } from '@/src/features/ngFilter/matcher';
 import {
+  avatarCheckResultsItem,
   librarySyncedAtItem,
+  manualAvatarsItem,
   ngRulesItem,
   ownedItemsItem,
   settingsItem,
@@ -15,6 +18,13 @@ import {
   removeExcludedKeyword,
   removeExcludedShop,
 } from '@/src/storage/ngRules';
+import {
+  addManualAvatar,
+  listDetectedAvatars,
+  mergeOwnedAvatars,
+  parseAvatarInput,
+  removeManualAvatar,
+} from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './extensionMenu.css?inline';
@@ -69,15 +79,32 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   let keywordError = '';
   // Survives re-renders so a rejected pattern can be corrected instead of retyped.
   let keywordDraft = '';
+  let avatarError = '';
+  let avatarDraft = '';
+
+  async function addAvatarById(id: number): Promise<void> {
+    try {
+      const item = await fetchItemJson(id, getLanguage(location.pathname));
+      avatarError = '';
+      avatarDraft = '';
+      await addManualAvatar({ id, name: item.name });
+    } catch (error) {
+      avatarError = error instanceof ItemNotFoundError ? MESSAGES.avatarNotFound : MESSAGES.avatarFetchFailed;
+    }
+    void render();
+  }
 
   async function render(): Promise<void> {
-    const [settings, rules, shopNames, ownedItems, librarySyncedAt] = await Promise.all([
-      settingsItem.getValue(),
-      ngRulesItem.getValue(),
-      shopDisplayNamesItem.getValue(),
-      ownedItemsItem.getValue(),
-      librarySyncedAtItem.getValue(),
-    ]);
+    const [settings, rules, shopNames, ownedItems, librarySyncedAt, avatarCheckResults, manualAvatars] =
+      await Promise.all([
+        settingsItem.getValue(),
+        ngRulesItem.getValue(),
+        shopDisplayNamesItem.getValue(),
+        ownedItemsItem.getValue(),
+        librarySyncedAtItem.getValue(),
+        avatarCheckResultsItem.getValue(),
+        manualAvatarsItem.getValue(),
+      ]);
 
     const header = element('div', { className: 'panel-header' }, [
       element('span', { className: 'panel-title', textContent: MESSAGES.extensionMenuLabel }),
@@ -190,7 +217,57 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       }),
     ]);
 
-    panel.replaceChildren(header, modeSection, shopSection, keywordSection, badgeSection);
+    const avatars = mergeOwnedAvatars(listDetectedAvatars(ownedItems, avatarCheckResults), manualAvatars);
+    const avatarInput = element('input', {
+      type: 'text',
+      placeholder: MESSAGES.avatarInputPlaceholder,
+      value: avatarDraft,
+    });
+    avatarInput.addEventListener('input', () => {
+      avatarDraft = avatarInput.value;
+    });
+    const avatarForm = element('form', { className: 'avatar-form' }, [
+      avatarInput,
+      element('button', { type: 'submit', textContent: MESSAGES.addAvatar }),
+    ]);
+    avatarForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (avatarInput.value.trim() === '') return;
+      const id = parseAvatarInput(avatarInput.value);
+      if (id === null) {
+        avatarError = MESSAGES.invalidAvatarInput;
+        void render();
+        return;
+      }
+      void addAvatarById(id);
+    });
+    const avatarSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.ownedAvatarsHeading(avatars.length) }),
+      avatarForm,
+      ...(avatarError ? [element('p', { className: 'error', textContent: avatarError })] : []),
+      avatars.length
+        ? element(
+            'ul',
+            {},
+            avatars.map((avatar) =>
+              element('li', {}, [
+                element('a', {
+                  href: itemPageUrl(avatar.id),
+                  target: '_blank',
+                  rel: 'noopener',
+                  title: avatar.name,
+                  textContent: avatar.name,
+                }),
+                avatar.isManual
+                  ? linkButton(MESSAGES.removeAvatar, () => void removeManualAvatar(avatar.id))
+                  : element('span', { className: 'avatar-source', textContent: MESSAGES.detectedAvatarSource }),
+              ]),
+            ),
+          )
+        : element('p', { className: 'empty', textContent: MESSAGES.noOwnedAvatars }),
+    ]);
+
+    panel.replaceChildren(header, modeSection, shopSection, keywordSection, badgeSection, avatarSection);
   }
 
   function setOpen(open: boolean): void {
@@ -214,6 +291,8 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   };
   const unwatchRules = ngRulesItem.watch(rerenderIfOpen);
   const unwatchSettings = settingsItem.watch(rerenderIfOpen);
+  const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
+  const unwatchAvatarCheckResults = avatarCheckResultsItem.watch(rerenderIfOpen);
 
   function place(): void {
     const searchBox = document.querySelector<HTMLElement>(HEADER.searchBox);
@@ -252,6 +331,8 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     document.removeEventListener('keydown', onKeydown);
     unwatchRules();
     unwatchSettings();
+    unwatchManualAvatars();
+    unwatchAvatarCheckResults();
     host.remove();
   };
 }
