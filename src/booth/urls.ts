@@ -25,6 +25,10 @@ export function parseItemId(url: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
+export function shopUrl(subdomain: string): string {
+  return `https://${subdomain}.booth.pm/`;
+}
+
 export function itemPageUrl(id: number, language: BoothLanguage = DEFAULT_LANGUAGE): string {
   return `${BOOTH_ORIGIN}/${language}/items/${id}`;
 }

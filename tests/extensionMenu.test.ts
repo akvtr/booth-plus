@@ -1,0 +1,69 @@
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { ngRulesItem } from '@/src/storage/items';
+import { addExcludedShop } from '@/src/storage/ngRules';
+import { mountExtensionMenu } from '@/src/ui/extensionMenu';
+
+const flush = async () => {
+  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+let unmount: () => void = () => {};
+
+beforeEach(() => fakeBrowser.reset());
+afterEach(() => {
+  unmount();
+  document.body.innerHTML = '';
+});
+
+function menuShadow(): ShadowRoot {
+  return document.querySelector('booth-plus-menu')!.shadowRoot!;
+}
+
+async function openMenu(): Promise<ShadowRoot> {
+  const shadow = menuShadow();
+  shadow.querySelector<HTMLButtonElement>('.toggle')!.click();
+  await flush();
+  return shadow;
+}
+
+it('floats when the header search box is absent', () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const host = document.querySelector('booth-plus-menu')!;
+  expect(host.parentElement).toBe(document.body);
+  expect(host.classList.contains('bp-floating')).toBe(true);
+});
+
+it('lists excluded shops and the page count, and removes a shop', async () => {
+  await addExcludedShop('badshop', 'Bad Shop');
+  unmount = mountExtensionMenu({ countExcluded: () => 3 });
+  const shadow = await openMenu();
+
+  expect(shadow.querySelector('.panel-summary')!.textContent).toContain('3');
+  expect(shadow.querySelector('li a')!.textContent).toBe('Bad Shop');
+
+  shadow.querySelector<HTMLButtonElement>('li .link-button')!.click();
+  await flush();
+  expect((await ngRulesItem.getValue()).shopSubdomains).toEqual([]);
+});
+
+it('adds valid keywords and rejects invalid regex while keeping the input', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+
+  const submit = async (value: string) => {
+    const input = shadow.querySelector<HTMLInputElement>('.keyword-form input')!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    shadow.querySelector<HTMLFormElement>('.keyword-form')!.requestSubmit();
+    await flush();
+  };
+
+  await submit('/[/');
+  expect(shadow.querySelector('.error')).not.toBeNull();
+  expect(shadow.querySelector<HTMLInputElement>('.keyword-form input')!.value).toBe('/[/');
+
+  await submit('AI生成');
+  expect((await ngRulesItem.getValue()).keywords).toEqual(['AI生成']);
+  expect(shadow.querySelector('.error')).toBeNull();
+});
