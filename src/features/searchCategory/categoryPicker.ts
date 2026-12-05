@@ -1,5 +1,5 @@
 import { HEADER } from '@/src/booth/selectors';
-import { createShadowHost, svgIcon } from '@/src/ui/dom';
+import { createShadowHost, keepPlaced, svgIcon } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import {
   ALL_CATEGORIES,
@@ -158,26 +158,14 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
   }
 
   showSelection();
-  place();
-  // BOOTH renders the header with React: the form can appear after us or be re-rendered without
-  // our host. Re-place in either case, at most once per frame.
-  let placeScheduled = false;
-  const mutationObserver = new MutationObserver(() => {
-    if (host.isConnected || placeScheduled) return;
-    placeScheduled = true;
-    requestAnimationFrame(() => {
-      placeScheduled = false;
-      place();
-    });
-  });
-  mutationObserver.observe(document.body, { childList: true, subtree: true });
+  const stopPlacing = keepPlaced(place, () => host.isConnected);
 
   return {
     get selected() {
       return selected;
     },
     remove() {
-      mutationObserver.disconnect();
+      stopPlacing();
       resizeObserver.disconnect();
       document.removeEventListener('click', onDocumentClick);
       host.parentElement?.style.removeProperty(WIDTH_PROPERTY);

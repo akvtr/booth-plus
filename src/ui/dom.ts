@@ -9,6 +9,26 @@ export function element<K extends keyof HTMLElementTagNameMap>(
   return created;
 }
 
+/**
+ * Calls place now, and again whenever the page changes while isPlaced() is false, at most once per
+ * frame. BOOTH renders its header with React, which can mount after us or re-render without our element.
+ * Returns a function that stops watching the page.
+ */
+export function keepPlaced(place: () => void, isPlaced: () => boolean): () => void {
+  place();
+  let placeScheduled = false;
+  const observer = new MutationObserver(() => {
+    if (isPlaced() || placeScheduled) return;
+    placeScheduled = true;
+    requestAnimationFrame(() => {
+      placeScheduled = false;
+      place();
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
 /** Creates a decorative SVG icon from path definitions; the control around it carries the accessible name. */

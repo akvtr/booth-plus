@@ -37,7 +37,7 @@ import {
   type OwnedAvatar,
 } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
-import { createShadowHost, element } from '@/src/ui/dom';
+import { createShadowHost, element, keepPlaced } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './extensionMenu.css?inline';
 
@@ -498,25 +498,13 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     }
   }
 
-  place();
-  // BOOTH renders the header with React: the search box can appear after us (we start floating)
-  // or be re-rendered without our host. Re-place in either case, at most once per frame.
-  let placeScheduled = false;
-  const observer = new MutationObserver(() => {
-    const inSearchBox = host.isConnected && !host.classList.contains(FLOATING_CLASS);
-    if (inSearchBox || placeScheduled) return;
-    placeScheduled = true;
-    requestAnimationFrame(() => {
-      placeScheduled = false;
-      place();
-    });
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
+  // While floating, keep looking for the search box, which can appear after us.
+  const stopPlacing = keepPlaced(place, () => host.isConnected && !host.classList.contains(FLOATING_CLASS));
   const onResize = () => place();
   window.addEventListener('resize', onResize);
 
   return () => {
-    observer.disconnect();
+    stopPlacing();
     window.removeEventListener('resize', onResize);
     document.removeEventListener('click', onDocumentClick);
     document.removeEventListener('keydown', onKeydown);
