@@ -3,6 +3,7 @@ import { HEADER } from '@/src/booth/selectors';
 import { getLanguage, itemPageUrl, LIBRARY_URL, shopUrl } from '@/src/booth/urls';
 import { compileKeyword } from '@/src/features/ngFilter/matcher';
 import {
+  avatarDisplayNamesItem,
   detectedAvatarsItem,
   librarySyncedAtItem,
   manualAvatarsItem,
@@ -20,9 +21,11 @@ import {
 } from '@/src/storage/ngRules';
 import {
   addManualAvatar,
-  mergeOwnedAvatars,
+  loadOwnedAvatars,
   parseAvatarInput,
   removeManualAvatar,
+  renameAvatar,
+  type OwnedAvatar,
 } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
 import { MESSAGES } from '@/src/ui/messages';
@@ -80,6 +83,56 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   let keywordDraft = '';
   let avatarError = '';
   let avatarDraft = '';
+  // The avatar whose name is being edited, so a re-render keeps the edit field open.
+  let renamingAvatarId: number | null = null;
+
+  function avatarRow(avatar: OwnedAvatar): HTMLLIElement {
+    if (avatar.id === renamingAvatarId) {
+      const input = element('input', {
+        type: 'text',
+        value: avatar.displayName,
+        placeholder: MESSAGES.renameAvatarPlaceholder,
+        title: avatar.name,
+      });
+      const finishRenaming = () => {
+        renamingAvatarId = null;
+        void render();
+      };
+      input.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        // Cancel only the edit; the document-level handler would close the whole menu.
+        event.stopPropagation();
+        finishRenaming();
+      });
+      const form = element('form', { className: 'avatar-form rename-form' }, [
+        input,
+        element('button', { type: 'submit', textContent: MESSAGES.saveAvatarName }),
+      ]);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        void renameAvatar(avatar.id, input.value).then(finishRenaming);
+      });
+      return element('li', {}, [form]);
+    }
+    return element('li', {}, [
+      element('a', {
+        href: itemPageUrl(avatar.id),
+        target: '_blank',
+        rel: 'noopener',
+        title: avatar.name,
+        textContent: avatar.displayName,
+      }),
+      element('span', { className: 'avatar-actions' }, [
+        linkButton(MESSAGES.renameAvatar, () => {
+          renamingAvatarId = avatar.id;
+          void render();
+        }),
+        avatar.isManual
+          ? linkButton(MESSAGES.removeAvatar, () => void removeManualAvatar(avatar.id))
+          : element('span', { className: 'avatar-source', textContent: MESSAGES.detectedAvatarSource }),
+      ]),
+    ]);
+  }
 
   async function addAvatarById(id: number): Promise<void> {
     try {
@@ -94,15 +147,14 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   }
 
   async function render(): Promise<void> {
-    const [settings, rules, shopNames, ownedItems, librarySyncedAt, detectedAvatars, manualAvatars] =
+    const [settings, rules, shopNames, ownedItems, librarySyncedAt, avatars] =
       await Promise.all([
         settingsItem.getValue(),
         ngRulesItem.getValue(),
         shopDisplayNamesItem.getValue(),
         ownedItemsItem.getValue(),
         librarySyncedAtItem.getValue(),
-        detectedAvatarsItem.getValue(),
-        manualAvatarsItem.getValue(),
+        loadOwnedAvatars(),
       ]);
 
     const header = element('div', { className: 'panel-header' }, [
@@ -216,7 +268,6 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       }),
     ]);
 
-    const avatars = mergeOwnedAvatars(detectedAvatars, manualAvatars);
     const avatarInput = element('input', {
       type: 'text',
       placeholder: MESSAGES.avatarInputPlaceholder,
@@ -245,29 +296,13 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       avatarForm,
       ...(avatarError ? [element('p', { className: 'error', textContent: avatarError })] : []),
       avatars.length
-        ? element(
-            'ul',
-            {},
-            avatars.map((avatar) =>
-              element('li', {}, [
-                element('a', {
-                  href: itemPageUrl(avatar.id),
-                  target: '_blank',
-                  rel: 'noopener',
-                  title: avatar.name,
-                  textContent: avatar.name,
-                }),
-                avatar.isManual
-                  ? linkButton(MESSAGES.removeAvatar, () => void removeManualAvatar(avatar.id))
-                  : element('span', { className: 'avatar-source', textContent: MESSAGES.detectedAvatarSource }),
-              ]),
-            ),
-          )
+        ? element('ul', { className: 'avatar-list' }, avatars.map(avatarRow))
         : element('p', { className: 'empty', textContent: MESSAGES.noOwnedAvatars }),
       element('p', { className: 'hint', textContent: MESSAGES.ownedAvatarsHint }),
     ]);
 
     panel.replaceChildren(header, modeSection, shopSection, keywordSection, badgeSection, avatarSection);
+    panel.querySelector<HTMLInputElement>('.rename-form input')?.focus();
   }
 
   function setOpen(open: boolean): void {
@@ -293,6 +328,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const unwatchSettings = settingsItem.watch(rerenderIfOpen);
   const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
   const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
+  const unwatchAvatarDisplayNames = avatarDisplayNamesItem.watch(rerenderIfOpen);
 
   function place(): void {
     const searchBox = document.querySelector<HTMLElement>(HEADER.searchBox);
@@ -333,6 +369,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     unwatchSettings();
     unwatchManualAvatars();
     unwatchDetectedAvatars();
+    unwatchAvatarDisplayNames();
     host.remove();
   };
 }

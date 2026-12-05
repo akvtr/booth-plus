@@ -67,6 +67,12 @@ export const manualAvatarsItem = storage.defineItem<AvatarSummary[]>('sync:manua
   fallback: [],
 });
 
+// Avatar id -> name the user chose in the menu, overriding the one shortened from the item title.
+export const avatarDisplayNamesItem = storage.defineItem<Record<string, string>>('sync:avatarDisplayNames', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: {},
+});
+
 // Epoch milliseconds of the last completed full library sync.
 export const librarySyncedAtItem = storage.defineItem<number | null>('local:librarySyncedAt', {
   version: INITIAL_SCHEMA_VERSION,

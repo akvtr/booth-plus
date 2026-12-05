@@ -34,6 +34,9 @@ export const MESSAGES = {
   avatarFetchFailed: '商品情報を取得できませんでした。時間をおいて再度お試しください',
   detectedAvatarSource: '自動',
   removeAvatar: '削除',
+  renameAvatar: '名前を変更',
+  saveAvatarName: '保存',
+  renameAvatarPlaceholder: '空欄で自動の名前に戻す',
   noOwnedAvatars: 'ライブラリを同期すると、所持しているアバターを自動で追加します',
   avatarCompatibleBadge: (avatarNames: readonly string[]) =>
     avatarNames.length === 1

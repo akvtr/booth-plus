@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { detectedAvatarsItem, manualAvatarsItem, ngRulesItem } from '@/src/storage/items';
+import { avatarDisplayNamesItem, detectedAvatarsItem, manualAvatarsItem, ngRulesItem } from '@/src/storage/items';
 import { addExcludedShop } from '@/src/storage/ngRules';
 import { mountExtensionMenu } from '@/src/ui/extensionMenu';
 
@@ -93,7 +93,7 @@ async function submitAvatar(shadow: ShadowRoot, value: string): Promise<void> {
 }
 
 it('lists detected avatars and adds, rejects and removes manual ones', async () => {
-  await detectedAvatarsItem.setValue([{ id: 1, name: 'Detected' }]);
+  await detectedAvatarsItem.setValue([{ id: 1, name: 'オリジナル3Dモデル「しなの」' }]);
   const fetchMock = vi.fn(async (url: string) =>
     url.includes('/items/7770415.json')
       ? new Response(JSON.stringify({ id: 7770415, name: 'Plum' }))
@@ -115,9 +115,29 @@ it('lists detected avatars and adds, rejects and removes manual ones', async () 
   expect(shadow.querySelector('.error')!.textContent).toBe('商品が見つかりませんでした');
   expect(shadow.querySelector<HTMLInputElement>('.avatar-form input')!.value).toBe('999');
 
-  const avatarItems = [...shadow.querySelectorAll('.avatar-form ~ ul li')];
-  expect(avatarItems.map((item) => item.querySelector('a')!.textContent)).toEqual(['Plum', 'Detected']);
-  avatarItems[0]!.querySelector<HTMLButtonElement>('.link-button')!.click();
+  const avatarItems = [...shadow.querySelectorAll('.avatar-list li')];
+  expect(avatarItems.map((item) => item.querySelector('a')!.textContent)).toEqual(['Plum', 'しなの']);
+  const [, removeButton] = avatarItems[0]!.querySelectorAll<HTMLButtonElement>('.link-button');
+  removeButton!.click();
   await flush();
   expect(await manualAvatarsItem.getValue()).toEqual([]);
+});
+
+it('renames an avatar from the list and keeps the full title as a tooltip', async () => {
+  await detectedAvatarsItem.setValue([{ id: 1, name: 'オリジナル3Dモデル「しなの」' }]);
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  expect(shadow.querySelector('.avatar-list a')!.getAttribute('title')).toBe('オリジナル3Dモデル「しなの」');
+
+  shadow.querySelector<HTMLButtonElement>('.avatar-list .link-button')!.click();
+  await flush();
+  const input = shadow.querySelector<HTMLInputElement>('.rename-form input')!;
+  expect(input.value).toBe('しなの');
+  input.value = 'シナノ';
+  shadow.querySelector<HTMLFormElement>('.rename-form')!.requestSubmit();
+  await flush();
+
+  expect(await avatarDisplayNamesItem.getValue()).toEqual({ 1: 'シナノ' });
+  expect(shadow.querySelector('.rename-form')).toBeNull();
+  expect(shadow.querySelector('.avatar-list a')!.textContent).toBe('シナノ');
 });
