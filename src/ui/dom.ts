@@ -9,6 +9,22 @@ export function element<K extends keyof HTMLElementTagNameMap>(
   return created;
 }
 
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+
+/** Creates a decorative SVG icon from path definitions; the control around it carries the accessible name. */
+export function svgIcon(viewBox: string, pathDefinitions: readonly string[], className?: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
+  if (className !== undefined) svg.setAttribute('class', className);
+  svg.setAttribute('viewBox', viewBox);
+  svg.setAttribute('aria-hidden', 'true');
+  for (const definition of pathDefinitions) {
+    const path = document.createElementNS(SVG_NAMESPACE, 'path');
+    path.setAttribute('d', definition);
+    svg.append(path);
+  }
+  return svg;
+}
+
 /** Creates a custom element whose open shadow root starts with the given styles, keeping them apart from the page's. */
 export function createShadowHost(tag: string, styles: string): { host: HTMLElement; shadow: ShadowRoot } {
   const host = document.createElement(tag);
