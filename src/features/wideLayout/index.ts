@@ -9,15 +9,19 @@ export const PREVIEW_PANEL_TAG = 'booth-plus-preview-panel';
 const SIDEBAR_MIN_WIDTH = 1368;
 // From here the results keep four columns or more beside a panel of the default width.
 const PREVIEW_PANEL_MIN_WIDTH = 1600;
-// BOOTH's gap between the sidebar and the results, reused for the page edges and the panel.
-const PAGE_GUTTER = 24;
+// The spread cards grow past BOOTH's 176px, so the spacing grows with them (about 1.2x, on the 8px grid);
+// BOOTH's own 24px gutters and 16px card gaps read as cramped at that size.
+const PAGE_MARGIN = 48;
+// Between the sidebar, the results and the panel; the resize handles fill it.
+const COLUMN_GAP = 40;
 // The sidebar's own top and bottom margin (my-16), kept while it is pinned.
 const SIDEBAR_MARGIN = 16;
-// BOOTH's own card width and spacing at five columns.
+// BOOTH's own card width at five columns.
 const CARD_MIN_WIDTH = 176;
-const CARD_GAP = 16;
+const CARD_COLUMN_GAP = 24;
+const CARD_ROW_GAP = 32;
 // Two cards side by side: narrower than this, the results stop reading as a list.
-const RESULTS_MIN_WIDTH = CARD_MIN_WIDTH * 2 + CARD_GAP;
+const RESULTS_MIN_WIDTH = CARD_MIN_WIDTH * 2 + CARD_COLUMN_GAP;
 // The column widths reach the rules through these, so a drag rewrites one small rule instead of all of them.
 const SIDEBAR_WIDTH_PROPERTY = '--bp-sidebar-width';
 const PREVIEW_PANEL_WIDTH_PROPERTY = '--bp-preview-panel-width';
@@ -33,7 +37,8 @@ function wideLayoutRules(): string {
       ${layout} {
         position: relative;
         justify-content: flex-start !important;
-        padding: 0 ${PAGE_GUTTER}px;
+        gap: ${COLUMN_GAP}px !important;
+        padding: 0 ${PAGE_MARGIN}px;
       }
       /* Pinned below the header; the filters scroll on their own when taller than the window. */
       ${layout} > ${MARKET_LIST_PAGE.filterSidebar} {
@@ -57,7 +62,8 @@ function wideLayoutRules(): string {
       ${cardList} {
         display: grid !important;
         grid-template-columns: repeat(auto-fill, minmax(${CARD_MIN_WIDTH}px, 1fr));
-        gap: ${CARD_GAP}px;
+        column-gap: ${CARD_COLUMN_GAP}px;
+        row-gap: ${CARD_ROW_GAP}px;
         margin: 0 !important;
       }
       ${cardList} > ${LEGACY_CARD.root} {
@@ -79,7 +85,7 @@ function wideLayoutRules(): string {
         top: 0;
         bottom: 0;
         z-index: 1;
-        width: ${PAGE_GUTTER}px;
+        width: ${COLUMN_GAP}px;
         cursor: col-resize;
         outline: none;
         touch-action: none;
@@ -99,7 +105,7 @@ function wideLayoutRules(): string {
         background: var(--bp-color-badge);
       }
       ${handle}[data-column='sidebar'] {
-        left: calc(${PAGE_GUTTER}px + var(${SIDEBAR_WIDTH_PROPERTY}));
+        left: calc(${PAGE_MARGIN}px + var(${SIDEBAR_WIDTH_PROPERTY}));
       }
       ${handle}[data-column='previewPanel'] {
         display: none;
@@ -108,19 +114,19 @@ function wideLayoutRules(): string {
 
     @media (min-width: ${PREVIEW_PANEL_MIN_WIDTH}px) {
       ${layout} {
-        padding-right: calc(var(${PREVIEW_PANEL_WIDTH_PROPERTY}) + ${PAGE_GUTTER * 2}px);
+        padding-right: calc(var(${PREVIEW_PANEL_WIDTH_PROPERTY}) + ${PAGE_MARGIN + COLUMN_GAP}px);
       }
       ${layout} > ${PREVIEW_PANEL_TAG} {
         display: block;
         position: absolute;
         top: 0;
-        right: ${PAGE_GUTTER}px;
+        right: ${PAGE_MARGIN}px;
         bottom: 0;
         width: var(${PREVIEW_PANEL_WIDTH_PROPERTY});
       }
       ${handle}[data-column='previewPanel'] {
         display: block;
-        right: calc(${PAGE_GUTTER}px + var(${PREVIEW_PANEL_WIDTH_PROPERTY}));
+        right: calc(${PAGE_MARGIN}px + var(${PREVIEW_PANEL_WIDTH_PROPERTY}));
       }
     }
   `;
