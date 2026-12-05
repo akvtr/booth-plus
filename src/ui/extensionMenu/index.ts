@@ -357,7 +357,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       element('p', { className: 'hint', textContent: MESSAGES.keywordHint }),
     ]);
 
-    const settingToggle = (key: 'showOwnedBadge' | 'dimSeenItems', label: string) => {
+    const settingToggle = (key: 'showOwnedBadge' | 'dimSeenItems' | 'glowSaleItems', label: string) => {
       const checkbox = element('input', { type: 'checkbox', checked: settings[key] });
       checkbox.addEventListener('change', () => {
         const next: Settings = { ...settings, [key]: checkbox.checked };
@@ -395,6 +395,11 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       sectionToggle(showRecentlyViewedItem, showRecentlyViewed, MESSAGES.showRecentlyViewed),
       element('p', { className: 'hint', textContent: MESSAGES.recentlyViewedHint }),
       sectionToggle(showFeaturedLinksItem, showFeaturedLinks, MESSAGES.showFeaturedLinks),
+    ]);
+    const saleGlowSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.saleGlowHeading }),
+      settingToggle('glowSaleItems', MESSAGES.glowSaleItems),
+      element('p', { className: 'hint', textContent: MESSAGES.saleGlowHint }),
     ]);
 
     const avatarInput = element('input', {
@@ -448,7 +453,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       tabPanel('exclusion', [summary, modeSection, shopSection, keywordSection]),
       tabPanel('badges', [badgeSection]),
       tabPanel('avatars', [avatarSection]),
-      tabPanel('boothPage', [boothPageSection]),
+      tabPanel('boothPage', [boothPageSection, saleGlowSection]),
     );
     body.querySelector<HTMLInputElement>('.rename-form input')?.focus();
   }
