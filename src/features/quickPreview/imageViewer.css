@@ -1,0 +1,82 @@
+/* Rendered inside a shadow root; design tokens are inherited from the page via custom properties. */
+:host {
+  all: initial;
+  font-family: inherit;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  /* Above the preview dialog it opens from. */
+  z-index: 2147483001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 64px;
+  background: var(--bp-color-backdrop);
+}
+
+.backdrop[hidden] {
+  display: none;
+}
+
+.image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: var(--bp-shadow);
+}
+
+.arrow,
+.close {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: var(--bp-color-overlay);
+  color: var(--bp-color-text);
+  font: inherit;
+  font-size: 26px;
+  line-height: 40px;
+  cursor: pointer;
+}
+
+.arrow {
+  top: 50%;
+  margin-top: -20px;
+}
+
+.arrow.previous {
+  left: 12px;
+}
+
+.arrow.next {
+  right: 12px;
+}
+
+.arrow[hidden] {
+  display: none;
+}
+
+.close {
+  top: 12px;
+  right: 12px;
+}
+
+.position {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  padding: 0 8px;
+  border-radius: var(--bp-radius);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: var(--bp-font-size-small);
+  transform: translateX(-50%);
+}

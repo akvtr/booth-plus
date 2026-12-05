@@ -62,6 +62,19 @@ export const showRecentlyViewedItem = storage.defineItem<boolean>('sync:showRece
   fallback: false,
 });
 
+// Pixel widths of the wide layout's resizable columns on search and item-list pages.
+export interface WideLayoutWidths {
+  sidebar: number;
+  previewPanel: number;
+}
+
+// Kept per machine: the widths that suit one screen do not suit another.
+export const wideLayoutWidthsItem = storage.defineItem<WideLayoutWidths>('local:wideLayoutWidths', {
+  version: INITIAL_SCHEMA_VERSION,
+  // BOOTH's own sidebar width, and a panel that leaves four or more columns at 1600px.
+  fallback: { sidebar: 176, previewPanel: 400 },
+});
+
 export const ngRulesItem = storage.defineItem<NgRules>('sync:ngRules', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: { shopSubdomains: [], keywords: [], tags: [] },
