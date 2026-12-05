@@ -10,7 +10,7 @@ a {
   justify-content: center;
   width: 52px;
   height: 52px;
-  color: #171d26;
+  color: var(--bp-color-icon);
 }
 
 a:hover {

@@ -45,8 +45,6 @@
   background: var(--bp-color-badge);
   color: #fff;
   box-shadow: var(--bp-shadow);
-  /* Keeps white text on its own color in dark mode. */
-  filter: var(--bp-dark-restore-filter, none);
 }
 
 .panel {
@@ -172,7 +170,8 @@ h3 {
 
 .segmented button[aria-pressed='true'] {
   background: var(--bp-color-text);
-  color: #fff;
+  /* The opposite of the text color, so the pressed button stays readable in either theme. */
+  color: var(--bp-color-surface);
   font-weight: 700;
 }
 
@@ -275,7 +274,6 @@ li a {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  filter: var(--bp-dark-restore-filter, none);
 }
 
 .error {
