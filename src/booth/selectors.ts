@@ -61,9 +61,17 @@ export const TOP_PAGE = {
   featuredLinksSection: '.market_section:has(> .market-top-custom-small-banners-head)',
 } as const;
 
+// Shown under the header across booth.pm pages (top, search, item pages).
+export const MARKET_PAGE = {
+  // 最近見た商品
+  recentlyViewedSection: '.recent_viewed_items_component',
+} as const;
+
 export const HEADER = {
   // Hidden below the desktop breakpoint; the menu falls back to a floating button there.
   searchBox: '.item-search-box',
+  // The heart icon in the header's icon row; desktop only, like the search box.
+  wishListLink: 'a[href*="accounts.booth.pm/wish_lists"]',
 } as const;
 
 export const SELECTORS = {

@@ -13,6 +13,7 @@ import {
   settingsItem,
   shopDisplayNamesItem,
   showFeaturedLinksItem,
+  showRecentlyViewedItem,
   themeItem,
   type NgDisplayMode,
   type Settings,
@@ -249,8 +250,17 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   }
 
   async function render(): Promise<void> {
-    const [settings, rules, shopNames, ownedItems, librarySyncedAt, avatars, theme, showFeaturedLinks] =
-      await Promise.all([
+    const [
+      settings,
+      rules,
+      shopNames,
+      ownedItems,
+      librarySyncedAt,
+      avatars,
+      theme,
+      showFeaturedLinks,
+      showRecentlyViewed,
+    ] = await Promise.all([
         settingsItem.getValue(),
         ngRulesItem.getValue(),
         shopDisplayNamesItem.getValue(),
@@ -259,6 +269,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
         loadOwnedAvatars(),
         themeItem.getValue(),
         showFeaturedLinksItem.getValue(),
+        showRecentlyViewedItem.getValue(),
       ]);
 
     const modeButtons = DISPLAY_MODES.map((mode) => {
@@ -374,14 +385,16 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       }),
     ]);
 
-    const featuredLinksCheckbox = element('input', { type: 'checkbox', checked: showFeaturedLinks });
-    featuredLinksCheckbox.addEventListener(
-      'change',
-      () => void showFeaturedLinksItem.setValue(featuredLinksCheckbox.checked),
-    );
+    const sectionToggle = (item: typeof showFeaturedLinksItem, checked: boolean, label: string) => {
+      const checkbox = element('input', { type: 'checkbox', checked });
+      checkbox.addEventListener('change', () => void item.setValue(checkbox.checked));
+      return element('label', { className: 'checkbox' }, [checkbox, label]);
+    };
     const boothPageSection = element('section', {}, [
       element('h3', { textContent: MESSAGES.boothPageHeading }),
-      element('label', { className: 'checkbox' }, [featuredLinksCheckbox, MESSAGES.showFeaturedLinks]),
+      sectionToggle(showRecentlyViewedItem, showRecentlyViewed, MESSAGES.showRecentlyViewed),
+      element('p', { className: 'hint', textContent: MESSAGES.recentlyViewedHint }),
+      sectionToggle(showFeaturedLinksItem, showFeaturedLinks, MESSAGES.showFeaturedLinks),
     ]);
 
     const avatarInput = element('input', {
@@ -463,6 +476,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const unwatchSettings = settingsItem.watch(rerenderIfOpen);
   const unwatchTheme = themeItem.watch(rerenderIfOpen);
   const unwatchShowFeaturedLinks = showFeaturedLinksItem.watch(rerenderIfOpen);
+  const unwatchShowRecentlyViewed = showRecentlyViewedItem.watch(rerenderIfOpen);
   const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
   const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
   const unwatchAvatarDisplayNames = avatarDisplayNamesItem.watch(rerenderIfOpen);
@@ -507,6 +521,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     unwatchSettings();
     unwatchTheme();
     unwatchShowFeaturedLinks();
+    unwatchShowRecentlyViewed();
     unwatchManualAvatars();
     unwatchDetectedAvatars();
     unwatchAvatarDisplayNames();

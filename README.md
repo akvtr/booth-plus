@@ -55,6 +55,8 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 
 ### BOOTH の表示の調整
 - トップページの「注目のリンク」(イベント・キャンペーンのバナー)を非表示にします(既定)。メニューの「表示」タブで表示に戻せます
+- ヘッダー下の「最近見た商品」を非表示にします(既定)。代わりにヘッダーのスキ！アイコンの左に時計アイコンを置き、閲覧履歴(`booth.pm/history`)を開けるようにします。「表示」タブで元の表示に戻せます
+  - 時計アイコンは、ヘッダーにアイコンが並ぶ PC 向けの画面幅の BOOTH のページにだけ表示されます
 
 ### Booth Plus メニュー
 ヘッダーの検索バー横(検索バーがない画面では左下)の **B+** ボタンから開きます。表示テーマ(ライト / ダーク / システム)はメニュー上部で切り替え、その他の設定は次のタブに分かれています。
@@ -64,7 +66,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 | 除外 | このページで除外している件数、除外した商品の表示方法、除外したショップ・ワードの一覧と解除、ワードの追加 |
 | 購入・閲覧 | 購入済み・閲覧済みの表示設定、記録件数と最終同期日時 |
 | 所持アバター | 所持アバターの一覧と手動での追加・削除、名前の変更、ドラッグでの並べ替え |
-| 表示 | BOOTH 自体の表示の切り替え(トップページの「注目のリンク」の表示) |
+| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示) |
 
 - 所持アバターは、ライブラリの同期で自動追加されたもの(「自動」)に加え、商品URLまたは商品 ID から手動で追加・削除できます
 - アバターは商品名から取り出した短い名前(例: 「オリジナル3Dモデル「しなの」」→「しなの」)で表示します。「名前を変更」で書き換えられ、空欄にすると自動の名前に戻ります
@@ -123,7 +125,7 @@ entrypoints/
   boothSections.content.ts # booth.pm: hides BOOTH's own sections the user turned off
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/

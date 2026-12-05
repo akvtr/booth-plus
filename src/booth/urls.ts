@@ -37,6 +37,8 @@ export function getShopSubdomain(hostname: string): string | null {
 }
 
 export const LIBRARY_URL = 'https://accounts.booth.pm/library';
+// The same page the "最近見た商品" section links to as "もっと見る".
+export const HISTORY_URL = 'https://booth.pm/history';
 
 export function shopUrl(subdomain: string): string {
   return `https://${subdomain}.booth.pm/`;

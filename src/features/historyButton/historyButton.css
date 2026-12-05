@@ -1,0 +1,28 @@
+/* Sized like BOOTH's own header icons (52px square cell, 24px icon), observed 2026-12-05. */
+:host {
+  all: initial;
+  display: flex;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  color: #171d26;
+}
+
+a:hover {
+  opacity: 0.7;
+}
+
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
