@@ -5,13 +5,19 @@
  */
 html.bp-dark {
   /*
-   * Undoes the page inversion on one element. Custom properties inherit into shadow roots, so the
-   * extension's colored badges and buttons there use it too and look the same as in light mode.
+   * After inverting, lower the contrast so white becomes #1a1a1a instead of a glaring pure black
+   * background, and lower the saturation so BOOTH's blue-gray text and borders read as gray.
    */
-  --bp-dark-restore-filter: invert(1) hue-rotate(180deg);
+  --bp-dark-page-filter: invert(1) hue-rotate(180deg) saturate(0.8) contrast(0.8);
+  /*
+   * The exact inverse of the page filter, in reverse order, for one element. Custom properties
+   * inherit into shadow roots, so the extension's colored badges and buttons there use it too and
+   * look the same as in light mode.
+   */
+  --bp-dark-restore-filter: contrast(1.25) saturate(1.25) hue-rotate(180deg) invert(1);
   /* The root background must be opaque, or the inverted canvas behind the page stays white. */
   background: #fff;
-  filter: invert(1) hue-rotate(180deg);
+  filter: var(--bp-dark-page-filter);
 }
 
 html.bp-dark :is(img, picture, video, canvas, iframe, [style*='background-image']) {
