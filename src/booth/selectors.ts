@@ -76,7 +76,8 @@ export const ITEM_PAGE = {
 // centered at a fixed width. Found by structure, since the wrappers carry only utility classes (observed 2026-12-05).
 export const MARKET_LIST_PAGE = {
   layout: 'main > :has(> * > .container > .l-market-grid)',
-  // A child of layout.
+  // Children of layout.
+  filterSidebar: ':first-child',
   resultsColumn: ':has(> .container > .l-market-grid)',
   // Inside resultsColumn.
   resultsContainer: '.container',
