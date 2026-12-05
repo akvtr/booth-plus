@@ -10,7 +10,7 @@ VRChat 向けアセットを BOOTH で探しやすくするための Chrome / Fi
 | F1 | NG フィルタ | ショップ / キーワード(正規表現可) / タグに一致する商品を非表示・半透明化・折りたたみ | タグ以外は実装済み |
 | F2 | 購入済み・閲覧済みバッジ | ライブラリから購入済み ID を取得し、検索結果カードにバッジ表示。商品ページ訪問で閲覧済みに | 実装済み |
 | F3 | 対応アバター判定 | 所持アバター(ライブラリから自動判定 + 手動追加)の商品 ID が説明欄にある商品に「✓ プラム」等のバッジ表示 | 実装済み |
-| F4 | クイックプレビュー | カードからモーダルで画像・バリエーション価格・説明・タグを表示 | 未実装 |
+| F4 | クイックプレビュー | カードからモーダルで画像・バリエーション価格・説明・タグを表示 | 実装済み |
 | F5 | 無限スクロール | 次ページを自動読み込みしてグリッドに連結(F1〜F3 も適用) | 未実装 |
 
 ### MVP 以降に追加したもの
@@ -95,7 +95,7 @@ body に Tailwind 系ユーティリティクラスが付与されており、BO
 ```
 booth-plus/
 ├─ entrypoints/
-│  ├─ search.content.ts        # booth.pm / *.booth.pm (document_idle): F1, F2, F3, F8, cards and menus
+│  ├─ search.content.ts        # booth.pm / *.booth.pm (document_idle): F1, F2, F3, F4, F8, cards and menus
 │  ├─ library.content.ts       # accounts.booth.pm/library: collect owned ids, library sync
 │  ├─ darkMode.content.ts      # booth.pm / *.booth.pm (document_start): F6
 │  └─ boothSections.content.ts # booth.pm (document_start): F7
@@ -106,13 +106,13 @@ booth-plus/
 │  │  ├─ itemJson.ts           # /items/{id}.json client + types
 │  │  ├─ itemPage.ts           # item page HTML (description numbers for F3)
 │  │  └─ urls.ts
-│  ├─ features/                # ngFilter, itemBadges, avatarCompatibility, darkMode, boothSections, historyButton, ...
+│  ├─ features/                # ngFilter, itemBadges, avatarCompatibility, quickPreview, darkMode, boothSections, historyButton, ...
 │  ├─ storage/                 # typed storage items and helpers
 │  └─ ui/                      # card menu, Booth Plus menu, tokens.css, messages
 └─ wxt.config.ts
 ```
 
-- 未実装: F4 / F5 は `search.content.ts` に追加する。オプションページ(`entrypoints/options/`)は未作成
+- 未実装: F5 は `search.content.ts` に追加する。オプションページ(`entrypoints/options/`)は未作成
 - ページの描画前に効かせたい見た目(F6 / F7)は `document_start` の小さなスクリプトに分け、ページの白いちらつきや、隠す欄が一瞬見えるのを防ぐ
 
 ### 3.1 サイトアダプタ
@@ -179,9 +179,12 @@ interface ItemCard {
 - 限界: 対応表を画像やタグだけで示す商品は判定できない
 
 ### F4 クイックプレビュー
-- サムネイル右上に「プレビュー」アイコン(ホバー時のみ表示)、またはカードで Space キー
-- 内容: 画像カルーセル、バリエーション別価格、タグ、説明冒頭、スキ数、対応アバター判定結果
-- BOOTH のモーダルと同じ見た目(白背景、角丸控えめ、ブランド赤のボタン「商品ページを開く」)
+- 開き方: サムネイル右下の目のアイコン(カードにマウスを乗せたときだけ表示)、またはカードにマウスを乗せて Space キー。右上は B+ ボタン、左上と左下はバッジが使うため右下に置く(当初案の右上から変更)。入力欄で文字を打っている間の Space は奪わない
+- 内容: 画像(大きな表示 + 小さな画像の一覧、矢印・←→ キー・一覧のクリックで切り替え、端で折り返す)、商品名、ショップ、価格、売り切れ / 販売終了、スキ数、バリエーション別価格(名前のない 1 種類だけのときは省く)、対応している所持アバター(F3 の判定済みの結果。未判定なら出さない)、タグ、説明冒頭、「商品ページを開く」
+- 画像: 商品 JSON の `images[].original`(元サイズ)を大きな表示に、`images[].resized`(72px 四方)を一覧に使う
+- 取得: 開いたときに商品 JSON を 1 件取得し、ページを開いている間はメモリに残して使い回す(失敗した結果は残さず、次に開いたとき取り直す)。3.2 の IndexedDB キャッシュは未実装。別の商品を開き直した後に届いた古い応答は捨てる
+- 閉じ方: ×、Esc、背景のクリック。開いている間はページのスクロールを止め、Tab のフォーカスをプレビュー内で循環させ、閉じたら元の要素にフォーカスを戻す
+- 見た目: Shadow DOM 内のモーダル(白背景、角丸控えめ、ブランド赤のボタン)。ダークモードでは画像と色付きの部品に `--bp-dark-restore-filter` をかけ、背景の暗幕は `--bp-color-backdrop` をダークモード側で明るい色に差し替える(ページと一緒に反転して暗く見える)
 
 ### F5 無限スクロール
 - `a[rel="next"]` の URL を fetch → `li.item-card` を抽出して既存 `ul` に追加

@@ -191,3 +191,18 @@ it('lists every compatible avatar in priority order for the hover popup', async 
   expect(listed[0]!.title).toBe('オリジナル3Dモデル「しなの」');
   compatibility.dispose();
 });
+
+it('answers which owned avatars an item supports, or null while its description is unknown', async () => {
+  await manualAvatarsItem.setValue([{ id: PLUM_ID, name: 'Plum' }]);
+  await descriptionNumbersCacheItem.setValue(putDescriptionNumbers({}, 1, [PLUM_ID], NOW));
+  const compatibility = await createAvatarCompatibility({
+    pageUrlFor: (card) => `item/${card.id}`,
+    fetchDocument: vi.fn(),
+    wait: async () => {},
+    now: () => NOW,
+  });
+
+  expect(compatibility.compatibleAvatarsFor(1)?.map((avatar) => avatar.name)).toEqual(['Plum']);
+  expect(compatibility.compatibleAvatarsFor(2)).toBeNull();
+  compatibility.dispose();
+});
