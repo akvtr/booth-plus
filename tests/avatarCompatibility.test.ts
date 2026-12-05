@@ -115,7 +115,7 @@ it('fetches visible cards and badges those mentioning an owned avatar', async ()
 
   expect(fetchDocument.mock.calls.map(([url]) => url)).toEqual(['item/1', 'item/2']);
   expect(wait).toHaveBeenCalledWith(ITEM_PAGE_REQUEST_INTERVAL_MS);
-  expect(compatible.thumbnail.querySelector('.bp-avatar-badge')?.textContent).toBe('✓ Plum 対応');
+  expect(compatible.thumbnail.querySelector('.bp-avatar-badge')?.textContent).toBe('✓ Plum');
   expect(other.thumbnail.querySelector('.bp-avatar-badge')).toBeNull();
   expect(getFreshNumbers(await descriptionNumbersCacheItem.getValue(), 1, NOW)).toEqual([PLUM_ID]);
 
@@ -142,7 +142,7 @@ it('makes no requests while no avatar is owned, and starts once one is added', a
   await manualAvatarsItem.setValue([{ id: PLUM_ID, name: 'Plum' }]);
   await flush();
   expect(fetchDocument).toHaveBeenCalledTimes(1);
-  expect(card.thumbnail.querySelector('.bp-avatar-badge')?.textContent).toBe('✓ Plum 対応');
+  expect(card.thumbnail.querySelector('.bp-avatar-badge')?.textContent).toBe('✓ Plum');
   compatibility.dispose();
 });
 
