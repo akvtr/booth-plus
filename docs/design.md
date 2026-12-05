@@ -106,6 +106,7 @@ body に Tailwind 系ユーティリティクラスが付与されており、BO
 booth-plus/
 ├─ entrypoints/
 │  ├─ search.content.ts        # booth.pm / *.booth.pm (document_idle): F1, F2, F3, F4, F8, cards and menus
+│  ├─ dashboard.content.ts     # accounts.booth.pm/dashboard: same runner as search.content.ts (followed shops' new items)
 │  ├─ library.content.ts       # accounts.booth.pm/library: collect owned ids, library sync
 │  ├─ darkMode.content.ts      # booth.pm / *.booth.pm (document_start): F6
 │  └─ boothSections.content.ts # booth.pm (document_start): F7
