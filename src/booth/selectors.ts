@@ -51,6 +51,19 @@ export const LIBRARY = {
   sectionNav: 'nav.ui-segmented-tablet-nav',
 } as const;
 
+// accounts.booth.pm/orders (purchase history, 20 orders a page) and /orders/{id} (observed 2026-12-05).
+// Labels follow the account's display language, so fields are found by structure and value format.
+export const ORDERS = {
+  orderLink: 'a[href^="/orders/"]',
+  // Carries the state as a class: unpaid, paid, completed or cancelled.
+  orderState: '.order-state',
+  // "Created At: 2026/12/05 12:50:27" / "注文日時: …"
+  orderCreatedAt: '.u-tpg-caption2',
+  nextPageLink: 'a[rel="next"]',
+  // Value cells of the detail page's summary (date, order number, payment type, payment amount).
+  detailValueCell: '.l-row > .l-col-pc-9',
+} as const;
+
 // Item pages: the description and its headed sections, on both booth.pm/{lang}/items/{id}
 // and {shop}.booth.pm/items/{id} (their layouts differ, these classes are shared; observed 2026-12-05).
 export const ITEM_PAGE = {

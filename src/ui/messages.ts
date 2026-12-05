@@ -79,5 +79,21 @@ export const MESSAGES = {
   glowSaleItems: 'セール中の商品の画像を光らせる',
   saleGlowHint: 'BOOTH にはセールの情報がないため、商品名に「セール」「SALE」「○%OFF」「割引」「値下げ」が含まれる商品を対象にします',
   openLibraryToSync: 'ライブラリを開いて同期',
+  totalPurchases: '購入金額を集計',
+  purchaseTotalListProgress: (page: number) => `購入履歴を読み込み中… ${page} ページ目`,
+  purchaseTotalDetailProgress: (done: number, total: number) => `金額を読み込み中… ${done} / ${total} 件`,
+  purchaseTotalSignInRequired: 'ログインしてから集計してください',
+  purchaseTotalFormatChanged: 'BOOTH の購入履歴の表示が変わったため集計できませんでした',
+  purchaseTotalFailed: '集計に失敗しました。時間をおいて再度お試しください',
+  purchaseTotalSummary: (total: number, orderCount: number, totaledAt: Date | null) =>
+    totaledAt === null
+      ? '購入金額は未集計です'
+      : `購入金額の合計 ¥ ${total.toLocaleString('ja-JP')}(${orderCount} 件 / 最終集計: ${totaledAt.toLocaleString('ja-JP')})`,
+  yearlyChartHeading: '年別',
+  monthlyChartHeading: (year: number, total: number) => `${year}年の月別(¥ ${total.toLocaleString('ja-JP')})`,
+  yearLabel: (year: number) => `${year}年`,
+  monthLabel: (monthIndex: number) => `${monthIndex + 1}月`,
+  chartBarValue: (label: string, amount: number) => `${label}: ¥ ${amount.toLocaleString('ja-JP')}`,
+  selectYearHint: '年の棒を選ぶと、その年の月別を表示します',
   avatarOrderHint: 'ドラッグで並べ替えられます。上にあるアバターほどバッジで先に表示されます',
 } as const;

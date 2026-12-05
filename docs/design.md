@@ -20,6 +20,7 @@ VRChat 向けアセットを BOOTH で探しやすくするための Chrome / Fi
 | F7 | BOOTH の表示調整 | BOOTH 自体の欄(トップページの「注目のリンク」、「最近見た商品」)を既定で非表示にし、メニューで戻せる |
 | F8 | 閲覧履歴ボタン | 非表示にした「最近見た商品」の代わりに、ヘッダーに閲覧履歴ページへのアイコンを置く |
 | F9 | セール商品の発光 | 商品名にセール表記(セール / SALE / ○%OFF / 割引 / 値下げ)がある商品のサムネイルを控えめなグラデーションで光らせる。BOOTH にはセール情報のフィールドがないため商品名で判定。メニューの「表示」タブでオンオフ |
+| F10 | 購入金額の集計 | 購入履歴ページに集計ボタンを置き、支払済み・完了の注文の「お支払金額」の合計と、年別・選んだ年の月別の棒グラフを表示。注文ごとの金額は保存し、次回は新しい注文だけ詳細を読む |
 
 ### v2 以降
 - 保存検索 + 新着通知 / 価格ウォッチ / omnibox・右クリック検索 / キーボードショートカット / 設定のエクスポート・インポート
@@ -37,6 +38,7 @@ VRChat 向けアセットを BOOTH で探しやすくするための Chrome / Fi
 | 商品 | `booth.pm/{lang}/items/{id}` / ショップ配下 `{shop}.booth.pm/items/{id}` |
 | 商品 JSON | `booth.pm/{lang}/items/{id}.json`(同一オリジンで取得可) |
 | ライブラリ | `accounts.booth.pm/library?page=N`(1 ページ 20 件)、`/library/gifts`、`/library/free_downloads` |
+| 購入履歴 | `accounts.booth.pm/orders?page=N`(1 ページ 20 件、金額なし)、注文詳細 `accounts.booth.pm/orders/{id}` |
 
 ### 検索結果カード(`li.item-card`、親は `ul.l-cards-5cols`、1 ページ 60 件)
 カード自体の data 属性で以下が取得できる(追加リクエスト不要):
@@ -65,6 +67,10 @@ VRChat 向けアセットを BOOTH で探しやすくするための Chrome / Fi
 
 ### ライブラリのカテゴリ絞り込み
 - `accounts.booth.pm/library?category=3D+Characters` で所持アバターだけが返る(結果は全件カテゴリ 208 であることを確認)。ギフト・無料ダウンロードのタブでも絞り込みは適用される
+
+### 購入履歴
+- 一覧の各注文は `a[href^="/orders/{id}"]` で、状態はクラス(`order-state` に `unpaid` / `paid` / `completed` / `cancelled`)、日時は `.u-tpg-caption2` の「Created At: 2026/12/05 12:50:27」。一覧に金額はない
+- 注文詳細の `.l-row` に 注文日時 / 注文番号 / お支払方法 / お支払金額 が見出しと値の組で並ぶ。見出しは表示言語で変わり(英語は「Amount of Customer Payment」)、金額は英語で「200 JPY」、日本語で「¥ 200」。通貨の付いた値を金額として読む
 
 ### ページャー
 `div.pager nav ul li a.nav-item`、次ページは `a[rel="next"]`
@@ -147,7 +153,7 @@ interface ItemCard {
 | 保存先 | 内容 |
 |---|---|
 | `storage.sync` | 設定(`settings`)、NG ルール、手動の所持アバター、アバターの表示名と並び順、テーマ(`theme`)、BOOTH の欄の表示(`showFeaturedLinks` / `showRecentlyViewed`) |
-| `storage.local` | 購入済み ID、閲覧済み ID(上限付き LRU)、自動判定した所持アバター、最終同期日時、除外ショップの表示名、説明欄の数値キャッシュ(F3)、BOOTH の CSS のダーク変換結果(F6) |
+| `storage.local` | 購入済み ID、閲覧済み ID(上限付き LRU)、自動判定した所持アバター、最終同期日時、除外ショップの表示名、説明欄の数値キャッシュ(F3)、BOOTH の CSS のダーク変換結果(F6)、注文ごとの支払額と最終集計日時(F10) |
 | IndexedDB | 商品 JSON キャッシュ(未実装) |
 
 - 早く読みたい値(テーマ、BOOTH の欄の表示)は `settings` に入れず個別の項目にしている。`document_start` のスクリプトが小さな値 1 つだけを読めば済み、既存の `settings` に項目を足したときの移行も要らない
