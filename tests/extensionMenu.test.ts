@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import {
   avatarDisplayNamesItem,
+  avatarOrderItem,
   detectedAvatarsItem,
   manualAvatarsItem,
   ngRulesItem,
@@ -180,4 +181,29 @@ it('groups settings into tabs and keeps the chosen tab across re-renders', async
   await ngRulesItem.setValue({ shopSubdomains: ['someshop'], keywords: [], tags: [] });
   await flush();
   expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['avatars']);
+});
+
+it('reorders avatars by dragging a row onto another', async () => {
+  await detectedAvatarsItem.setValue([
+    { id: 1, name: 'A' },
+    { id: 2, name: 'B' },
+    { id: 3, name: 'C' },
+  ]);
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  const rows = () => [...shadow.querySelectorAll<HTMLLIElement>('.avatar-list li')];
+  // happy-dom lays nothing out, so every row's midpoint is 0: a negative clientY drops before it.
+  const drag = (type: string, row: HTMLLIElement, clientY = 0) =>
+    row.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientY }));
+
+  const [first, , third] = rows();
+  drag('dragstart', third!);
+  drag('dragover', first!, -1);
+  expect(first!.classList.contains('drop-before')).toBe(true);
+  drag('drop', first!, -1);
+  drag('dragend', third!);
+  await flush();
+
+  expect(await avatarOrderItem.getValue()).toEqual([3, 1, 2]);
+  expect(rows().map((row) => row.querySelector('a')!.textContent)).toEqual(['C', 'A', 'B']);
 });
