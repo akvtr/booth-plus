@@ -48,6 +48,12 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 - 説明欄に ID を書かず、画像やタグだけで対応アバターを示している商品は判定できません
 - ショップページ(`{shop}.booth.pm`)では、そのショップの商品だけが対象です
 
+### クイックプレビュー
+- 商品カードにマウスを乗せると、サムネイル右下に目のアイコンが出ます。クリックするか、カードにマウスを乗せたまま Space キーを押すと、商品ページを開かずにその場で詳細を表示します
+- 表示する内容: 画像(←→ キーで切り替え)、価格、売り切れ・販売終了、スキ数、バリエーションごとの価格、対応している所持アバター、タグ、説明の冒頭
+- Esc キー、×、背景のクリックで閉じます
+- 開いたときに、その商品の情報を BOOTH から 1 件だけ取得します。同じページで開き直したときは取得しません
+
 ### ダークモード
 - BOOTH のすべてのページ(`booth.pm` / `*.booth.pm`)を暗い配色で表示します
 - メニューの「表示テーマ」で「ライト」「ダーク」「システム」(既定。OS の設定に従う)から選択できます
@@ -74,7 +80,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ### 対応ページ
 | ページ | 対応内容 |
 |---|---|
-| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、対応アバター表示、カードの B+ ボタン |
+| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー |
 | トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 同上 |
 | ショップページ(`{shop}.booth.pm`) | 同上 + ショップの除外ボタン |
 | 商品ページ | 閲覧済みとして記録 |
@@ -83,7 +89,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ## プライバシー
 - 設定・除外リスト・購入済み/閲覧済みの記録は、すべてブラウザ内(`storage.sync` / `storage.local`)に保存されます
 - 外部サーバーへの送信は一切行いません
-- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリの読み込み、所持アバターがあるときに画面に表示された商品の商品ページの読み込みのみです
+- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリの読み込み、所持アバターがあるときに画面に表示された商品の商品ページの読み込み、クイックプレビューを開いた商品の商品情報の読み込みのみです
 
 ### 権限
 | 権限 | 用途 |
@@ -125,7 +131,7 @@ entrypoints/
   boothSections.content.ts # booth.pm: hides BOOTH's own sections the user turned off
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/

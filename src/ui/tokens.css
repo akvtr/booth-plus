@@ -9,6 +9,8 @@
   --bp-color-input: #ebedf2;
   --bp-color-surface: #fff;
   --bp-color-overlay: rgba(255, 255, 255, 0.94);
+  /* Dims the page behind a dialog. */
+  --bp-color-backdrop: rgba(0, 0, 0, 0.5);
   --bp-font-size-small: 12px;
   --bp-font-size-body: 13px;
   --bp-radius: 4px;

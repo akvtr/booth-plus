@@ -1,0 +1,39 @@
+.bp-preview-anchor {
+  position: relative;
+}
+
+/* Bottom-right of the thumbnail: the other corners hold the owned badge, the card menu and the avatar badge. */
+.bp-preview-button {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: var(--bp-z-card-ui);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--bp-radius);
+  background: var(--bp-color-badge);
+  color: #fff;
+  box-shadow: var(--bp-shadow);
+  cursor: pointer;
+  /* Keeps white on its own color in dark mode. */
+  filter: var(--bp-dark-restore-filter, none);
+}
+
+.bp-preview-card:hover .bp-preview-button,
+.bp-preview-button:focus-visible {
+  display: inline-flex;
+}
+
+.bp-preview-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}

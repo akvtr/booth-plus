@@ -9,7 +9,7 @@ import {
   detectedAvatarsItem,
   manualAvatarsItem,
 } from '@/src/storage/items';
-import { loadOwnedAvatars } from '@/src/storage/ownedAvatars';
+import { loadOwnedAvatars, type OwnedAvatar } from '@/src/storage/ownedAvatars';
 import { MESSAGES } from '@/src/ui/messages';
 import './avatarCompatibility.css';
 
@@ -29,6 +29,8 @@ export interface AvatarCompatibilityOptions {
 
 export interface AvatarCompatibility {
   handleCard(card: ItemCard): void;
+  // Owned avatars the item supports in priority order, or null while its description is unknown.
+  compatibleAvatarsFor(itemId: number): OwnedAvatar[] | null;
   dispose(): void;
 }
 
@@ -49,13 +51,17 @@ export async function createAvatarCompatibility(options: AvatarCompatibilityOpti
   let processing = false;
   let disposed = false;
 
-  function apply(card: ItemCard): void {
-    card.thumbnail.querySelector(`:scope > .${BADGE_CLASS}`)?.remove();
-    const numbers = getFreshNumbers(cache, card.id, now());
-    if (!numbers) return;
+  function compatibleAvatarsFor(itemId: number): OwnedAvatar[] | null {
+    const numbers = getFreshNumbers(cache, itemId, now());
+    if (!numbers) return null;
     const mentioned = new Set(numbers);
     // An avatar's own page links to its sibling avatars; that is not compatibility.
-    const matches = avatars.filter((avatar) => avatar.id !== card.id && mentioned.has(avatar.id));
+    return avatars.filter((avatar) => avatar.id !== itemId && mentioned.has(avatar.id));
+  }
+
+  function apply(card: ItemCard): void {
+    card.thumbnail.querySelector(`:scope > .${BADGE_CLASS}`)?.remove();
+    const matches = compatibleAvatarsFor(card.id) ?? [];
     if (matches.length === 0) return;
     const label = document.createElement('span');
     label.className = BADGE_LABEL_CLASS;
@@ -168,6 +174,7 @@ export async function createAvatarCompatibility(options: AvatarCompatibilityOpti
       apply(card);
       intersectionObserver.observe(card.frame);
     },
+    compatibleAvatarsFor,
     dispose() {
       disposed = true;
       intersectionObserver.disconnect();
