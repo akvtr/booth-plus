@@ -35,6 +35,8 @@ export function getShopSubdomain(hostname: string): string | null {
   return subdomain && !NON_SHOP_SUBDOMAINS.has(subdomain) ? subdomain : null;
 }
 
+export const LIBRARY_URL = 'https://accounts.booth.pm/library';
+
 export function shopUrl(subdomain: string): string {
   return `https://${subdomain}.booth.pm/`;
 }

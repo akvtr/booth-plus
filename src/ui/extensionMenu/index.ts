@@ -1,17 +1,21 @@
 import { HEADER } from '@/src/booth/selectors';
-import { shopUrl } from '@/src/booth/urls';
+import { LIBRARY_URL, shopUrl } from '@/src/booth/urls';
 import { compileKeyword } from '@/src/features/ngFilter/matcher';
 import {
+  librarySyncedAtItem,
   ngRulesItem,
+  ownedItemsItem,
   settingsItem,
   shopDisplayNamesItem,
   type NgDisplayMode,
+  type Settings,
 } from '@/src/storage/items';
 import {
   addExcludedKeyword,
   removeExcludedKeyword,
   removeExcludedShop,
 } from '@/src/storage/ngRules';
+import { countOwnedItems } from '@/src/storage/ownedItems';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './extensionMenu.css?inline';
 
@@ -67,10 +71,12 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   let keywordDraft = '';
 
   async function render(): Promise<void> {
-    const [settings, rules, shopNames] = await Promise.all([
+    const [settings, rules, shopNames, ownedItems, librarySyncedAt] = await Promise.all([
       settingsItem.getValue(),
       ngRulesItem.getValue(),
       shopDisplayNamesItem.getValue(),
+      ownedItemsItem.getValue(),
+      librarySyncedAtItem.getValue(),
     ]);
 
     const header = element('div', { className: 'panel-header' }, [
@@ -156,7 +162,35 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       element('p', { className: 'hint', textContent: MESSAGES.keywordHint }),
     ]);
 
-    panel.replaceChildren(header, modeSection, shopSection, keywordSection);
+    const settingToggle = (key: 'showOwnedBadge' | 'dimSeenItems', label: string) => {
+      const checkbox = element('input', { type: 'checkbox', checked: settings[key] });
+      checkbox.addEventListener('change', () => {
+        const next: Settings = { ...settings, [key]: checkbox.checked };
+        void settingsItem.setValue(next);
+      });
+      return element('label', { className: 'checkbox' }, [checkbox, label]);
+    };
+    const badgeSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.badgeSettingsHeading }),
+      settingToggle('showOwnedBadge', MESSAGES.showOwnedBadge),
+      settingToggle('dimSeenItems', MESSAGES.dimSeenItems),
+      element('p', {
+        className: 'hint',
+        textContent: MESSAGES.ownedSummary(
+          countOwnedItems(ownedItems),
+          librarySyncedAt === null ? null : new Date(librarySyncedAt),
+        ),
+      }),
+      element('a', {
+        className: 'link-button',
+        href: LIBRARY_URL,
+        target: '_blank',
+        rel: 'noopener',
+        textContent: MESSAGES.openLibraryToSync,
+      }),
+    ]);
+
+    panel.replaceChildren(header, modeSection, shopSection, keywordSection, badgeSection);
   }
 
   function setOpen(open: boolean): void {
