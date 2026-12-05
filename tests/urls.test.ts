@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLanguage, itemJsonUrl, parseItemId } from '@/src/booth/urls';
+import { getLanguage, getShopSubdomain, itemJsonUrl, parseItemId } from '@/src/booth/urls';
 
 describe('parseItemId', () => {
   it.each([
@@ -21,4 +21,18 @@ describe('getLanguage', () => {
 
 it('builds item JSON url', () => {
   expect(itemJsonUrl(1, 'en')).toBe('https://booth.pm/en/items/1.json');
+});
+
+describe('getShopSubdomain', () => {
+  it.each([
+    ['yamirin.booth.pm', 'yamirin'],
+    ['Some-Shop.booth.pm', 'some-shop'],
+    ['booth.pm', null],
+    ['accounts.booth.pm', null],
+    ['manage.booth.pm', null],
+    ['a.b.booth.pm', null],
+    ['example.com', null],
+  ])('%s -> %s', (hostname, expected) => {
+    expect(getShopSubdomain(hostname)).toBe(expected);
+  });
 });
