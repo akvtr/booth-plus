@@ -21,8 +21,6 @@
   line-height: 22px;
   cursor: pointer;
   box-shadow: var(--bp-shadow);
-  /* Keeps white text on its own color in dark mode. */
-  filter: var(--bp-dark-restore-filter, none);
 }
 
 .bp-card:hover .bp-card-menu-button,
@@ -58,5 +56,5 @@
 }
 
 .bp-card-menu__item:hover {
-  background: #f5f5f5;
+  background: var(--bp-color-hover);
 }

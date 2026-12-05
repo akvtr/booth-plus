@@ -9,6 +9,9 @@
   --bp-color-input: #ebedf2;
   --bp-color-surface: #fff;
   --bp-color-overlay: rgba(255, 255, 255, 0.94);
+  --bp-color-hover: #f5f5f5;
+  /* BOOTH's header icons. */
+  --bp-color-icon: #171d26;
   --bp-font-size-small: 12px;
   --bp-font-size-body: 13px;
   --bp-radius: 4px;

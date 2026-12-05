@@ -15,8 +15,6 @@
   font-weight: 700;
   line-height: 20px;
   pointer-events: none;
-  /* Keeps white text on its own color in dark mode. */
-  filter: var(--bp-dark-restore-filter, none);
 }
 
 .bp-seen {

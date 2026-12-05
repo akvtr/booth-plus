@@ -125,6 +125,19 @@ export const descriptionNumbersCacheItem = storage.defineItem<Record<string, Des
   { version: INITIAL_SCHEMA_VERSION, fallback: {} },
 );
 
+export interface DarkStylesheetCache {
+  // Generated stylesheets from another version of the generator are ignored.
+  generatorVersion: number;
+  // Stylesheet URL -> its dark color overrides. BOOTH's stylesheet URLs carry a content hash.
+  sheets: Record<string, { css: string; savedAt: number }>;
+}
+
+// Kept so a dark page paints dark from the start instead of after converting BOOTH's stylesheets.
+export const darkStylesheetCacheItem = storage.defineItem<DarkStylesheetCache>('local:darkStylesheetCache', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: { generatorVersion: 0, sheets: {} },
+});
+
 export const seenItemIdsItem = storage.defineItem<number[]>('local:seenItemIds', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: [],

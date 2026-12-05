@@ -1,30 +1,21 @@
 /*
- * BOOTH has no dark theme. Inverting the whole page and rotating hues back keeps its brand colors
- * close to the original without depending on its class names; pictures are inverted again so they
- * keep their real colors. BOOTH sets every background-image picture in an inline style (2026-12-05).
+ * BOOTH's own colors are overridden by stylesheets generated from its CSS (see converter.ts).
+ * This file covers what those cannot: the page canvas and browser widgets, and the extension's
+ * own design tokens, which every part of the extension's UI takes its colors from.
  */
 html.bp-dark {
-  /*
-   * After inverting, lower the contrast so white becomes #1a1a1a instead of a glaring pure black
-   * background, and lower the saturation so BOOTH's blue-gray text and borders read as gray.
-   */
-  --bp-dark-page-filter: invert(1) hue-rotate(180deg) saturate(0.8) contrast(0.8);
-  /*
-   * The exact inverse of the page filter, in reverse order, for one element. Custom properties
-   * inherit into shadow roots, so the extension's colored badges and buttons there use it too and
-   * look the same as in light mode.
-   */
-  --bp-dark-restore-filter: contrast(1.25) saturate(1.25) hue-rotate(180deg) invert(1);
-  /* The root background must be opaque, or the inverted canvas behind the page stays white. */
-  background: #fff;
-  filter: var(--bp-dark-page-filter);
-}
+  color-scheme: dark;
+  /* charcoal's dark background (--charcoal-color-dark-neutral-0). */
+  background-color: #1f1f1f;
 
-html.bp-dark :is(img, picture, video, canvas, iframe, [style*='background-image']) {
-  filter: var(--bp-dark-restore-filter);
-}
-
-/* A picture inside an already restored element would be inverted a third time. */
-html.bp-dark [style*='background-image'] :is(img, picture, video, canvas, iframe) {
-  filter: none;
+  --bp-color-text: #e4e4e4;
+  --bp-color-text-sub: #a3a3a3;
+  --bp-color-border: #333;
+  --bp-color-search-border: #515151;
+  --bp-color-input: #292929;
+  --bp-color-surface: #1f1f1f;
+  --bp-color-overlay: rgba(31, 31, 31, 0.94);
+  --bp-color-hover: #292929;
+  --bp-color-icon: #e4e4e4;
+  --bp-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }

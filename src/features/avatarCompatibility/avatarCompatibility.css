@@ -13,8 +13,6 @@
   font-weight: 700;
   line-height: 20px;
   cursor: default;
-  /* Keeps white text on its own color in dark mode. */
-  filter: var(--bp-dark-restore-filter, none);
 }
 
 /* The label is cut off on its own so the list above it is not clipped with it. */
