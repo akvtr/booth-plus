@@ -78,7 +78,9 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 - ヘッダー下の「最近見た商品」を非表示にします(既定)。代わりにヘッダーのスキ！アイコンの左に時計アイコンを置き、閲覧履歴(`booth.pm/history`)を開けるようにします。「表示」タブで元の表示に戻せます
   - 時計アイコンは、ヘッダーにアイコンが並ぶ PC 向けの画面幅の BOOTH のページにだけ表示されます
 - ヘッダーの検索バーを角丸にして少し広げます
-- ヘッダーの検索バーで検索すると、カテゴリ「3Dモデル」で絞り込んだ結果を開きます(既定)。絞り込みは検索結果の左のカテゴリから外せます。カテゴリのページで検索したときは BOOTH と同じくそのカテゴリのまま検索します。「表示」タブでオフにできます
+- 検索バーの検索ボタンの左にカテゴリの選択を置き、選んだカテゴリで検索します(既定)。一覧は上に「3Dモデル」の子カテゴリ、その下に「すべてのカテゴリ」と BOOTH の全カテゴリが並びます
+  - 最初は「3Dモデル」が選ばれています。カテゴリのページではそのカテゴリが、カテゴリを指定しない検索結果では「すべてのカテゴリ」が選ばれた状態で始まります
+  - 「表示」タブでオフにすると、BOOTH と同じ検索に戻ります
 
 ### Booth Plus メニュー
 ヘッダーの検索バー横(検索バーがない画面では左下)の **B+** ボタンから開きます。表示テーマ(ライト / ダーク / システム)はメニュー上部で切り替え、その他の設定は次のタブに分かれています。
@@ -88,7 +90,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 | 除外 | このページで除外している件数、除外した商品の表示方法、除外したショップ・ワードの一覧と解除、ワードの追加 |
 | 購入・閲覧 | 購入済み・閲覧済みの表示設定、記録件数と最終同期日時 |
 | 所持アバター | 所持アバターの一覧と手動での追加・削除、名前の変更、ドラッグでの並べ替え |
-| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示)、セール中の商品を光らせるかどうか、検索を「3Dモデル」で絞り込むかどうか |
+| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示)、セール中の商品を光らせるかどうか、検索バーでカテゴリを選べるようにするかどうか |
 
 - 所持アバターは、ライブラリの同期で自動追加されたもの(「自動」)に加え、商品URLまたは商品 ID から手動で追加・削除できます
 - アバターは商品名から取り出した短い名前(例: 「オリジナル3Dモデル「しなの」」→「しなの」)で表示します。「名前を変更」で書き換えられ、空欄にすると自動の名前に戻ります
@@ -150,7 +152,7 @@ entrypoints/
   orders.content.ts      # accounts.booth.pm/orders: purchase total with yearly and monthly charts
   darkMode.content.ts    # booth.pm / *.booth.pm: dark theme, applied before the page paints
   boothSections.content.ts # booth.pm: hides BOOTH's own sections the user turned off
-  searchCategory.content.ts # booth.pm: narrows header searches to the 3D model category
+  searchCategory.content.ts # booth.pm: rounds the header search box and adds its category picker
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
   features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow, purchaseTotal, searchCategory

@@ -82,6 +82,8 @@ VRChat 向けアセットを BOOTH で探しやすくするための Chrome / Fi
 
 ### ヘッダーと BOOTH 自体の欄
 - ヘッダー右のアイコン列(通知 / スキ！ / カート)は 52px 四方のセルに 24px のアイコン、色 `#171D26`。スキ！は `accounts.booth.pm/wish_lists` へのリンク。PC 向けの画面幅でだけ表示される
+- ヘッダーの検索欄(2026-12-05): `.item-search-box`(最大幅 600px)の中に `form.item-search`(最大幅 450px。入力欄は高さ 32px、右に絶対配置の検索ボタン)と詳細検索ボタンが並ぶ。角丸・余白は Tailwind の `!` 付きユーティリティ。送信は React が処理し、`/{lang}/search/{キーワード}` を開く。カテゴリのページ(`/browse/{カテゴリ}`)ではそのカテゴリのまま検索する
+- カテゴリ(2026-12-05): 親カテゴリは 17 個、「3Dモデル」の子は 12 個(3D髪型・3D靴を含む)。名前と順番は検索フィルタのカテゴリ選択と同じ。BOOTH は「ハードウェア・ガジェット」の細分化と親カテゴリの新設を予告しているため、`searchCategory/categories.ts` の一覧は変わりうる
 - 「最近見た商品」はヘッダー直下の `.recent_viewed_items_component`(トップ・検索・商品ページ)。「もっと見る」は `booth.pm/history`
 - トップページの各欄は共通の `.market_section` で、見出しのクラスで区別する。「注目のリンク」は見出しに `.market-top-custom-small-banners-head` を持つ
 - CSS は別ドメインのファイル 2 つ(`/assets/<hash>.css`、計約 360KB)と、ページ内の小さな `<style>`。ファイルはページ側から `fetch` で取得できる
