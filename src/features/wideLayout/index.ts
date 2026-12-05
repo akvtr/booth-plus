@@ -190,7 +190,9 @@ export function startWideLayout(): () => void {
         applyWidths({ ...widths, [column]: defaults[column] });
         void wideLayoutWidthsItem.setValue(widths);
       },
-      results: () => [...layout.children].find((child) => child.matches(MARKET_LIST_PAGE.resultsColumn)) as HTMLElement,
+      results: () =>
+        ([...layout.children].find((child) => child.matches(MARKET_LIST_PAGE.resultsColumn)) as HTMLElement | undefined) ??
+        null,
       resultsMinWidth: RESULTS_MIN_WIDTH,
     });
   };
