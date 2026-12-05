@@ -1,0 +1,163 @@
+import type { ItemJson } from '@/src/booth/itemJson';
+import type { OwnedAvatar } from '@/src/storage/ownedAvatars';
+import { MESSAGES } from '@/src/ui/messages';
+
+export const PREVIEW_TITLE_ID = 'preview-title';
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  properties: Partial<HTMLElementTagNameMap[K]> = {},
+  children: (Node | string)[] = [],
+): HTMLElementTagNameMap[K] {
+  const created = Object.assign(document.createElement(tag), properties);
+  created.append(...children);
+  return created;
+}
+
+export interface Gallery {
+  root: HTMLElement;
+  show(index: number): void;
+  step(offset: number): void;
+}
+
+/** Main picture with previous/next buttons and a strip of thumbnails to pick from. */
+function buildGallery(item: ItemJson): Gallery {
+  const images = item.images;
+  const main = element('img', { className: 'gallery-main', alt: item.name });
+  const position = element('span', { className: 'gallery-position' });
+  const thumbnails = images.map((image, index) => {
+    const button = element('button', { type: 'button', className: 'gallery-thumbnail' }, [
+      element('img', { src: image.resized, alt: '' }),
+    ]);
+    button.setAttribute('aria-label', MESSAGES.showImage(index + 1));
+    button.addEventListener('click', () => gallery.show(index));
+    return button;
+  });
+
+  let current = 0;
+  const gallery: Gallery = {
+    root: element('div', { className: 'gallery' }),
+    show(index) {
+      if (images.length === 0) return;
+      current = (index + images.length) % images.length;
+      main.src = images[current]!.original;
+      position.textContent = MESSAGES.imagePosition(current + 1, images.length);
+      thumbnails.forEach((button, buttonIndex) =>
+        button.setAttribute('aria-current', String(buttonIndex === current)),
+      );
+    },
+    step(offset) {
+      gallery.show(current + offset);
+    },
+  };
+
+  if (images.length === 0) return gallery;
+  const stage = element('div', { className: 'gallery-stage' }, [main]);
+  if (images.length > 1) {
+    const arrow = (label: string, mark: string, offset: number, className: string) => {
+      const button = element('button', { type: 'button', className: `gallery-arrow ${className}`, textContent: mark });
+      button.setAttribute('aria-label', label);
+      button.addEventListener('click', () => gallery.step(offset));
+      return button;
+    };
+    stage.append(
+      arrow(MESSAGES.previousImage, '‹', -1, 'previous'),
+      arrow(MESSAGES.nextImage, '›', 1, 'next'),
+      position,
+    );
+  }
+  gallery.root.append(stage);
+  if (images.length > 1) gallery.root.append(element('div', { className: 'gallery-strip' }, thumbnails));
+  gallery.show(0);
+  return gallery;
+}
+
+function section(heading: string, children: Node[], className = ''): HTMLElement {
+  return element('section', { className }, [element('h3', { textContent: heading }), ...children]);
+}
+
+/** Item details beside the gallery, from the item JSON and what the extension already knows. */
+function buildDetails(item: ItemJson, compatibleAvatars: readonly OwnedAvatar[] | null): HTMLElement {
+  const title = element('h2', { id: PREVIEW_TITLE_ID, textContent: item.name });
+  const shop = element('a', { className: 'shop', href: item.shop.url, textContent: item.shop.name });
+
+  const statuses = [
+    ...(item.is_sold_out ? [MESSAGES.soldOut] : []),
+    ...(item.is_end_of_sale ? [MESSAGES.endOfSale] : []),
+  ].map((label) => element('span', { className: 'status', textContent: label }));
+  const priceLine = element('p', { className: 'price-line' }, [
+    element('span', { className: 'price', textContent: item.price }),
+    ...statuses,
+    element('span', { className: 'wish-count', textContent: MESSAGES.wishCount(item.wish_lists_count) }),
+  ]);
+
+  const parts: Node[] = [title, shop, priceLine];
+
+  // A single unnamed variation is just the item itself; the price line already covers it.
+  const hasVariations = item.variations.length > 1 || item.variations.some((variation) => variation.name);
+  if (hasVariations) {
+    parts.push(
+      section(MESSAGES.variationsHeading, [
+        element(
+          'ul',
+          { className: 'variations' },
+          item.variations.map((variation) =>
+            element('li', {}, [
+              element('span', { textContent: variation.name ?? MESSAGES.unnamedVariation }),
+              element('span', { className: 'variation-price', textContent: MESSAGES.formatPrice(variation.price) }),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  if (compatibleAvatars && compatibleAvatars.length > 0) {
+    parts.push(
+      section(MESSAGES.compatibleAvatarsHeading, [
+        element(
+          'ul',
+          { className: 'avatars' },
+          compatibleAvatars.map((avatar) => element('li', { title: avatar.name, textContent: avatar.displayName })),
+        ),
+      ]),
+    );
+  }
+
+  if (item.tags.length > 0) {
+    parts.push(
+      section(MESSAGES.tagsHeading, [
+        element(
+          'ul',
+          { className: 'tags' },
+          item.tags.map((tag) => element('li', {}, [element('a', { href: tag.url, textContent: tag.name })])),
+        ),
+      ]),
+    );
+  }
+
+  if (item.description.trim() !== '') {
+    parts.push(
+      section(MESSAGES.descriptionHeading, [element('p', { className: 'description', textContent: item.description })]),
+    );
+  }
+
+  parts.push(element('a', { className: 'open-item', href: item.url, textContent: MESSAGES.openItemPage }));
+  return element('div', { className: 'details' }, parts);
+}
+
+export interface PreviewContent {
+  root: HTMLElement;
+  gallery: Gallery;
+}
+
+export function buildPreviewContent(
+  item: ItemJson,
+  compatibleAvatars: readonly OwnedAvatar[] | null,
+): PreviewContent {
+  const gallery = buildGallery(item);
+  return {
+    root: element('div', { className: 'content' }, [gallery.root, buildDetails(item, compatibleAvatars)]),
+    gallery,
+  };
+}

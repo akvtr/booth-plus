@@ -16,6 +16,8 @@ export interface ItemJson {
   wish_lists_count: number;
   url: string;
   tags: { name: string; url: string }[];
+  // `resized` is a 72x72 thumbnail; `original` is the full-size picture.
+  images: { original: string; resized: string; caption: string | null }[];
   variations: { name: string | null; price: number; type: string }[];
   shop: { name: string; subdomain: string; url: string; thumbnail_url: string; verified: boolean };
 }
