@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { startBoothSectionVisibility } from '@/src/features/boothSections';
-import { showFeaturedLinksItem } from '@/src/storage/items';
+import { showFeaturedLinksItem, showRecentlyViewedItem } from '@/src/storage/items';
 
 const flush = async () => {
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -57,4 +57,16 @@ it('shows the section when turned on and restores it when stopped', async () => 
 
   stop();
   expect(isHidden(featuredLinks)).toBe(false);
+});
+
+it('hides the recently viewed section by default and shows it when turned on', async () => {
+  document.body.innerHTML = '<main><div class="recent_viewed_items_component" id="recent"></div></main>';
+  const recentlyViewed = document.getElementById('recent')!;
+  stop = startBoothSectionVisibility();
+  await flush();
+  expect(isHidden(recentlyViewed)).toBe(true);
+
+  await showRecentlyViewedItem.setValue(true);
+  await flush();
+  expect(isHidden(recentlyViewed)).toBe(false);
 });

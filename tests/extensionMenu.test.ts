@@ -7,6 +7,7 @@ import {
   manualAvatarsItem,
   ngRulesItem,
   showFeaturedLinksItem,
+  showRecentlyViewedItem,
   themeItem,
 } from '@/src/storage/items';
 import { addExcludedShop } from '@/src/storage/ngRules';
@@ -209,15 +210,25 @@ it('reorders avatars by dragging a row onto another', async () => {
   expect(rows().map((row) => row.querySelector('a')!.textContent)).toEqual(['C', 'A', 'B']);
 });
 
-it('turns BOOTH\'s featured links on from the display tab', async () => {
+it('turns BOOTH\'s own sections on from the display tab, recently viewed first', async () => {
   unmount = mountExtensionMenu({ countExcluded: () => 0 });
   const shadow = await openMenu();
   shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
-  const checkbox = shadow.querySelector<HTMLInputElement>('#tabpanel-boothPage input[type="checkbox"]')!;
-  expect(checkbox.checked).toBe(false);
+  const labels = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-boothPage label')];
+  expect(labels.map((label) => label.textContent)).toEqual([
+    '「最近見た商品」を表示',
+    'トップページの「注目のリンク」を表示',
+  ]);
 
-  checkbox.checked = true;
-  checkbox.dispatchEvent(new Event('change'));
-  await flush();
+  const turnOn = async (labelText: string) => {
+    const checkbox = labels.find((label) => label.textContent === labelText)!.querySelector('input')!;
+    expect(checkbox.checked).toBe(false);
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event('change'));
+    await flush();
+  };
+  await turnOn('「最近見た商品」を表示');
+  expect(await showRecentlyViewedItem.getValue()).toBe(true);
+  await turnOn('トップページの「注目のリンク」を表示');
   expect(await showFeaturedLinksItem.getValue()).toBe(true);
 });

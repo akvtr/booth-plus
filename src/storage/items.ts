@@ -44,6 +44,13 @@ export const showFeaturedLinksItem = storage.defineItem<boolean>('sync:showFeatu
   fallback: false,
 });
 
+// Whether BOOTH's own "最近見た商品" section stays visible. Hidden by default; the header's
+// history button replaces it.
+export const showRecentlyViewedItem = storage.defineItem<boolean>('sync:showRecentlyViewed', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: false,
+});
+
 export const ngRulesItem = storage.defineItem<NgRules>('sync:ngRules', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: { shopSubdomains: [], keywords: [], tags: [] },

@@ -3,6 +3,7 @@ import { fetchItemPageDocument } from '@/src/booth/itemPage';
 import { getShopSubdomain, sameOriginItemPageUrl } from '@/src/booth/urls';
 import { createAvatarCompatibility } from '@/src/features/avatarCompatibility';
 import { createItemBadges } from '@/src/features/itemBadges';
+import { mountHistoryButton } from '@/src/features/historyButton';
 import { createNgFilter } from '@/src/features/ngFilter';
 import { recordSeenItem } from '@/src/features/seenItems';
 import { mountShopPageExclusion } from '@/src/features/shopPageExclusion';
@@ -35,7 +36,9 @@ export default defineContentScript({
     });
     const unmountMenu = mountExtensionMenu({ countExcluded: () => ngFilter.countExcluded() });
     const unmountShopExclusion = currentShop ? mountShopPageExclusion(currentShop) : () => {};
+    const unmountHistoryButton = mountHistoryButton();
     context.onInvalidated(() => {
+      unmountHistoryButton();
       unmountShopExclusion();
       unmountMenu();
       stopObserving();
