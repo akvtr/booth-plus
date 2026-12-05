@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>BOOTH header fixture</title>
+<style>
+  /* BOOTH's header search markup and the Tailwind utilities it uses, as observed on 2026-12-05. */
+  body { margin: 0; font-family: sans-serif; }
+  header { display: flex; align-items: center; height: 52px; padding: 0 24px; }
+  .w-full { width: 100%; }
+  .flex { display: flex; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .box-border { box-sizing: border-box; }
+  .max-w-\[600px\] { max-width: 600px; }
+  .max-w-\[450px\] { max-width: 450px; }
+  .pl-\[10px\] { padding-left: 10px; }
+  .top-\[10\%\] { top: 10%; }
+  .right-8 { right: 8px; }
+  .\!rounded-l-\[5px\] { border-top-left-radius: 5px !important; border-bottom-left-radius: 5px !important; }
+  .\!w-full { width: 100% !important; }
+  .\!h-\[32px\] { height: 32px !important; }
+  .\!p-\[6px_40px_6px_16px\] { padding: 6px 40px 6px 16px !important; }
+  .\!border { border-width: 1px !important; border-style: solid; }
+  .rounded-r-\[5px\] { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+  .h-\[32px\] { height: 32px; }
+  .border-y { border-top: 1px solid; border-bottom: 1px solid; }
+  .border-r { border-right: 1px solid; }
+</style>
+</head>
+<body>
+<header>
+  <div class="w-full" id="js-item-search-box">
+    <div class="item-search-box flex w-full max-w-[600px] box-border pl-[10px]">
+      <form class="item-search w-full max-w-[450px] box-border relative" method="GET" action="/ja/items">
+        <div role="combobox" aria-haspopup="listbox" aria-expanded="false" class="relative">
+          <input type="text" autocomplete="off" class="!rounded-l-[5px] !w-full !h-[32px] box-border !p-[6px_40px_6px_16px] !border" placeholder="キーワードを入力">
+        </div>
+        <button type="submit" class="top-[10%] absolute right-8" aria-label="検索">Q</button>
+      </form>
+      <div class="flex rounded-r-[5px] border-y border-r h-[32px]">詳細</div>
+    </div>
+  </div>
+</header>
+<main><h1 id="path"></h1></main>
+<script>
+  document.getElementById('path').textContent = decodeURIComponent(location.pathname + location.search);
+  // Stands in for BOOTH's React handler on its root element, which opens BOOTH's own search page.
+  document.body.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const query = event.target.querySelector('input').value.trim();
+    location.assign('/ja/search/' + encodeURIComponent(query));
+  });
+</script>
+</body>
+</html>
