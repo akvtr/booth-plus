@@ -5,6 +5,6 @@ import { ngRulesItem, settingsItem } from '@/src/storage/items';
 beforeEach(() => fakeBrowser.reset());
 
 it('returns fallbacks when nothing is stored', async () => {
-  expect((await settingsItem.getValue()).ngDisplayMode).toBe('collapse');
+  expect((await settingsItem.getValue()).ngDisplayMode).toBe('hide');
   expect(await ngRulesItem.getValue()).toEqual({ shopSubdomains: [], keywords: [], tags: [] });
 });

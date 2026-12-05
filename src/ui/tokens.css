@@ -1,0 +1,15 @@
+/* Design tokens copied from booth.pm computed styles (2026-12-05) so added UI looks native. */
+:root {
+  --bp-color-text: #252f3d;
+  --bp-color-text-sub: #666;
+  --bp-color-brand: #fc4d50;
+  --bp-color-badge: #1b7f8c;
+  --bp-color-border: #e5e5e5;
+  --bp-color-surface: #fff;
+  --bp-color-overlay: rgba(255, 255, 255, 0.94);
+  --bp-font-size-small: 12px;
+  --bp-font-size-body: 13px;
+  --bp-radius: 4px;
+  --bp-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  --bp-z-card-ui: 10;
+}
