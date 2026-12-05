@@ -12,6 +12,8 @@
   --bp-color-hover: #f5f5f5;
   /* BOOTH's header icons. */
   --bp-color-icon: #171d26;
+  /* A teal near the badge's, with enough chroma to read as a color in a chart (checked for contrast and chroma). */
+  --bp-color-chart-bar: #008a9c;
   /* Dims the page behind a dialog. */
   --bp-color-backdrop: rgba(0, 0, 0, 0.5);
   --bp-font-size-small: 12px;

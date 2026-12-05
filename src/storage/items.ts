@@ -118,6 +118,26 @@ export const librarySyncedAtItem = storage.defineItem<number | null>('local:libr
   fallback: null,
 });
 
+export interface PurchaseRecord {
+  // Amount the buyer paid for the order, in yen.
+  amount: number;
+  // "YYYY-MM" of the order date, as BOOTH shows it (Japan time).
+  month: string;
+}
+
+// Order id -> paid amount, from the last purchase total. Paid amounts never change, so a later
+// total only fetches orders that are new since then.
+export const purchaseRecordsItem = storage.defineItem<Record<string, PurchaseRecord>>('local:purchaseRecords', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: {},
+});
+
+// Epoch milliseconds of the last completed purchase total.
+export const purchasesTotaledAtItem = storage.defineItem<number | null>('local:purchasesTotaledAt', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: null,
+});
+
 // Shop subdomain -> display name, recorded when a shop is excluded so the menu can show names.
 export const shopDisplayNamesItem = storage.defineItem<Record<string, string>>('local:shopDisplayNames', {
   version: INITIAL_SCHEMA_VERSION,
