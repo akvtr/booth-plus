@@ -80,6 +80,18 @@ export const shopDisplayNamesItem = storage.defineItem<Record<string, string>>('
   fallback: {},
 });
 
+export interface DescriptionNumbersEntry {
+  numbers: number[];
+  // Epoch milliseconds; descriptions change rarely, so entries are reused until they expire.
+  fetchedAt: number;
+}
+
+// Item id -> numbers found in its description. Only these numbers are kept, never the page itself.
+export const descriptionNumbersCacheItem = storage.defineItem<Record<string, DescriptionNumbersEntry>>(
+  'local:descriptionNumbersCache',
+  { version: INITIAL_SCHEMA_VERSION, fallback: {} },
+);
+
 export const seenItemIdsItem = storage.defineItem<number[]>('local:seenItemIds', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: [],

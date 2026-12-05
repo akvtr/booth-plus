@@ -265,6 +265,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
             ),
           )
         : element('p', { className: 'empty', textContent: MESSAGES.noOwnedAvatars }),
+      element('p', { className: 'hint', textContent: MESSAGES.ownedAvatarsHint }),
     ]);
 
     panel.replaceChildren(header, modeSection, shopSection, keywordSection, badgeSection, avatarSection);
