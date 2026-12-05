@@ -10,6 +10,7 @@ import {
   manualAvatarsItem,
   ngRulesItem,
   ownedItemsItem,
+  searchIn3dModelsItem,
   settingsItem,
   shopDisplayNamesItem,
   showFeaturedLinksItem,
@@ -260,6 +261,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       theme,
       showFeaturedLinks,
       showRecentlyViewed,
+      searchIn3dModels,
     ] = await Promise.all([
         settingsItem.getValue(),
         ngRulesItem.getValue(),
@@ -270,6 +272,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
         themeItem.getValue(),
         showFeaturedLinksItem.getValue(),
         showRecentlyViewedItem.getValue(),
+        searchIn3dModelsItem.getValue(),
       ]);
 
     const modeButtons = DISPLAY_MODES.map((mode) => {
@@ -401,6 +404,11 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       settingToggle('glowSaleItems', MESSAGES.glowSaleItems),
       element('p', { className: 'hint', textContent: MESSAGES.saleGlowHint }),
     ]);
+    const searchSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.searchHeading }),
+      sectionToggle(searchIn3dModelsItem, searchIn3dModels, MESSAGES.searchIn3dModels),
+      element('p', { className: 'hint', textContent: MESSAGES.searchIn3dModelsHint }),
+    ]);
 
     const avatarInput = element('input', {
       type: 'text',
@@ -453,7 +461,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       tabPanel('exclusion', [summary, modeSection, shopSection, keywordSection]),
       tabPanel('badges', [badgeSection]),
       tabPanel('avatars', [avatarSection]),
-      tabPanel('boothPage', [boothPageSection, saleGlowSection]),
+      tabPanel('boothPage', [boothPageSection, saleGlowSection, searchSection]),
     );
     body.querySelector<HTMLInputElement>('.rename-form input')?.focus();
   }
@@ -482,6 +490,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const unwatchTheme = themeItem.watch(rerenderIfOpen);
   const unwatchShowFeaturedLinks = showFeaturedLinksItem.watch(rerenderIfOpen);
   const unwatchShowRecentlyViewed = showRecentlyViewedItem.watch(rerenderIfOpen);
+  const unwatchSearchIn3dModels = searchIn3dModelsItem.watch(rerenderIfOpen);
   const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
   const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
   const unwatchAvatarDisplayNames = avatarDisplayNamesItem.watch(rerenderIfOpen);
@@ -527,6 +536,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     unwatchTheme();
     unwatchShowFeaturedLinks();
     unwatchShowRecentlyViewed();
+    unwatchSearchIn3dModels();
     unwatchManualAvatars();
     unwatchDetectedAvatars();
     unwatchAvatarDisplayNames();
