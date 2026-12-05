@@ -54,6 +54,13 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 - Esc キー、×、背景のクリックで閉じます
 - 開いたときに、その商品の情報を BOOTH から 1 件だけ取得します。同じページで開き直したときは取得しません
 
+### セール中の商品を光らせる
+- セール中の商品のサムネイルの周りを、ゆっくり色が移り変わるグラデーションで控えめに光らせます(既定はオン)
+- ショップページ(`{shop}.booth.pm`)では画像と文字が 1 枚のカードになっているため、カード全体の縁を光らせます
+- BOOTH にはセールの情報がないため、商品名に「セール」「SALE」「○%OFF」「割引」「値下げ」が含まれる商品を対象にします。「セール終了」や、数字のない「OFF」は対象外です
+- OS で動きを減らす設定にしているとき(Windows の「アニメーション効果」オフ、macOS の「視差効果を減らす」など)は、色の移り変わりを止めます
+- メニューの「表示」タブでオン・オフを切り替えられます
+
 ### ダークモード
 - BOOTH のすべてのページ(`booth.pm` / `*.booth.pm`)を暗い配色で表示します
 - メニューの「表示テーマ」で「ライト」「ダーク」「システム」(既定。OS の設定に従う)から選択できます
@@ -73,7 +80,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 | 除外 | このページで除外している件数、除外した商品の表示方法、除外したショップ・ワードの一覧と解除、ワードの追加 |
 | 購入・閲覧 | 購入済み・閲覧済みの表示設定、記録件数と最終同期日時 |
 | 所持アバター | 所持アバターの一覧と手動での追加・削除、名前の変更、ドラッグでの並べ替え |
-| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示) |
+| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示)、セール中の商品を光らせるかどうか |
 
 - 所持アバターは、ライブラリの同期で自動追加されたもの(「自動」)に加え、商品URLまたは商品 ID から手動で追加・削除できます
 - アバターは商品名から取り出した短い名前(例: 「オリジナル3Dモデル「しなの」」→「しなの」)で表示します。「名前を変更」で書き換えられ、空欄にすると自動の名前に戻ります
@@ -81,7 +88,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ### 対応ページ
 | ページ | 対応内容 |
 |---|---|
-| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー |
+| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光 |
 | トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 同上 |
 | ショップページ(`{shop}.booth.pm`) | 同上 + ショップの除外ボタン |
 | 商品ページ | 閲覧済みとして記録 |
@@ -132,7 +139,7 @@ entrypoints/
   boothSections.content.ts # booth.pm: hides BOOTH's own sections the user turned off
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/
