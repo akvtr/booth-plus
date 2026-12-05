@@ -20,10 +20,13 @@ export interface Gallery {
   step(offset: number): void;
 }
 
-/** Main picture with previous/next buttons and a strip of thumbnails to pick from. */
-function buildGallery(item: ItemJson): Gallery {
+/** Main picture with previous/next buttons and a strip of thumbnails to pick from. Clicking the picture enlarges it. */
+function buildGallery(item: ItemJson, onZoom: (index: number) => void): Gallery {
   const images = item.images;
   const main = element('img', { className: 'gallery-main', alt: item.name });
+  const zoom = element('button', { type: 'button', className: 'gallery-zoom' }, [main]);
+  zoom.setAttribute('aria-label', MESSAGES.zoomImage);
+  zoom.addEventListener('click', () => onZoom(current));
   const position = element('span', { className: 'gallery-position' });
   const thumbnails = images.map((image, index) => {
     const button = element('button', { type: 'button', className: 'gallery-thumbnail' }, [
@@ -52,7 +55,7 @@ function buildGallery(item: ItemJson): Gallery {
   };
 
   if (images.length === 0) return gallery;
-  const stage = element('div', { className: 'gallery-stage' }, [main]);
+  const stage = element('div', { className: 'gallery-stage' }, [zoom]);
   if (images.length > 1) {
     const arrow = (label: string, mark: string, offset: number, className: string) => {
       const button = element('button', { type: 'button', className: `gallery-arrow ${className}`, textContent: mark });
@@ -154,8 +157,10 @@ export interface PreviewContent {
 export function buildPreviewContent(
   item: ItemJson,
   compatibleAvatars: readonly OwnedAvatar[] | null,
+  // Called with the picture's index when the main picture is clicked.
+  onZoom: (index: number) => void,
 ): PreviewContent {
-  const gallery = buildGallery(item);
+  const gallery = buildGallery(item, onZoom);
   return {
     root: element('div', { className: 'content' }, [gallery.root, buildDetails(item, compatibleAvatars)]),
     gallery,

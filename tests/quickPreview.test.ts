@@ -260,3 +260,49 @@ it('falls back to the dialog while the side panel is hidden', async () => {
   expect(sidePanel.body.childElementCount).toBe(0);
 });
 
+function viewerShadow(): ShadowRoot {
+  return document.querySelector('booth-plus-image-viewer')!.shadowRoot!;
+}
+
+const isViewerOpen = () => !viewerShadow().querySelector<HTMLElement>('.backdrop')!.hidden;
+
+it('enlarges the picture on click, steps through the pictures and leaves the preview on the last one shown', async () => {
+  preview = createQuickPreview({ fetchItem: async () => item(), compatibleAvatarsFor: () => null });
+  const card = createCard(1);
+  preview.handleCard(card);
+  card.thumbnail.querySelector<HTMLButtonElement>('.bp-preview-button')!.click();
+  await flush();
+  const shadow = dialogShadow();
+  shadow.querySelector<HTMLButtonElement>('.gallery-arrow.next')!.click();
+
+  shadow.querySelector<HTMLButtonElement>('.gallery-zoom')!.click();
+  const viewerImage = () => viewerShadow().querySelector<HTMLImageElement>('.image')!.src;
+  expect(isViewerOpen()).toBe(true);
+  expect(viewerImage()).toBe('https://img.test/original/2.png');
+
+  press('ArrowRight');
+  expect(viewerImage()).toBe('https://img.test/original/3.png');
+  // Escape closes only the viewer, not the preview dialog behind it.
+  press('Escape');
+  expect(isViewerOpen()).toBe(false);
+  expect(isOpen()).toBe(true);
+  expect(document.documentElement.style.overflow).toBe('hidden');
+  expect(shadow.querySelector<HTMLImageElement>('.gallery-main')!.src).toBe('https://img.test/original/3.png');
+});
+
+it('closes the enlarged picture with a click beside it, but not on the picture', async () => {
+  const sidePanel = fakeSidePanel(true);
+  preview = createQuickPreview({ fetchItem: async () => item(), compatibleAvatarsFor: () => null, sidePanel });
+  const card = createCard(1);
+  preview.handleCard(card);
+  card.thumbnail.querySelector<HTMLButtonElement>('.bp-preview-button')!.click();
+  await flush();
+  sidePanel.body.querySelector<HTMLButtonElement>('.gallery-zoom')!.click();
+  expect(document.documentElement.style.overflow).toBe('hidden');
+
+  viewerShadow().querySelector<HTMLElement>('.image')!.click();
+  expect(isViewerOpen()).toBe(true);
+  viewerShadow().querySelector<HTMLElement>('.backdrop')!.click();
+  expect(isViewerOpen()).toBe(false);
+  expect(document.documentElement.style.overflow).toBe('');
+});

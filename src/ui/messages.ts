@@ -24,6 +24,8 @@ export const MESSAGES = {
   previewPanelHint: 'サムネイルの目のアイコンを押すか、カードの上で Space を押すと、ここに商品の詳細を表示します',
   previewNotFound: '商品が見つかりませんでした',
   previewFailed: '商品情報を取得できませんでした。時間をおいて再度お試しください',
+  zoomImage: '画像を拡大',
+  closeImageViewer: '拡大表示を閉じる',
   previousImage: '前の画像',
   nextImage: '次の画像',
   showImage: (position: number) => `${position} 枚目の画像`,
