@@ -1,3 +1,4 @@
+import { followItem } from '@/src/storage/followItem';
 import { themeItem, type Theme } from '@/src/storage/items';
 import { createStylesheetConverter, type StylesheetConverterOptions } from './converter';
 import './darkMode.css';
@@ -34,12 +35,7 @@ export function startDarkMode(options: Partial<StylesheetConverterOptions> = {})
     converter.setEnabled(dark);
   }
 
-  void themeItem.getValue().then((stored) => {
-    // A change seen by the watcher first is newer than this read.
-    theme ??= stored;
-    apply();
-  });
-  const unwatchTheme = themeItem.watch((next) => {
+  const unwatchTheme = followItem(themeItem, (next) => {
     theme = next;
     apply();
   });
