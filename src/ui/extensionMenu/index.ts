@@ -12,6 +12,7 @@ import {
   ownedItemsItem,
   settingsItem,
   shopDisplayNamesItem,
+  showFeaturedLinksItem,
   themeItem,
   type NgDisplayMode,
   type Settings,
@@ -41,7 +42,7 @@ const HOST_TAG = 'booth-plus-menu';
 const FLOATING_CLASS = 'bp-floating';
 const DISPLAY_MODES: readonly NgDisplayMode[] = ['hide', 'dim', 'collapse'];
 const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
-const MENU_TABS = ['exclusion', 'badges', 'avatars'] as const;
+const MENU_TABS = ['exclusion', 'badges', 'avatars', 'boothPage'] as const;
 type MenuTab = (typeof MENU_TABS)[number];
 const DRAG_HANDLE_MARK = '⋮⋮';
 const DRAGGING_CLASS = 'dragging';
@@ -248,7 +249,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   }
 
   async function render(): Promise<void> {
-    const [settings, rules, shopNames, ownedItems, librarySyncedAt, avatars, theme] =
+    const [settings, rules, shopNames, ownedItems, librarySyncedAt, avatars, theme, showFeaturedLinks] =
       await Promise.all([
         settingsItem.getValue(),
         ngRulesItem.getValue(),
@@ -257,6 +258,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
         librarySyncedAtItem.getValue(),
         loadOwnedAvatars(),
         themeItem.getValue(),
+        showFeaturedLinksItem.getValue(),
       ]);
 
     const modeButtons = DISPLAY_MODES.map((mode) => {
@@ -372,6 +374,16 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       }),
     ]);
 
+    const featuredLinksCheckbox = element('input', { type: 'checkbox', checked: showFeaturedLinks });
+    featuredLinksCheckbox.addEventListener(
+      'change',
+      () => void showFeaturedLinksItem.setValue(featuredLinksCheckbox.checked),
+    );
+    const boothPageSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.boothPageHeading }),
+      element('label', { className: 'checkbox' }, [featuredLinksCheckbox, MESSAGES.showFeaturedLinks]),
+    ]);
+
     const avatarInput = element('input', {
       type: 'text',
       placeholder: MESSAGES.avatarInputPlaceholder,
@@ -423,6 +435,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       tabPanel('exclusion', [summary, modeSection, shopSection, keywordSection]),
       tabPanel('badges', [badgeSection]),
       tabPanel('avatars', [avatarSection]),
+      tabPanel('boothPage', [boothPageSection]),
     );
     body.querySelector<HTMLInputElement>('.rename-form input')?.focus();
   }
@@ -449,6 +462,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const unwatchRules = ngRulesItem.watch(rerenderIfOpen);
   const unwatchSettings = settingsItem.watch(rerenderIfOpen);
   const unwatchTheme = themeItem.watch(rerenderIfOpen);
+  const unwatchShowFeaturedLinks = showFeaturedLinksItem.watch(rerenderIfOpen);
   const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
   const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
   const unwatchAvatarDisplayNames = avatarDisplayNamesItem.watch(rerenderIfOpen);
@@ -492,6 +506,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     unwatchRules();
     unwatchSettings();
     unwatchTheme();
+    unwatchShowFeaturedLinks();
     unwatchManualAvatars();
     unwatchDetectedAvatars();
     unwatchAvatarDisplayNames();

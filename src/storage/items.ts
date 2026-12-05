@@ -38,6 +38,12 @@ export const themeItem = storage.defineItem<Theme>('sync:theme', {
   fallback: 'system',
 });
 
+// Whether BOOTH's own "注目のリンク" section on the top page stays visible. Hidden by default.
+export const showFeaturedLinksItem = storage.defineItem<boolean>('sync:showFeaturedLinks', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: false,
+});
+
 export const ngRulesItem = storage.defineItem<NgRules>('sync:ngRules', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: { shopSubdomains: [], keywords: [], tags: [] },

@@ -6,6 +6,7 @@ import {
   detectedAvatarsItem,
   manualAvatarsItem,
   ngRulesItem,
+  showFeaturedLinksItem,
   themeItem,
 } from '@/src/storage/items';
 import { addExcludedShop } from '@/src/storage/ngRules';
@@ -206,4 +207,17 @@ it('reorders avatars by dragging a row onto another', async () => {
 
   expect(await avatarOrderItem.getValue()).toEqual([3, 1, 2]);
   expect(rows().map((row) => row.querySelector('a')!.textContent)).toEqual(['C', 'A', 'B']);
+});
+
+it('turns BOOTH\'s featured links on from the display tab', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
+  const checkbox = shadow.querySelector<HTMLInputElement>('#tabpanel-boothPage input[type="checkbox"]')!;
+  expect(checkbox.checked).toBe(false);
+
+  checkbox.checked = true;
+  checkbox.dispatchEvent(new Event('change'));
+  await flush();
+  expect(await showFeaturedLinksItem.getValue()).toBe(true);
 });
