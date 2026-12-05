@@ -16,8 +16,9 @@ import './avatarCompatibility.css';
 const BADGE_CLASS = 'bp-avatar-badge';
 const BADGE_LABEL_CLASS = 'bp-avatar-badge__label';
 const BADGE_LIST_CLASS = 'bp-avatar-badge__list';
-// Item pages are large; fetching one at a time with a pause keeps the load on BOOTH low.
-export const ITEM_PAGE_REQUEST_INTERVAL_MS = 500;
+// Waited after each response, one request at a time, at the same pace as the order-history fetch
+// so the load on BOOTH stays low while a results page fills in quickly.
+export const ITEM_PAGE_REQUEST_INTERVAL_MS = 150;
 
 export interface AvatarCompatibilityOptions {
   // URL of the card's item page that this page may fetch, or null to leave the card unchecked.
