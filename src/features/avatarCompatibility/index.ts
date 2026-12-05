@@ -14,6 +14,8 @@ import { MESSAGES } from '@/src/ui/messages';
 import './avatarCompatibility.css';
 
 const BADGE_CLASS = 'bp-avatar-badge';
+const BADGE_LABEL_CLASS = 'bp-avatar-badge__label';
+const BADGE_LIST_CLASS = 'bp-avatar-badge__list';
 // Item pages are large; fetching one at a time with a pause keeps the load on BOOTH low.
 export const ITEM_PAGE_REQUEST_INTERVAL_MS = 500;
 
@@ -55,9 +57,24 @@ export async function createAvatarCompatibility(options: AvatarCompatibilityOpti
     // An avatar's own page links to its sibling avatars; that is not compatibility.
     const matches = avatars.filter((avatar) => avatar.id !== card.id && mentioned.has(avatar.id));
     if (matches.length === 0) return;
+    const label = document.createElement('span');
+    label.className = BADGE_LABEL_CLASS;
+    label.textContent = MESSAGES.avatarCompatibleBadge(matches.map((avatar) => avatar.displayName));
+    // Shown on hover: the label names only the first avatar and may be cut off.
+    const list = document.createElement('ul');
+    list.className = BADGE_LIST_CLASS;
+    list.setAttribute('aria-label', MESSAGES.avatarCompatibleListLabel);
+    list.append(
+      ...matches.map((avatar) => {
+        const item = document.createElement('li');
+        item.textContent = avatar.displayName;
+        item.title = avatar.name;
+        return item;
+      }),
+    );
     const badge = document.createElement('span');
     badge.className = BADGE_CLASS;
-    badge.textContent = MESSAGES.avatarCompatibleBadge(matches.map((avatar) => avatar.displayName));
+    badge.append(label, list);
     card.thumbnail.classList.add('bp-badge-anchor');
     card.thumbnail.append(badge);
   }

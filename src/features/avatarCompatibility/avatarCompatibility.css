@@ -4,16 +4,57 @@
   bottom: 6px;
   left: 6px;
   z-index: var(--bp-z-card-ui);
+  display: flex;
   max-width: calc(100% - 12px);
-  overflow: hidden;
-  padding: 0 6px;
   border-radius: var(--bp-radius);
   background: var(--bp-color-badge);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
   line-height: 20px;
+  cursor: default;
+}
+
+/* The label is cut off on its own so the list above it is not clipped with it. */
+.bp-avatar-badge__label {
+  overflow: hidden;
+  padding: 0 6px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  pointer-events: none;
+}
+
+/*
+ * Opens upward from the badge, staying inside thumbnails that clip their content.
+ * It touches the badge without a gap so the pointer can move onto it without closing it.
+ */
+.bp-avatar-badge__list {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  display: none;
+  min-width: 100%;
+  max-width: 220px;
+  max-height: 140px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  border-radius: var(--bp-radius);
+  background: var(--bp-color-badge);
+  box-shadow: var(--bp-shadow);
+  list-style: none;
+}
+
+.bp-avatar-badge:hover .bp-avatar-badge__list {
+  display: block;
+}
+
+.bp-avatar-badge__list li {
+  overflow: hidden;
+  padding: 0 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bp-avatar-badge__list li::before {
+  content: '✓ ';
 }

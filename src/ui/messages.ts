@@ -45,6 +45,7 @@ export const MESSAGES = {
     avatarNames.length === 1
       ? `✓ ${avatarNames[0]}`
       : `✓ ${avatarNames[0]} 他${avatarNames.length - 1}体`,
+  avatarCompatibleListLabel: '対応している所持アバター',
   ownedAvatarsHint: '説明欄にアバターの商品 ID や商品URLが書かれている商品に「✓ アバター名」のバッジを表示します',
   ownedBadges: { bought: '購入済み', gift: '受取済み (ギフト)', free: '取得済み (無料)' },
   badgeSettingsHeading: '購入済み・閲覧済みの表示',
