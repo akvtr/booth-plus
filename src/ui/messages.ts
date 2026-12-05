@@ -11,6 +11,8 @@ export const MESSAGES = {
   excludedOnThisPage: (count: number) => `このページで ${count} 件を除外中`,
   displayModeHeading: '除外した商品の表示',
   displayModes: { hide: '非表示', dim: '半透明', collapse: '折りたたみ' },
+  themeHeading: '表示テーマ',
+  themes: { light: 'ライト', dark: 'ダーク', system: 'システム' },
   excludedShopsHeading: (count: number) => `除外したショップ (${count})`,
   noExcludedShops: '商品カードの B+ ボタンから追加できます',
   excludedKeywordsHeading: (count: number) => `除外ワード (${count})`,

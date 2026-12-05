@@ -47,6 +47,11 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 - 説明欄に ID を書かず、画像やタグだけで対応アバターを示している商品は判定できません
 - ショップページ(`{shop}.booth.pm`)では、そのショップの商品だけが対象です
 
+### ダークモード
+- BOOTH のすべてのページ(`booth.pm` / `*.booth.pm`)を暗い配色で表示します
+- メニューの「表示テーマ」で「ライト」「ダーク」「システム」(既定。OS の設定に従う)から選択できます
+- ページ全体の色を反転させる方式のため、商品画像の色は変わりませんが、BOOTH の一部の色合いは元と少し異なります
+
 ### Booth Plus メニュー
 ヘッダーの検索バー横(検索バーがない画面では左下)の **B+** ボタンから開きます。
 
@@ -54,6 +59,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 - 除外した商品の表示方法の切り替え
 - 除外したショップ・ワードの一覧と解除、ワードの追加
 - 購入済み・閲覧済みの表示設定
+- 表示テーマ(ライト / ダーク / システム)の切り替え
 - 所持アバターの一覧。ライブラリの同期で自動追加されたもの(「自動」)に加え、商品URLまたは商品 ID から手動で追加・削除できます
 - アバターは商品名から取り出した短い名前(例: 「オリジナル3Dモデル「しなの」」→「しなの」)で表示します。「名前を変更」で書き換えられ、空欄にすると自動の名前に戻ります
 
@@ -107,9 +113,10 @@ npm run build:firefox  # Firefox: .output/firefox-mv3
 entrypoints/
   search.content.ts      # booth.pm / *.booth.pm: filtering, badges, menus
   library.content.ts     # accounts.booth.pm/library: owned item recording and sync
+  darkMode.content.ts    # booth.pm / *.booth.pm: dark theme, applied before the page paints
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/

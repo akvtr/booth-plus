@@ -29,7 +29,16 @@ export const settingsItem = storage.defineItem<Settings>('sync:settings', {
   },
 });
 
-export const ngRulesItem = storage.defineItem<NgRules>('sync:ngRules', {
+// 'system' follows the OS color scheme.
+export type Theme = 'light' | 'dark' | 'system';
+
+// Kept apart from settings so the early page-load script reads one small value.
+export const themeItem = storage.defineItem<Theme>('sync:theme', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: 'system',
+});
+
+export const ngRulesItem =storage.defineItem<NgRules>('sync:ngRules', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: { shopSubdomains: [], keywords: [], tags: [] },
 });
