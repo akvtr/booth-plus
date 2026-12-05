@@ -1,5 +1,6 @@
 import type { WxtStorageItem } from 'wxt/utils/storage';
 import { MARKET_PAGE, TOP_PAGE } from '@/src/booth/selectors';
+import { followItem } from '@/src/storage/followItem';
 import { showFeaturedLinksItem, showRecentlyViewedItem } from '@/src/storage/items';
 
 interface ToggleableSection {
@@ -23,17 +24,8 @@ function startSection({ showItem, selector }: ToggleableSection): () => void {
   // At document_start there may be no <head> yet; a <style> under <html> applies all the same.
   document.documentElement.append(style);
 
-  const apply = (show: boolean) => {
+  const unwatch = followItem(showItem, (show) => {
     style.textContent = show ? '' : hideRule(selector);
-  };
-  let changedBeforeRead = false;
-  void showItem.getValue().then((show) => {
-    // A change seen by the watcher first is newer than this read.
-    if (!changedBeforeRead) apply(show);
-  });
-  const unwatch = showItem.watch((show) => {
-    changedBeforeRead = true;
-    apply(show);
   });
 
   return () => {
