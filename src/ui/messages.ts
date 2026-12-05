@@ -25,8 +25,6 @@ export const MESSAGES = {
   ownedSummary: (count: number, syncedAt: Date | null) =>
     `購入・受取・取得済み ${count} 件を記録中` +
     (syncedAt ? `(最終同期: ${syncedAt.toLocaleString('ja-JP')})` : '(未同期)'),
-  avatarCheckProgress: (checkedCount: number, totalCount: number) =>
-    `所持アバターを確認中… ${checkedCount} / ${totalCount} 件`,
   detectedAvatarSummary: (count: number) => ` / 所持アバター ${count} 体`,
   ownedAvatarsHeading: (count: number) => `所持アバター (${count})`,
   avatarInputPlaceholder: 'アバターの商品URL または ID',

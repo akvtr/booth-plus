@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { avatarCheckResultsItem, manualAvatarsItem, ngRulesItem, ownedItemsItem } from '@/src/storage/items';
+import { detectedAvatarsItem, manualAvatarsItem, ngRulesItem } from '@/src/storage/items';
 import { addExcludedShop } from '@/src/storage/ngRules';
 import { mountExtensionMenu } from '@/src/ui/extensionMenu';
 
@@ -93,8 +93,7 @@ async function submitAvatar(shadow: ShadowRoot, value: string): Promise<void> {
 }
 
 it('lists detected avatars and adds, rejects and removes manual ones', async () => {
-  await ownedItemsItem.setValue({ bought: [1], gift: [], free: [] });
-  await avatarCheckResultsItem.setValue({ 1: { id: 1, name: 'Detected' } });
+  await detectedAvatarsItem.setValue([{ id: 1, name: 'Detected' }]);
   const fetchMock = vi.fn(async (url: string) =>
     url.includes('/items/7770415.json')
       ? new Response(JSON.stringify({ id: 7770415, name: 'Plum' }))

@@ -3,13 +3,12 @@ import { AVATAR_CATEGORY_ID } from '@/src/booth/itemJson';
 import { extractDescriptionNumbers } from '@/src/booth/itemPage';
 import { getFreshNumbers, putDescriptionNumbers } from '@/src/storage/descriptionCache';
 import {
-  avatarCheckResultsItem,
   descriptionNumbersCacheItem,
+  detectedAvatarsItem,
   manualAvatarsItem,
-  ownedItemsItem,
   type AvatarSummary,
 } from '@/src/storage/items';
-import { listDetectedAvatars, mergeOwnedAvatars } from '@/src/storage/ownedAvatars';
+import { mergeOwnedAvatars } from '@/src/storage/ownedAvatars';
 import { MESSAGES } from '@/src/ui/messages';
 import './avatarCompatibility.css';
 
@@ -31,12 +30,8 @@ export interface AvatarCompatibility {
 }
 
 async function loadOwnedAvatars(): Promise<AvatarSummary[]> {
-  const [owned, checkResults, manual] = await Promise.all([
-    ownedItemsItem.getValue(),
-    avatarCheckResultsItem.getValue(),
-    manualAvatarsItem.getValue(),
-  ]);
-  return mergeOwnedAvatars(listDetectedAvatars(owned, checkResults), manual);
+  const [detected, manual] = await Promise.all([detectedAvatarsItem.getValue(), manualAvatarsItem.getValue()]);
+  return mergeOwnedAvatars(detected, manual);
 }
 
 /**
@@ -147,8 +142,7 @@ export async function createAvatarCompatibility(options: AvatarCompatibilityOpti
     applyAll();
   };
   const unwatchers = [
-    ownedItemsItem.watch(() => void reloadAvatars()),
-    avatarCheckResultsItem.watch(() => void reloadAvatars()),
+    detectedAvatarsItem.watch(() => void reloadAvatars()),
     manualAvatarsItem.watch(() => void reloadAvatars()),
   ];
 
