@@ -38,7 +38,7 @@ export const themeItem = storage.defineItem<Theme>('sync:theme', {
   fallback: 'system',
 });
 
-export const ngRulesItem =storage.defineItem<NgRules>('sync:ngRules', {
+export const ngRulesItem = storage.defineItem<NgRules>('sync:ngRules', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: { shopSubdomains: [], keywords: [], tags: [] },
 });
