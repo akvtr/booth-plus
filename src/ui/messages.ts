@@ -20,6 +20,8 @@ export const MESSAGES = {
   openPreview: 'プレビュー',
   closePreview: '閉じる',
   previewLoading: '読み込み中…',
+  previewPanelLabel: 'Booth Plus プレビュー',
+  previewPanelHint: 'サムネイルの目のアイコンを押すか、カードの上で Space を押すと、ここに商品の詳細を表示します',
   previewNotFound: '商品が見つかりませんでした',
   previewFailed: '商品情報を取得できませんでした。時間をおいて再度お試しください',
   previousImage: '前の画像',

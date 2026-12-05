@@ -226,3 +226,37 @@ it('drops a slow response for a card that is no longer being previewed', async (
 
   expect(dialogShadow().querySelector('h2')!.textContent).toBe('Second');
 });
+
+function fakeSidePanel(shown: boolean) {
+  const body = document.createElement('div');
+  document.body.append(body);
+  return { body, isShown: () => shown, dispose: () => body.remove() };
+}
+
+it('shows the preview in the side panel while it is shown, leaving the page scrollable', async () => {
+  const sidePanel = fakeSidePanel(true);
+  preview = createQuickPreview({ fetchItem: async () => item(), compatibleAvatarsFor: () => null, sidePanel });
+  const card = createCard(1);
+  preview.handleCard(card);
+  card.thumbnail.querySelector<HTMLButtonElement>('.bp-preview-button')!.click();
+  await flush();
+
+  expect(sidePanel.body.querySelector('h2')!.textContent).toBe('オリジナル3Dモデル「しなの」');
+  expect(document.querySelector('booth-plus-quick-preview')).toBeNull();
+  expect(document.documentElement.style.overflow).toBe('');
+  press('ArrowRight');
+  expect(sidePanel.body.querySelector<HTMLImageElement>('.gallery-main')!.src).toBe('https://img.test/original/2.png');
+});
+
+it('falls back to the dialog while the side panel is hidden', async () => {
+  const sidePanel = fakeSidePanel(false);
+  preview = createQuickPreview({ fetchItem: async () => item(), compatibleAvatarsFor: () => null, sidePanel });
+  const card = createCard(1);
+  preview.handleCard(card);
+  card.thumbnail.querySelector<HTMLButtonElement>('.bp-preview-button')!.click();
+  await flush();
+
+  expect(isOpen()).toBe(true);
+  expect(sidePanel.body.childElementCount).toBe(0);
+});
+
