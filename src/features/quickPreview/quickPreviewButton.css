@@ -20,8 +20,6 @@
   color: #fff;
   box-shadow: var(--bp-shadow);
   cursor: pointer;
-  /* Keeps white on its own color in dark mode. */
-  filter: var(--bp-dark-restore-filter, none);
 }
 
 .bp-preview-card:hover .bp-preview-button,

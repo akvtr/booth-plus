@@ -78,11 +78,6 @@
   }
 }
 
-/* Pictures keep their real colors in dark mode; the page's own rule does not reach into this shadow root. */
-img {
-  filter: var(--bp-dark-restore-filter, none);
-}
-
 .gallery-stage {
   position: relative;
   display: flex;
@@ -107,7 +102,8 @@ img {
   padding: 0;
   border: none;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.85);
+  /* The translucent surface color, so the arrow reads against the picture in either theme. */
+  background: var(--bp-color-overlay);
   color: var(--bp-color-text);
   font: inherit;
   font-size: 24px;
@@ -261,7 +257,6 @@ ul {
   font-size: var(--bp-font-size-small);
   font-weight: 700;
   line-height: 22px;
-  filter: var(--bp-dark-restore-filter, none);
 }
 
 .avatars li::before {
@@ -301,7 +296,6 @@ ul {
   font-weight: 700;
   line-height: 40px;
   text-decoration: none;
-  filter: var(--bp-dark-restore-filter, none);
 }
 
 .open-item:hover {
