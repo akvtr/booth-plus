@@ -105,7 +105,3 @@ export const HEADER = {
   // The heart icon in the header's icon row; desktop only, like the search box.
   wishListLink: 'a[href*="accounts.booth.pm/wish_lists"]',
 } as const;
-
-export const SELECTORS = {
-  pagerNextLink: '.pager a[rel="next"]',
-} as const;
