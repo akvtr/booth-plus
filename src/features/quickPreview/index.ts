@@ -5,6 +5,7 @@ import { MESSAGES } from '@/src/ui/messages';
 import { buildPreviewContent, PREVIEW_TITLE_ID, type Gallery } from './previewContent';
 import dialogStyles from './quickPreview.css?inline';
 import './quickPreviewButton.css';
+import type { SidePanel } from './sidePanel';
 
 const HOST_TAG = 'booth-plus-quick-preview';
 const CARD_CLASS = 'bp-preview-card';
@@ -16,6 +17,8 @@ export interface QuickPreviewOptions {
   fetchItem: (id: number) => Promise<ItemJson>;
   // Owned avatars the item supports, or null while that is not known yet.
   compatibleAvatarsFor: (itemId: number) => readonly OwnedAvatar[] | null;
+  // Shows previews beside the list instead of in a dialog while it is shown.
+  sidePanel?: SidePanel | null;
 }
 
 export interface QuickPreview {
@@ -45,7 +48,8 @@ function previewIcon(): SVGSVGElement {
 }
 
 /**
- * Opens a modal with an item's pictures, prices, tags and description without leaving the list.
+ * Shows an item's pictures, prices, tags and description without leaving the list: in the side panel
+ * while there is one, otherwise in a modal.
  * It opens from a button on the thumbnail, or with Space while the pointer is over a card.
  */
 export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
@@ -55,7 +59,7 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
   let dialog: { host: HTMLElement; backdrop: HTMLElement; body: HTMLElement; close: HTMLButtonElement } | null =
     null;
   let gallery: Gallery | null = null;
-  // Increases on every open so a slow response for an earlier card is dropped.
+  // Increases on every open and close so a slow response for an earlier card is dropped.
   let openCount = 0;
   let focusBeforeOpen: Element | null = null;
   let overflowBeforeOpen = '';
@@ -109,17 +113,17 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
     return dialog !== null && !dialog.backdrop.hidden;
   }
 
-  function showMessage(text: string): void {
+  function showMessage(body: HTMLElement, text: string): void {
     const message = document.createElement('p');
     message.className = 'message';
     message.textContent = text;
-    dialog?.body.replaceChildren(message);
+    body.replaceChildren(message);
     gallery = null;
   }
 
-  async function openPreview(card: ItemCard): Promise<void> {
-    const { backdrop, close } = ensureDialog();
-    const request = ++openCount;
+  /** Opens the dialog if it is closed and returns where the preview goes. */
+  function openDialog(): HTMLElement {
+    const { backdrop, body, close } = ensureDialog();
     if (!isOpen()) {
       focusBeforeOpen = document.activeElement;
       // The page behind would otherwise scroll along with the dialog's content.
@@ -127,23 +131,31 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
       document.documentElement.style.overflow = 'hidden';
     }
     backdrop.hidden = false;
-    showMessage(MESSAGES.previewLoading);
     close.focus();
+    return body;
+  }
+
+  async function openPreview(card: ItemCard): Promise<void> {
+    const sidePanel = options.sidePanel;
+    const body = sidePanel?.isShown() ? sidePanel.body : openDialog();
+    const request = ++openCount;
+    showMessage(body, MESSAGES.previewLoading);
 
     try {
       const item = await loadItem(card.id);
-      if (request !== openCount || !isOpen()) return;
+      if (request !== openCount) return;
       const content = buildPreviewContent(item, options.compatibleAvatarsFor(card.id));
-      dialog!.body.replaceChildren(content.root);
+      body.replaceChildren(content.root);
       gallery = content.gallery;
     } catch (error) {
-      if (request !== openCount || !isOpen()) return;
-      showMessage(error instanceof ItemNotFoundError ? MESSAGES.previewNotFound : MESSAGES.previewFailed);
+      if (request !== openCount) return;
+      showMessage(body, error instanceof ItemNotFoundError ? MESSAGES.previewNotFound : MESSAGES.previewFailed);
     }
   }
 
   function closePreview(): void {
     if (!dialog || !isOpen()) return;
+    openCount++;
     dialog.backdrop.hidden = true;
     dialog.body.replaceChildren();
     gallery = null;
@@ -179,7 +191,12 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
       return;
     }
     const hasModifier = event.ctrlKey || event.metaKey || event.altKey || event.shiftKey;
-    if (event.key !== OPEN_KEY || hasModifier || !hoveredCard || isTyping(event.target)) return;
+    if (hasModifier || isTyping(event.target)) return;
+    if (gallery && options.sidePanel?.isShown()) {
+      if (event.key === 'ArrowLeft') gallery.step(-1);
+      else if (event.key === 'ArrowRight') gallery.step(1);
+    }
+    if (event.key !== OPEN_KEY || !hoveredCard) return;
     // Space would otherwise scroll the page.
     event.preventDefault();
     void openPreview(hoveredCard);

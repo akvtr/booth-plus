@@ -1,12 +1,14 @@
 import { observeCards } from '@/src/booth/card';
 import { fetchItemJson } from '@/src/booth/itemJson';
 import { fetchItemPageDocument } from '@/src/booth/itemPage';
+import { MARKET_LIST_PAGE } from '@/src/booth/selectors';
 import { getLanguage, getShopSubdomain, sameOriginItemPageUrl } from '@/src/booth/urls';
 import { createAvatarCompatibility } from '@/src/features/avatarCompatibility';
 import { createItemBadges } from '@/src/features/itemBadges';
 import { mountHistoryButton } from '@/src/features/historyButton';
 import { createNgFilter } from '@/src/features/ngFilter';
 import { createQuickPreview } from '@/src/features/quickPreview';
+import { mountSidePanel } from '@/src/features/quickPreview/sidePanel';
 import { createSaleGlow } from '@/src/features/saleGlow';
 import { recordSeenItem } from '@/src/features/seenItems';
 import { mountShopPageExclusion } from '@/src/features/shopPageExclusion';
@@ -28,9 +30,12 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
     fetchDocument: fetchItemPageDocument,
     wait: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
   });
+  const listLayout = document.querySelector<HTMLElement>(MARKET_LIST_PAGE.layout);
+  const sidePanel = listLayout ? mountSidePanel(listLayout) : null;
   const quickPreview = createQuickPreview({
     fetchItem: (id) => fetchItemJson(id, getLanguage(location.pathname)),
     compatibleAvatarsFor: (itemId) => avatarCompatibility.compatibleAvatarsFor(itemId),
+    sidePanel,
   });
   const menuItems = [...ngFilter.menuItems];
   void recordSeenItem(location.href);
@@ -56,5 +61,6 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
     saleGlow.dispose();
     avatarCompatibility.dispose();
     quickPreview.dispose();
+    sidePanel?.dispose();
   });
 }
