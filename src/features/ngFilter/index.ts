@@ -1,5 +1,5 @@
 import type { ItemCard } from '@/src/booth/card';
-import { ngRulesItem, settingsItem, type NgDisplayMode } from '@/src/storage/items';
+import { ngRulesItem, settingsItem, type NgDisplayMode, type NgRules } from '@/src/storage/items';
 import { addExcludedShop, removeExcludedKeyword, removeExcludedShop } from '@/src/storage/ngRules';
 import type { CardMenuItem } from '@/src/ui/cardMenu';
 import { MESSAGES } from '@/src/ui/messages';
@@ -23,8 +23,20 @@ export interface NgFilter {
 }
 
 /** Hides, dims or collapses cards matching NG shops/keywords; re-applies when rules or settings change. */
-export async function createNgFilter(): Promise<NgFilter> {
-  let matcher = createNgMatcher(await ngRulesItem.getValue());
+export interface NgFilterOptions {
+  // On a shop's own page its items are what the user came to see, so its shop rule is not applied.
+  exemptShopSubdomain?: string | null;
+}
+
+export async function createNgFilter(options: NgFilterOptions = {}): Promise<NgFilter> {
+  const exemptShop = options.exemptShopSubdomain?.toLowerCase() ?? null;
+  const createMatcher = (rules: NgRules) =>
+    createNgMatcher(
+      exemptShop
+        ? { ...rules, shopSubdomains: rules.shopSubdomains.filter((shop) => shop.toLowerCase() !== exemptShop) }
+        : rules,
+    );
+  let matcher = createMatcher(await ngRulesItem.getValue());
   let displayMode: NgDisplayMode = (await settingsItem.getValue()).ngDisplayMode;
   let cards: ItemCard[] = [];
   // Cards the user chose to show anyway on this page view.
@@ -71,14 +83,15 @@ export async function createNgFilter(): Promise<NgFilter> {
     const element = card.element;
     card.frame.querySelector(`:scope > .${OVERLAY_CLASS}`)?.remove();
     delete element.dataset.bpNg;
+    delete card.frame.dataset.bpNgFrame;
 
     const reason = matcher(card);
     if (!reason || revealed.has(element)) return;
     element.dataset.bpNg = displayMode;
-    if (displayMode === 'collapse') {
-      card.frame.classList.add(FRAME_CLASS);
-      card.frame.append(buildOverlay(card, reason));
-    }
+    // Visual effects go on the frame: some card roots are display:contents and cannot be dimmed.
+    card.frame.classList.add(FRAME_CLASS);
+    card.frame.dataset.bpNgFrame = displayMode;
+    if (displayMode === 'collapse') card.frame.append(buildOverlay(card, reason));
   }
 
   function applyAll(): void {
@@ -87,7 +100,7 @@ export async function createNgFilter(): Promise<NgFilter> {
   }
 
   const unwatchRules = ngRulesItem.watch((rules) => {
-    matcher = createNgMatcher(rules);
+    matcher = createMatcher(rules);
     applyAll();
   });
   const unwatchSettings = settingsItem.watch((settings) => {

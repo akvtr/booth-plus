@@ -1,14 +1,18 @@
 import { observeCards } from '@/src/booth/card';
+import { getShopSubdomain } from '@/src/booth/urls';
 import { createNgFilter } from '@/src/features/ngFilter';
 import { attachCardMenu } from '@/src/ui/cardMenu';
 import { mountExtensionMenu } from '@/src/ui/extensionMenu';
 import '@/src/ui/tokens.css';
 
 export default defineContentScript({
-  matches: ['*://booth.pm/*'],
+  matches: ['*://booth.pm/*', '*://*.booth.pm/*'],
+  // Account and seller-admin pages have no item lists to filter.
+  excludeMatches: ['*://accounts.booth.pm/*', '*://manage.booth.pm/*'],
   runAt: 'document_idle',
   async main(context) {
-    const ngFilter = await createNgFilter();
+    const currentShop = getShopSubdomain(location.hostname);
+    const ngFilter = await createNgFilter({ exemptShopSubdomain: currentShop });
     const menuItems = [...ngFilter.menuItems];
 
     const stopObserving = observeCards(document.body, (card) => {

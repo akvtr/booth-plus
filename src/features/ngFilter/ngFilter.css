@@ -6,12 +6,12 @@
   display: none !important;
 }
 
-[data-bp-ng='dim'] {
+.bp-ng-frame[data-bp-ng-frame='dim'] {
   opacity: 0.25;
   transition: opacity 0.15s;
 }
 
-[data-bp-ng='dim']:hover {
+.bp-ng-frame[data-bp-ng-frame='dim']:hover {
   opacity: 0.8;
 }
 
