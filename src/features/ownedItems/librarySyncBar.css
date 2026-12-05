@@ -27,6 +27,8 @@
   font-size: 10px;
   font-weight: 600;
   line-height: 16px;
+  /* Keeps white text on its own color in dark mode. */
+  filter: var(--bp-dark-restore-filter, none);
 }
 
 .status {
@@ -47,6 +49,7 @@ button {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  filter: var(--bp-dark-restore-filter, none);
 }
 
 button:disabled {
