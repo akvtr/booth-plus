@@ -32,6 +32,14 @@ describe('parseCard', () => {
     });
   });
 
+  it('prefers the full title over the shortened name attribute', () => {
+    const element = createCard('6633647');
+    element.dataset.productName = '🎁5周年記念&BLACKFRIDAY特別セー...';
+    element.innerHTML =
+      '<div class="item-card__title"><a>🎁5周年記念&amp;BLACKFRIDAY特別セール🎁🐰断罪バニー🐰</a></div>';
+    expect(parseCard(element)?.name).toBe('🎁5周年記念&BLACKFRIDAY特別セール🎁🐰断罪バニー🐰');
+  });
+
   it('returns null without an id', () => {
     expect(parseCard(document.createElement('li'))).toBeNull();
   });

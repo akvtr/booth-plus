@@ -6,6 +6,7 @@ export const LEGACY_CARD = {
   frame: '.item-card__wrap',
   thumbnail: '.item-card__thumbnail',
   shopName: '.item-card__shop-name',
+  title: '.item-card__title',
 } as const;
 
 export const LEGACY_CARD_DATA_ATTRIBUTES = {

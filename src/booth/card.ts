@@ -29,11 +29,14 @@ function parseLegacyCard(element: HTMLElement): ItemCard | null {
   if (id === null) return null;
   const shopSubdomain = data[LEGACY_CARD_DATA_ATTRIBUTES.shopSubdomain] ?? '';
   const shopName = element.querySelector(LEGACY_CARD.shopName)?.textContent?.trim();
+  // On search pages the name attribute is cut short with "..." (observed 2026-12-05), so the
+  // title text, which holds the full name, comes first.
+  const title = element.querySelector(LEGACY_CARD.title)?.textContent?.trim();
   return {
     id,
     shopSubdomain,
     shopName: shopName || shopSubdomain,
-    name: data[LEGACY_CARD_DATA_ATTRIBUTES.name] ?? '',
+    name: title || (data[LEGACY_CARD_DATA_ATTRIBUTES.name] ?? ''),
     price: parseOptionalNumber(data[LEGACY_CARD_DATA_ATTRIBUTES.price]) ?? 0,
     categoryId: parseOptionalNumber(data[LEGACY_CARD_DATA_ATTRIBUTES.categoryId]),
     element,
