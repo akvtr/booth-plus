@@ -1,4 +1,5 @@
 import type { ItemCard } from '@/src/booth/card';
+import { SHOP_CARD } from '@/src/booth/selectors';
 import { settingsItem, type Settings } from '@/src/storage/items';
 import './saleGlow.css';
 
@@ -18,13 +19,16 @@ export interface SaleGlow {
   dispose(): void;
 }
 
-/** Surrounds the thumbnails of items on sale with a soft, slowly shifting glow. */
+/** Surrounds the pictures (or whole cards) of items on sale with a soft, slowly shifting glow. */
 export async function createSaleGlow(): Promise<SaleGlow> {
   let settings: Settings = await settingsItem.getValue();
   let cards: ItemCard[] = [];
 
   function apply(card: ItemCard): void {
-    card.thumbnail.classList.toggle(SALE_GLOW_CLASS, settings.glowSaleItems && isSaleItemName(card.name));
+    // Shop page cards join the picture and the text into one rounded card, so the whole card glows;
+    // elsewhere the picture stands apart from the text and glows alone.
+    const target = card.element.matches(SHOP_CARD.root) ? card.frame : card.thumbnail;
+    target.classList.toggle(SALE_GLOW_CLASS, settings.glowSaleItems && isSaleItemName(card.name));
   }
 
   const unwatch = settingsItem.watch((next) => {

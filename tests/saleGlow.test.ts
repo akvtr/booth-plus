@@ -55,3 +55,17 @@ it('glows sale items and follows the setting', async () => {
   expect(sale.thumbnail.classList.contains('bp-sale-glow')).toBe(false);
   glow.dispose();
 });
+
+it('glows the whole card on shop pages, where picture and text form one card', async () => {
+  const li = document.createElement('li');
+  li.className = 'js-mount-point-shop-item-card contents';
+  li.dataset.item = JSON.stringify({ id: 3, name: '200JPY Blackfriday Sale ~12/05' });
+  li.innerHTML = '<div class="item"><div class="thumb"></div><div class="item-head"></div></div>';
+  document.body.append(li);
+  const card = parseCard(li)!;
+  const glow = await createSaleGlow();
+  glow.handleCard(card);
+  expect(card.frame.classList.contains('bp-sale-glow')).toBe(true);
+  expect(card.thumbnail.classList.contains('bp-sale-glow')).toBe(false);
+  glow.dispose();
+});
