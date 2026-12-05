@@ -1,6 +1,6 @@
 import { HEADER } from '@/src/booth/selectors';
 import { HISTORY_URL } from '@/src/booth/urls';
-import { createShadowHost, svgIcon } from '@/src/ui/dom';
+import { createShadowHost, keepPlaced, svgIcon } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './historyButton.css?inline';
 
@@ -32,21 +32,10 @@ export function mountHistoryButton(): () => void {
     if (wishListLink && wishListLink.previousElementSibling !== host) wishListLink.before(host);
   }
 
-  place();
-  // BOOTH renders the header with React: it can appear after us or be re-rendered without our host.
-  let placeScheduled = false;
-  const observer = new MutationObserver(() => {
-    if (host.isConnected || placeScheduled) return;
-    placeScheduled = true;
-    requestAnimationFrame(() => {
-      placeScheduled = false;
-      place();
-    });
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
+  const stopPlacing = keepPlaced(place, () => host.isConnected);
 
   return () => {
-    observer.disconnect();
+    stopPlacing();
     host.remove();
   };
 }
