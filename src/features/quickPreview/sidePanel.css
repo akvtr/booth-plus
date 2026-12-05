@@ -1,0 +1,32 @@
+/* Added after quickPreview.css inside the side panel's shadow root: the preview in one narrow column. */
+.panel {
+  position: sticky;
+  top: var(--bp-header-height);
+  height: calc(100vh - var(--bp-header-height));
+  padding: 16px 0;
+  overflow-y: auto;
+  font-size: var(--bp-font-size-body);
+  line-height: 1.6;
+}
+
+.body {
+  border-radius: var(--bp-radius);
+  background: var(--bp-color-surface);
+  box-shadow: var(--bp-shadow);
+}
+
+.content {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+}
+
+/* There is no close button to keep clear of. */
+.details {
+  padding-right: 0;
+}
+
+/* The panel scrolls as a whole, so the description needs no scroll box of its own. */
+.description {
+  max-height: none;
+}
