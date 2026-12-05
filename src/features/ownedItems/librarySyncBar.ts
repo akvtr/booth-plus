@@ -1,5 +1,7 @@
+import { fetchItemJson } from '@/src/booth/itemJson';
 import { LIBRARY } from '@/src/booth/selectors';
-import { librarySyncedAtItem, ownedItemsItem } from '@/src/storage/items';
+import { avatarCheckResultsItem, librarySyncedAtItem, ownedItemsItem, type AvatarSummary } from '@/src/storage/items';
+import { findUncheckedIds, listDetectedAvatars } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
 import { MESSAGES } from '@/src/ui/messages';
 import {
@@ -7,11 +9,17 @@ import {
   LibrarySignInRequiredError,
   syncLibrary,
 } from './librarySync';
+import { checkOwnedAvatars } from './avatarDetection';
 import styles from './librarySyncBar.css?inline';
 
 const HOST_TAG = 'booth-plus-library-sync';
 
 const wait = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
+
+async function saveAvatarCheckResult(id: number, result: AvatarSummary | null): Promise<void> {
+  const results = await avatarCheckResultsItem.getValue();
+  await avatarCheckResultsItem.setValue({ ...results, [id]: result });
+}
 
 /** Shows the recorded owned-item count and a button that re-reads the whole library. */
 export function mountLibrarySyncBar(): () => void {
@@ -33,9 +41,15 @@ export function mountLibrarySyncBar(): () => void {
   shadow.append(style, bar);
 
   async function showSummary(): Promise<void> {
-    const [owned, syncedAt] = await Promise.all([ownedItemsItem.getValue(), librarySyncedAtItem.getValue()]);
+    const [owned, syncedAt, checkResults] = await Promise.all([
+      ownedItemsItem.getValue(),
+      librarySyncedAtItem.getValue(),
+      avatarCheckResultsItem.getValue(),
+    ]);
     status.classList.remove('error');
-    status.textContent = MESSAGES.ownedSummary(countOwnedItems(owned), syncedAt === null ? null : new Date(syncedAt));
+    status.textContent =
+      MESSAGES.ownedSummary(countOwnedItems(owned), syncedAt === null ? null : new Date(syncedAt)) +
+      MESSAGES.detectedAvatarSummary(listDetectedAvatars(owned, checkResults).length);
   }
 
   button.addEventListener('click', async () => {
@@ -52,6 +66,15 @@ export function mountLibrarySyncBar(): () => void {
       // A full sync is authoritative, so it replaces what was collected page by page.
       await ownedItemsItem.setValue(owned);
       await librarySyncedAtItem.setValue(Date.now());
+      // Only items never checked before are fetched, so repeated syncs stay cheap.
+      await checkOwnedAvatars(findUncheckedIds(owned, await avatarCheckResultsItem.getValue()), {
+        fetchItem: (id) => fetchItemJson(id),
+        saveResult: saveAvatarCheckResult,
+        wait,
+        onProgress: (checkedCount, totalCount) => {
+          status.textContent = MESSAGES.avatarCheckProgress(checkedCount, totalCount);
+        },
+      });
       await showSummary();
     } catch (error) {
       status.classList.add('error');

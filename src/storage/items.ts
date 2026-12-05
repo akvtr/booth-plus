@@ -56,6 +56,18 @@ export const ownedItemsItem = storage.defineItem<OwnedItems>('local:ownedItemIds
   },
 });
 
+export interface AvatarSummary {
+  id: number;
+  name: string;
+}
+
+// Owned item id -> the avatar it is, or null when it is not an avatar (or no longer exists).
+// Ids missing here have not been checked yet, so each owned item is fetched only once.
+export const avatarCheckResultsItem = storage.defineItem<Record<string, AvatarSummary | null>>(
+  'local:avatarCheckResults',
+  { version: INITIAL_SCHEMA_VERSION, fallback: {} },
+);
+
 // Epoch milliseconds of the last completed full library sync.
 export const librarySyncedAtItem = storage.defineItem<number | null>('local:librarySyncedAt', {
   version: INITIAL_SCHEMA_VERSION,
