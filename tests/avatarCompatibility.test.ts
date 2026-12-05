@@ -10,7 +10,7 @@ import {
   MAX_DESCRIPTION_CACHE_ENTRIES,
   putDescriptionNumbers,
 } from '@/src/storage/descriptionCache';
-import { descriptionNumbersCacheItem, manualAvatarsItem } from '@/src/storage/items';
+import { avatarOrderItem, descriptionNumbersCacheItem, manualAvatarsItem } from '@/src/storage/items';
 
 const PLUM_ID = 7770415;
 const NOW = 1_000_000_000;
@@ -115,7 +115,7 @@ it('fetches visible cards and badges those mentioning an owned avatar', async ()
 
   expect(fetchDocument.mock.calls.map(([url]) => url)).toEqual(['item/1', 'item/2']);
   expect(wait).toHaveBeenCalledWith(ITEM_PAGE_REQUEST_INTERVAL_MS);
-  expect(compatible.thumbnail.querySelector('.bp-avatar-badge')?.textContent).toBe('✓ Plum');
+  expect(compatible.thumbnail.querySelector('.bp-avatar-badge__label')?.textContent).toBe('✓ Plum');
   expect(other.thumbnail.querySelector('.bp-avatar-badge')).toBeNull();
   expect(getFreshNumbers(await descriptionNumbersCacheItem.getValue(), 1, NOW)).toEqual([PLUM_ID]);
 
@@ -142,7 +142,7 @@ it('makes no requests while no avatar is owned, and starts once one is added', a
   await manualAvatarsItem.setValue([{ id: PLUM_ID, name: 'Plum' }]);
   await flush();
   expect(fetchDocument).toHaveBeenCalledTimes(1);
-  expect(card.thumbnail.querySelector('.bp-avatar-badge')?.textContent).toBe('✓ Plum');
+  expect(card.thumbnail.querySelector('.bp-avatar-badge__label')?.textContent).toBe('✓ Plum');
   compatibility.dispose();
 });
 
@@ -162,5 +162,32 @@ it('uses cached numbers without fetching again', async () => {
   await flush();
   expect(fetchDocument).not.toHaveBeenCalled();
   expect(card.thumbnail.querySelector('.bp-avatar-badge')).not.toBeNull();
+  compatibility.dispose();
+});
+
+it('lists every compatible avatar in priority order for the hover popup', async () => {
+  const SHINANO_ID = 6106863;
+  const UNRELATED_ID = 1234567;
+  await manualAvatarsItem.setValue([
+    { id: PLUM_ID, name: 'Plum' },
+    { id: SHINANO_ID, name: 'オリジナル3Dモデル「しなの」' },
+    { id: UNRELATED_ID, name: 'Other' },
+  ]);
+  await avatarOrderItem.setValue([SHINANO_ID, PLUM_ID]);
+  await descriptionNumbersCacheItem.setValue(putDescriptionNumbers({}, 1, [PLUM_ID, SHINANO_ID], NOW));
+  const compatibility = await createAvatarCompatibility({
+    pageUrlFor: (card) => `item/${card.id}`,
+    fetchDocument: vi.fn(),
+    wait: async () => {},
+    now: () => NOW,
+  });
+  const card = createCard(1);
+  compatibility.handleCard(card);
+  await flush();
+
+  expect(card.thumbnail.querySelector('.bp-avatar-badge__label')?.textContent).toBe('✓ しなの 他1体');
+  const listed = [...card.thumbnail.querySelectorAll<HTMLLIElement>('.bp-avatar-badge__list li')];
+  expect(listed.map((item) => item.textContent)).toEqual(['しなの', 'Plum']);
+  expect(listed[0]!.title).toBe('オリジナル3Dモデル「しなの」');
   compatibility.dispose();
 });
