@@ -37,7 +37,7 @@ import {
   type OwnedAvatar,
 } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
-import { element } from '@/src/ui/dom';
+import { createShadowHost, element } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './extensionMenu.css?inline';
 
@@ -68,9 +68,7 @@ function linkButton(label: string, onClick: () => void): HTMLButtonElement {
  * Returns a function that removes it.
  */
 export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
-  const host = document.createElement(HOST_TAG);
-  const shadow = host.attachShadow({ mode: 'open' });
-  shadow.append(element('style', { textContent: styles }));
+  const { host, shadow } = createShadowHost(HOST_TAG, styles);
 
   const toggle = element('button', {
     type: 'button',

@@ -1,4 +1,5 @@
 import { HEADER } from '@/src/booth/selectors';
+import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import {
   ALL_CATEGORIES,
@@ -52,10 +53,7 @@ function categoryLabel(category: SearchCategory): string {
 export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
   let selected = initial;
 
-  const host = document.createElement(HOST_TAG);
-  const shadow = host.attachShadow({ mode: 'open' });
-  const style = document.createElement('style');
-  style.textContent = styles;
+  const { host, shadow } = createShadowHost(HOST_TAG, styles);
 
   const pill = document.createElement('button');
   pill.type = 'button';
@@ -99,7 +97,7 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
     ...TOP_LEVEL_CATEGORIES.map(option),
   );
 
-  shadow.append(style, pill, menu);
+  shadow.append(pill, menu);
 
   function showSelection(): void {
     const label = categoryLabel(selected);
