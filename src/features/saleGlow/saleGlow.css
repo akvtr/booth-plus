@@ -17,17 +17,19 @@
   inset: -3px;
   z-index: -1;
   border-radius: 10px;
-  /* Expressive-style multi-hue gradient, blurred and faded so it reads as a halo rather than a border. */
+  /* A wide, faint halo melted into bright pictures and white pages, so the rim is kept crisp and opaque:
+     only a slight blur softens the edge of the ring that peeks out around the picture. */
   background: conic-gradient(
     from var(--bp-sale-glow-angle),
-    #4f8cff,
-    #a46bff,
-    #ff6fa8,
-    #ffb35c,
-    #4f8cff
+    #3d7bff,
+    #9b5cff,
+    #ff4f9a,
+    #ff9a3d,
+    #ffd23d,
+    #3dcf8e,
+    #3d7bff
   );
-  filter: blur(10px);
-  opacity: 0.55;
+  filter: blur(1.5px);
   pointer-events: none;
   animation: bp-sale-glow-spin 8s linear infinite;
 }
