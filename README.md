@@ -137,6 +137,7 @@ npm run build:firefox  # Firefox: .output/firefox-mv3
 | `npm run dev:firefox` | Firefox で開発用に起動 |
 | `npm run compile` | 型チェック |
 | `npm test` | ユニットテスト(Vitest + happy-dom) |
+| `npm run test:e2e` | E2E テスト(Playwright。Chrome / Firefox 用にビルドし、拡張機能を読み込んだ各ブラウザで実行) |
 | `npm run zip` / `npm run zip:firefox` | 配布用 zip の作成 |
 
 ### ディレクトリ構成
@@ -154,7 +155,8 @@ src/
   features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow, purchaseTotal, searchCategory
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
-tests/
+tests/                   # unit tests (Vitest)
+e2e/                     # end-to-end tests (Playwright) against a local copy of BOOTH's header
 docs/design.md           # design document
 ```
 
