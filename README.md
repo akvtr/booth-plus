@@ -40,6 +40,13 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
   - 同期のあと、所持品のうちカテゴリが「3Dキャラクター」のものを所持アバターとして記録します。確認は商品ごとに 1 回だけで、初回は所持品の数だけ時間がかかります(約 1 件/秒。途中でページを離れても、次回の同期で続きから確認します)
 - 閲覧済みの商品(商品ページを開いたもの)を一覧で薄く表示できます(既定はオフ)
 
+### 所持アバターへの対応表示
+- 商品の説明欄に所持アバターの商品 ID(`https://…booth.pm/items/7770415` のような商品URLを含む)が書かれている商品に「✓ プラム 対応」のようなバッジを表示します
+- 所持アバターは、ライブラリの同期で自動判定したものと、メニューから手動で追加したものです
+- 説明欄を読むために商品ページを取得します。画面に表示されたカードだけを 1 件ずつ(約 2 件/秒)取得し、結果は 7 日間ブラウザ内に保存して再利用します。所持アバターが 1 体もない間は取得しません
+- 説明欄に ID を書かず、画像やタグだけで対応アバターを示している商品は判定できません
+- ショップページ(`{shop}.booth.pm`)では、そのショップの商品だけが対象です
+
 ### Booth Plus メニュー
 ヘッダーの検索バー横(検索バーがない画面では左下)の **B+** ボタンから開きます。
 
@@ -52,7 +59,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ### 対応ページ
 | ページ | 対応内容 |
 |---|---|
-| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、カードの B+ ボタン |
+| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、対応アバター表示、カードの B+ ボタン |
 | トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 同上 |
 | ショップページ(`{shop}.booth.pm`) | 同上 + ショップの除外ボタン |
 | 商品ページ | 閲覧済みとして記録 |
@@ -61,7 +68,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ## プライバシー
 - 設定・除外リスト・購入済み/閲覧済みの記録は、すべてブラウザ内(`storage.sync` / `storage.local`)に保存されます
 - 外部サーバーへの送信は一切行いません
-- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリと所持品の商品情報の読み込みのみです
+- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリと所持品の商品情報の読み込み、所持アバターがあるときに画面に表示された商品の商品ページの読み込みのみです
 
 ### 権限
 | 権限 | 用途 |
@@ -101,7 +108,7 @@ entrypoints/
   library.content.ts     # accounts.booth.pm/library: owned item recording and sync
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/

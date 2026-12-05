@@ -49,6 +49,12 @@ export const LIBRARY = {
   sectionNav: 'nav.ui-segmented-tablet-nav',
 } as const;
 
+// Item pages: the description and its headed sections, on both booth.pm/{lang}/items/{id}
+// and {shop}.booth.pm/items/{id} (their layouts differ, these classes are shared; observed 2026-12-05).
+export const ITEM_PAGE = {
+  descriptionText: '.autolink, .js-autolink',
+} as const;
+
 export const HEADER = {
   // Hidden below the desktop breakpoint; the menu falls back to a floating button there.
   searchBox: '.item-search-box',

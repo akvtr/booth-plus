@@ -1,4 +1,5 @@
-export const BOOTH_ORIGIN = 'https://booth.pm';
+const BOOTH_HOST = 'booth.pm';
+export const BOOTH_ORIGIN = `https://${BOOTH_HOST}`;
 
 const DEFAULT_LANGUAGE = 'ja';
 const SUPPORTED_LANGUAGES = ['ja', 'en', 'ko', 'zh-cn', 'zh-tw'] as const;
@@ -47,4 +48,24 @@ export function itemPageUrl(id: number, language: BoothLanguage = DEFAULT_LANGUA
 
 export function itemJsonUrl(id: number, language: BoothLanguage = DEFAULT_LANGUAGE): string {
   return `${itemPageUrl(id, language)}.json`;
+}
+
+export function shopItemPageUrl(subdomain: string, id: number): string {
+  return `https://${subdomain}.booth.pm/items/${id}`;
+}
+
+/**
+ * URL of an item page that the current page can fetch without crossing origins, or null.
+ * booth.pm serves every item; a shop host serves only its own items.
+ */
+export function sameOriginItemPageUrl(
+  id: number,
+  itemShopSubdomain: string,
+  location: { hostname: string; pathname: string },
+): string | null {
+  if (location.hostname === BOOTH_HOST) return itemPageUrl(id, getLanguage(location.pathname));
+  const currentShop = getShopSubdomain(location.hostname);
+  return currentShop !== null && currentShop === itemShopSubdomain.toLowerCase()
+    ? shopItemPageUrl(currentShop, id)
+    : null;
 }

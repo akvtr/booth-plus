@@ -1,5 +1,7 @@
 import { observeCards } from '@/src/booth/card';
-import { getShopSubdomain } from '@/src/booth/urls';
+import { fetchItemPageDocument } from '@/src/booth/itemPage';
+import { getShopSubdomain, sameOriginItemPageUrl } from '@/src/booth/urls';
+import { createAvatarCompatibility } from '@/src/features/avatarCompatibility';
 import { createItemBadges } from '@/src/features/itemBadges';
 import { createNgFilter } from '@/src/features/ngFilter';
 import { recordSeenItem } from '@/src/features/seenItems';
@@ -17,12 +19,18 @@ export default defineContentScript({
     const currentShop = getShopSubdomain(location.hostname);
     const ngFilter = await createNgFilter({ exemptShopSubdomain: currentShop });
     const itemBadges = await createItemBadges();
+    const avatarCompatibility = await createAvatarCompatibility({
+      pageUrlFor: (card) => sameOriginItemPageUrl(card.id, card.shopSubdomain, location),
+      fetchDocument: fetchItemPageDocument,
+      wait: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
+    });
     const menuItems = [...ngFilter.menuItems];
     void recordSeenItem(location.href);
 
     const stopObserving = observeCards(document.body, (card) => {
       ngFilter.handleCard(card);
       itemBadges.handleCard(card);
+      avatarCompatibility.handleCard(card);
       attachCardMenu(card, menuItems);
     });
     const unmountMenu = mountExtensionMenu({ countExcluded: () => ngFilter.countExcluded() });
@@ -33,6 +41,7 @@ export default defineContentScript({
       stopObserving();
       ngFilter.dispose();
       itemBadges.dispose();
+      avatarCompatibility.dispose();
     });
   },
 });

@@ -37,6 +37,11 @@ export const MESSAGES = {
   detectedAvatarSource: '自動',
   removeAvatar: '削除',
   noOwnedAvatars: 'ライブラリを同期すると、所持しているアバターを自動で追加します',
+  avatarCompatibleBadge: (avatarNames: readonly string[]) =>
+    avatarNames.length === 1
+      ? `✓ ${avatarNames[0]} 対応`
+      : `✓ ${avatarNames[0]} 他${avatarNames.length - 1}体 対応`,
+  ownedAvatarsHint: '説明欄にアバターの商品 ID や商品URLが書かれている商品に「✓ 対応」バッジを表示します',
   ownedBadges: { bought: '購入済み', gift: '受取済み (ギフト)', free: '取得済み (無料)' },
   badgeSettingsHeading: '購入済み・閲覧済みの表示',
   showOwnedBadge: '購入・受取・取得済みの商品にバッジを表示',
