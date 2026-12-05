@@ -474,16 +474,18 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const rerenderIfOpen = () => {
     if (!panel.hidden) void render();
   };
-  const unwatchRules = ngRulesItem.watch(rerenderIfOpen);
-  const unwatchSettings = settingsItem.watch(rerenderIfOpen);
-  const unwatchTheme = themeItem.watch(rerenderIfOpen);
-  const unwatchShowFeaturedLinks = showFeaturedLinksItem.watch(rerenderIfOpen);
-  const unwatchShowRecentlyViewed = showRecentlyViewedItem.watch(rerenderIfOpen);
-  const unwatchSearchIn3dModels = searchIn3dModelsItem.watch(rerenderIfOpen);
-  const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
-  const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
-  const unwatchAvatarDisplayNames = avatarDisplayNamesItem.watch(rerenderIfOpen);
-  const unwatchAvatarOrder = avatarOrderItem.watch(rerenderIfOpen);
+  const unwatchers = [
+    ngRulesItem,
+    settingsItem,
+    themeItem,
+    showFeaturedLinksItem,
+    showRecentlyViewedItem,
+    searchIn3dModelsItem,
+    manualAvatarsItem,
+    detectedAvatarsItem,
+    avatarDisplayNamesItem,
+    avatarOrderItem,
+  ].map((item) => item.watch(rerenderIfOpen));
 
   function place(): void {
     const searchBox = document.querySelector<HTMLElement>(HEADER.searchBox);
@@ -508,16 +510,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     window.removeEventListener('resize', onResize);
     document.removeEventListener('click', onDocumentClick);
     document.removeEventListener('keydown', onKeydown);
-    unwatchRules();
-    unwatchSettings();
-    unwatchTheme();
-    unwatchShowFeaturedLinks();
-    unwatchShowRecentlyViewed();
-    unwatchSearchIn3dModels();
-    unwatchManualAvatars();
-    unwatchDetectedAvatars();
-    unwatchAvatarDisplayNames();
-    unwatchAvatarOrder();
+    unwatchers.forEach((unwatch) => unwatch());
     host.remove();
   };
 }
