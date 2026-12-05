@@ -1,0 +1,27 @@
+.bp-badge-anchor {
+  position: relative;
+}
+
+.bp-owned-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: var(--bp-z-card-ui);
+  padding: 0 6px;
+  border-radius: var(--bp-radius);
+  background: var(--bp-color-badge);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  pointer-events: none;
+}
+
+.bp-seen {
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+.bp-seen:hover {
+  opacity: 1;
+}
