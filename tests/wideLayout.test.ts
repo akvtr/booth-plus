@@ -30,6 +30,7 @@ it('finds the layout and its results column by structure', () => {
   renderSearchPage();
   const layout = document.querySelector<HTMLElement>(MARKET_LIST_PAGE.layout)!;
   expect(layout.className).toBe('flex justify-center gap-24');
+  expect([...layout.children].filter((child) => child.matches(MARKET_LIST_PAGE.filterSidebar)).map((child) => child.id)).toEqual(['sidebar']);
   expect([...layout.children].filter((child) => child.matches(MARKET_LIST_PAGE.resultsColumn)).map((child) => child.id)).toEqual(['results']);
 });
 

@@ -21,4 +21,6 @@
   --bp-radius: 4px;
   --bp-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   --bp-z-card-ui: 10;
+  /* BOOTH's sticky header, which sticky UI must stay below. */
+  --bp-header-height: 52px;
 }
