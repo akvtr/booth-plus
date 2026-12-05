@@ -7,6 +7,7 @@ import { createItemBadges } from '@/src/features/itemBadges';
 import { mountHistoryButton } from '@/src/features/historyButton';
 import { createNgFilter } from '@/src/features/ngFilter';
 import { createQuickPreview } from '@/src/features/quickPreview';
+import { createSaleGlow } from '@/src/features/saleGlow';
 import { recordSeenItem } from '@/src/features/seenItems';
 import { mountShopPageExclusion } from '@/src/features/shopPageExclusion';
 import { attachCardMenu } from '@/src/ui/cardMenu';
@@ -22,6 +23,7 @@ export default defineContentScript({
     const currentShop = getShopSubdomain(location.hostname);
     const ngFilter = await createNgFilter({ exemptShopSubdomain: currentShop });
     const itemBadges = await createItemBadges();
+    const saleGlow = await createSaleGlow();
     const avatarCompatibility = await createAvatarCompatibility({
       pageUrlFor: (card) => sameOriginItemPageUrl(card.id, card.shopSubdomain, location),
       fetchDocument: fetchItemPageDocument,
@@ -37,6 +39,7 @@ export default defineContentScript({
     const stopObserving = observeCards(document.body, (card) => {
       ngFilter.handleCard(card);
       itemBadges.handleCard(card);
+      saleGlow.handleCard(card);
       avatarCompatibility.handleCard(card);
       attachCardMenu(card, menuItems);
       quickPreview.handleCard(card);
@@ -51,6 +54,7 @@ export default defineContentScript({
       stopObserving();
       ngFilter.dispose();
       itemBadges.dispose();
+      saleGlow.dispose();
       avatarCompatibility.dispose();
       quickPreview.dispose();
     });
