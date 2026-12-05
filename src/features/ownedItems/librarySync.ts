@@ -1,6 +1,6 @@
 import { LIBRARY } from '@/src/booth/selectors';
 import { parseItemId } from '@/src/booth/urls';
-import type { OwnedItems, OwnedKind } from '@/src/storage/items';
+import type { AvatarSummary, OwnedItems, OwnedKind } from '@/src/storage/items';
 
 // Each library tab maps to how its items were obtained. Gifts listed here are ones received (they have downloads).
 export const LIBRARY_SECTIONS: readonly { path: string; kind: OwnedKind }[] = [
@@ -13,6 +13,10 @@ export function getLibrarySectionKind(pathname: string): OwnedKind | null {
   const normalized = pathname.replace(/\/+$/, '');
   return LIBRARY_SECTIONS.find((section) => section.path === normalized)?.kind ?? null;
 }
+
+// The library accepts a category filter its UI does not show (observed 2026-12-05). It lists owned
+// avatars directly, so they need no per-item lookup. The Japanese label "3Dキャラクター" works as well.
+export const LIBRARY_AVATAR_CATEGORY = '3D Characters';
 
 // Keeps the sync to about one request per second so it never burdens BOOTH.
 export const LIBRARY_REQUEST_INTERVAL_MS = 1000;
@@ -29,6 +33,19 @@ export function extractLibraryItemIds(root: ParentNode): number[] {
   return [...ids];
 }
 
+/** Items on a library page with their names; each entry's title link carries the name. */
+export function extractLibraryItems(root: ParentNode): AvatarSummary[] {
+  const names = new Map<number, string>();
+  for (const link of root.querySelectorAll<HTMLAnchorElement>(LIBRARY.itemLink)) {
+    const id = parseItemId(link.getAttribute('href') ?? '');
+    if (id === null) continue;
+    const text = link.textContent?.trim() ?? '';
+    // The thumbnail link has no text; keep the first non-empty one.
+    if (!names.get(id)) names.set(id, text);
+  }
+  return [...names].map(([id, name]) => ({ id, name }));
+}
+
 export interface LibrarySyncProgress {
   sectionPath: string;
   page: number;
@@ -41,29 +58,60 @@ export interface LibrarySyncDependencies {
   onProgress?: (progress: LibrarySyncProgress) => void;
 }
 
-/** Walks every page of every library section and returns owned item ids by section. */
-export async function syncLibrary(dependencies: LibrarySyncDependencies): Promise<OwnedItems> {
-  const found: Record<OwnedKind, Set<number>> = { bought: new Set(), gift: new Set(), free: new Set() };
-  let foundCount = 0;
-  let isFirstRequest = true;
+export interface LibrarySyncResult {
+  owned: OwnedItems;
+  avatars: AvatarSummary[];
+}
 
-  for (const { path: sectionPath, kind } of LIBRARY_SECTIONS) {
+/**
+ * Walks every page of every library section, then the same sections filtered to avatars,
+ * and returns owned item ids by section together with the owned avatars.
+ */
+export async function syncLibrary(dependencies: LibrarySyncDependencies): Promise<LibrarySyncResult> {
+  let isFirstRequest = true;
+  async function walkSection(
+    sectionPath: string,
+    filter: Record<string, string>,
+    onPage: (document: Document, page: number) => number,
+  ): Promise<void> {
     for (let page = 1; page <= MAX_PAGES_PER_SECTION; page++) {
       if (!isFirstRequest) await dependencies.wait(LIBRARY_REQUEST_INTERVAL_MS);
       isFirstRequest = false;
 
-      const document = await dependencies.fetchDocument(`${sectionPath}?page=${page}`);
+      const query = new URLSearchParams({ ...filter, page: String(page) });
+      const document = await dependencies.fetchDocument(`${sectionPath}?${query}`);
+      const itemCount = onPage(document, page);
+      if (itemCount === 0 || !document.querySelector(LIBRARY.nextPageLink)) break;
+    }
+  }
+
+  const found: Record<OwnedKind, Set<number>> = { bought: new Set(), gift: new Set(), free: new Set() };
+  let foundCount = 0;
+  for (const { path: sectionPath, kind } of LIBRARY_SECTIONS) {
+    await walkSection(sectionPath, {}, (document, page) => {
       const ids = extractLibraryItemIds(document);
       for (const id of ids) {
         if (!found[kind].has(id)) foundCount++;
         found[kind].add(id);
       }
       dependencies.onProgress?.({ sectionPath, page, foundCount });
-
-      if (ids.length === 0 || !document.querySelector(LIBRARY.nextPageLink)) break;
-    }
+      return ids.length;
+    });
   }
-  return { bought: [...found.bought], gift: [...found.gift], free: [...found.free] };
+
+  const avatars = new Map<number, AvatarSummary>();
+  for (const { path: sectionPath } of LIBRARY_SECTIONS) {
+    await walkSection(sectionPath, { category: LIBRARY_AVATAR_CATEGORY }, (document) => {
+      const items = extractLibraryItems(document);
+      for (const item of items) if (!avatars.has(item.id)) avatars.set(item.id, item);
+      return items.length;
+    });
+  }
+
+  return {
+    owned: { bought: [...found.bought], gift: [...found.gift], free: [...found.free] },
+    avatars: [...avatars.values()],
+  };
 }
 
 export class LibrarySignInRequiredError extends Error {}

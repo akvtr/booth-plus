@@ -55,12 +55,11 @@ export interface AvatarSummary {
   name: string;
 }
 
-// Owned item id -> the avatar it is, or null when it is not an avatar (or no longer exists).
-// Ids missing here have not been checked yet, so each owned item is fetched only once.
-export const avatarCheckResultsItem = storage.defineItem<Record<string, AvatarSummary | null>>(
-  'local:avatarCheckResults',
-  { version: INITIAL_SCHEMA_VERSION, fallback: {} },
-);
+// Owned avatars found by the last full library sync; replaced on every sync like the owned items.
+export const detectedAvatarsItem = storage.defineItem<AvatarSummary[]>('local:detectedAvatars', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: [],
+});
 
 // Avatars the user added from the menu, e.g. ones bought outside BOOTH's library or sold in another category.
 export const manualAvatarsItem = storage.defineItem<AvatarSummary[]>('sync:manualAvatars', {

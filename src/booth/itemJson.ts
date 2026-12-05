@@ -15,7 +15,6 @@ export interface ItemJson {
   published_at: string;
   wish_lists_count: number;
   url: string;
-  category: { id: number; name: string };
   tags: { name: string; url: string }[];
   variations: { name: string | null; price: number; type: string }[];
   shop: { name: string; subdomain: string; url: string; thumbnail_url: string; verified: boolean };

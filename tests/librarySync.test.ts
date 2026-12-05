@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   extractLibraryItemIds,
+  extractLibraryItems,
   getLibrarySectionKind,
   LIBRARY_REQUEST_INTERVAL_MS,
   syncLibrary,
@@ -9,7 +10,7 @@ import {
 function libraryPage(ids: number[], hasNext: boolean): Document {
   // Each library entry links to its item twice (thumbnail and title), as observed on 2026-12-05.
   const links = ids
-    .map((id) => `<a href="https://booth.pm/en/items/${id}"></a><a href="https://booth.pm/en/items/${id}">t</a>`)
+    .map((id) => `<a href="https://booth.pm/en/items/${id}"></a><a href="https://booth.pm/en/items/${id}"> Item ${id} </a>`)
     .join('');
   const pager = hasNext ? '<a rel="next" href="?page=2"></a>' : '';
   return new DOMParser().parseFromString(`<main>${links}</main>${pager}`, 'text/html');
@@ -19,13 +20,23 @@ it('extracts unique item ids', () => {
   expect(extractLibraryItemIds(libraryPage([1, 2], false))).toEqual([1, 2]);
 });
 
+it('extracts item names from the title links', () => {
+  expect(extractLibraryItems(libraryPage([1, 2], false))).toEqual([
+    { id: 1, name: 'Item 1' },
+    { id: 2, name: 'Item 2' },
+  ]);
+});
+
 describe('syncLibrary', () => {
-  it('walks pages of every section until a page has no next link or no items', async () => {
+  it('walks pages of every section, then the avatar-filtered sections', async () => {
     const pages: Record<string, Document> = {
       '/library?page=1': libraryPage([1, 2], true),
       '/library?page=2': libraryPage([3], false),
       '/library/gifts?page=1': libraryPage([], true),
       '/library/free_downloads?page=1': libraryPage([2, 4], false),
+      '/library?category=3D+Characters&page=1': libraryPage([3], false),
+      '/library/gifts?category=3D+Characters&page=1': libraryPage([], false),
+      '/library/free_downloads?category=3D+Characters&page=1': libraryPage([4, 3], false),
     };
     const fetchDocument = vi.fn(async (path: string) => {
       const page = pages[path];
@@ -34,12 +45,16 @@ describe('syncLibrary', () => {
     });
     const wait = vi.fn(async () => {});
 
-    const ids = await syncLibrary({ fetchDocument, wait });
+    const result = await syncLibrary({ fetchDocument, wait });
 
-    expect(ids).toEqual({ bought: [1, 2, 3], gift: [], free: [2, 4] });
+    expect(result.owned).toEqual({ bought: [1, 2, 3], gift: [], free: [2, 4] });
+    expect(result.avatars).toEqual([
+      { id: 3, name: 'Item 3' },
+      { id: 4, name: 'Item 4' },
+    ]);
     expect(fetchDocument.mock.calls.map(([path]) => path)).toEqual(Object.keys(pages));
     // Every request except the first is spaced out.
-    expect(wait).toHaveBeenCalledTimes(3);
+    expect(wait).toHaveBeenCalledTimes(6);
     expect(wait).toHaveBeenCalledWith(LIBRARY_REQUEST_INTERVAL_MS);
   });
 

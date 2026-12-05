@@ -3,7 +3,7 @@ import { HEADER } from '@/src/booth/selectors';
 import { getLanguage, itemPageUrl, LIBRARY_URL, shopUrl } from '@/src/booth/urls';
 import { compileKeyword } from '@/src/features/ngFilter/matcher';
 import {
-  avatarCheckResultsItem,
+  detectedAvatarsItem,
   librarySyncedAtItem,
   manualAvatarsItem,
   ngRulesItem,
@@ -20,7 +20,6 @@ import {
 } from '@/src/storage/ngRules';
 import {
   addManualAvatar,
-  listDetectedAvatars,
   mergeOwnedAvatars,
   parseAvatarInput,
   removeManualAvatar,
@@ -95,14 +94,14 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   }
 
   async function render(): Promise<void> {
-    const [settings, rules, shopNames, ownedItems, librarySyncedAt, avatarCheckResults, manualAvatars] =
+    const [settings, rules, shopNames, ownedItems, librarySyncedAt, detectedAvatars, manualAvatars] =
       await Promise.all([
         settingsItem.getValue(),
         ngRulesItem.getValue(),
         shopDisplayNamesItem.getValue(),
         ownedItemsItem.getValue(),
         librarySyncedAtItem.getValue(),
-        avatarCheckResultsItem.getValue(),
+        detectedAvatarsItem.getValue(),
         manualAvatarsItem.getValue(),
       ]);
 
@@ -217,7 +216,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       }),
     ]);
 
-    const avatars = mergeOwnedAvatars(listDetectedAvatars(ownedItems, avatarCheckResults), manualAvatars);
+    const avatars = mergeOwnedAvatars(detectedAvatars, manualAvatars);
     const avatarInput = element('input', {
       type: 'text',
       placeholder: MESSAGES.avatarInputPlaceholder,
@@ -293,7 +292,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const unwatchRules = ngRulesItem.watch(rerenderIfOpen);
   const unwatchSettings = settingsItem.watch(rerenderIfOpen);
   const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
-  const unwatchAvatarCheckResults = avatarCheckResultsItem.watch(rerenderIfOpen);
+  const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
 
   function place(): void {
     const searchBox = document.querySelector<HTMLElement>(HEADER.searchBox);
@@ -333,7 +332,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     unwatchRules();
     unwatchSettings();
     unwatchManualAvatars();
-    unwatchAvatarCheckResults();
+    unwatchDetectedAvatars();
     host.remove();
   };
 }
