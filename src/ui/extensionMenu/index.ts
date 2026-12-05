@@ -37,6 +37,7 @@ import {
   type OwnedAvatar,
 } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
+import { element } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './extensionMenu.css?inline';
 
@@ -53,16 +54,6 @@ const DROP_AFTER_CLASS = 'drop-after';
 
 export interface ExtensionMenuOptions {
   countExcluded: () => number;
-}
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  properties: Partial<HTMLElementTagNameMap[K]> = {},
-  children: (Node | string)[] = [],
-): HTMLElementTagNameMap[K] {
-  const created = Object.assign(document.createElement(tag), properties);
-  created.append(...children);
-  return created;
 }
 
 function linkButton(label: string, onClick: () => void): HTMLButtonElement {
