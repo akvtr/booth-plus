@@ -1,5 +1,5 @@
 import { darkStylesheetCacheItem, type DarkStylesheetCache } from '@/src/storage/items';
-import { generateDarkCss, generateDarkCssFromText, paletteFromComputedStyle } from './darkStylesheet';
+import { generateDarkCssFromText, paletteFromComputedStyle } from './darkStylesheet';
 
 // Bump when the generated CSS changes, so stylesheets converted by an older version are redone.
 export const DARK_CSS_GENERATOR_VERSION = 4;
@@ -20,8 +20,23 @@ export interface StylesheetConverter {
   dispose(): void;
 }
 
+// Elements are told apart by tag name, not instanceof: Firefox gives content scripts wrapped page
+// nodes, and only the stylesheets found by querySelectorAll were converted there (2026-12-05).
+function isElement(node: Node): node is Element {
+  return node.nodeType === Node.ELEMENT_NODE;
+}
+
+function isStyleElement(node: Node): node is HTMLStyleElement {
+  return isElement(node) && node.localName === 'style';
+}
+
 function isStylesheetLink(node: Node): node is HTMLLinkElement {
-  return node instanceof HTMLLinkElement && node.relList.contains('stylesheet') && node.href !== '';
+  return (
+    isElement(node) &&
+    node.localName === 'link' &&
+    (node as HTMLLinkElement).relList.contains('stylesheet') &&
+    (node as HTMLLinkElement).href !== ''
+  );
 }
 
 /** Resolves once the stylesheet has loaded or failed; either way the page's styles are settled. */
@@ -123,16 +138,26 @@ export function createStylesheetConverter(options: StylesheetConverterOptions): 
   function convertInline(element: HTMLStyleElement): void {
     if (element === style || !element.sheet) return;
     const source = sourceOf(element);
-    if (inlineCss.has(source)) return;
-    inlineCss.set(source, generateDarkCss(element.sheet.cssRules, paletteFromComputedStyle(getComputedStyle(root))));
+    // The parser can insert a <style> before its text; it is converted again once the text arrives.
+    if (source.trim() === '' || inlineCss.has(source)) return;
+    // Parsed into a sheet of our own, as linked stylesheets are, so nothing depends on reading the
+    // page's CSSOM objects from the content script.
+    inlineCss.set(source, generateDarkCssFromText(source, paletteFromComputedStyle(getComputedStyle(root))));
     render();
+  }
+
+  function convertAll(): void {
+    document.querySelectorAll<HTMLLinkElement>(STYLESHEET_LINK).forEach((link) => void convertLink(link));
+    document.querySelectorAll('style').forEach(convertInline);
   }
 
   function convertWithin(node: Node): void {
     if (node === style) return;
-    if (isStylesheetLink(node)) void convertLink(node);
-    else if (node instanceof HTMLStyleElement) convertInline(node);
-    else if (node instanceof Element && node.firstElementChild) {
+    const parent = node.parentNode;
+    if (node.nodeType === Node.TEXT_NODE && parent && isStyleElement(parent)) convertInline(parent);
+    else if (isStylesheetLink(node)) void convertLink(node);
+    else if (isStyleElement(node)) convertInline(node);
+    else if (isElement(node) && node.firstElementChild) {
       // An item card arrives as one subtree with its <style> inside.
       node.querySelectorAll<HTMLLinkElement>(STYLESHEET_LINK).forEach((link) => void convertLink(link));
       node.querySelectorAll('style').forEach(convertInline);
@@ -148,9 +173,10 @@ export function createStylesheetConverter(options: StylesheetConverterOptions): 
   function startConverting(): void {
     converting = true;
     keepLast();
-    document.querySelectorAll<HTMLLinkElement>(STYLESHEET_LINK).forEach((link) => void convertLink(link));
-    document.querySelectorAll('style').forEach(convertInline);
+    convertAll();
     observer.observe(root, { childList: true, subtree: true });
+    // One more pass once parsing is done, in case a stylesheet slipped past the observer.
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', convertAll, { once: true });
   }
 
   keepLast();

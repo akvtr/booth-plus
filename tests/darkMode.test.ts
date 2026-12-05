@@ -207,3 +207,20 @@ it('converts the <style> BOOTH renders inside every item card once, and stays af
   expect(style.textContent!.match(/item-card__shop-name-anchor/g)).toHaveLength(1);
   expect(document.body.lastElementChild).toBe(style);
 });
+
+it('converts a <style> whose text arrives after the element, as the parser inserts it', async () => {
+  resetDocument();
+  stubSystemScheme(false);
+  await themeItem.setValue('dark');
+  stop = startDarkMode({ fetchText: vi.fn(async () => '') });
+  await flush();
+
+  const parsed = document.createElement('style');
+  document.head.append(parsed);
+  await flush();
+  parsed.append(document.createTextNode('.market_top-headings .subtitle { background-color: #fff }'));
+  await flush();
+
+  const style = [...document.querySelectorAll('style')].find((element) => element.media === 'all')!;
+  expect(style.textContent).toContain('.market_top-headings .subtitle { background-color: rgb(31 31 31) }');
+});
