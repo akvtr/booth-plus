@@ -1,0 +1,55 @@
+/* Rendered inside a shadow root below the library's section tabs. */
+:host {
+  all: initial;
+  display: flex;
+  justify-content: center;
+  margin: 12px 0;
+  font-family: inherit;
+  color: var(--bp-color-text);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--bp-color-search-border);
+  border-radius: 5px;
+  background: var(--bp-color-surface);
+  font-size: var(--bp-font-size-body);
+}
+
+.mark {
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--bp-color-badge);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.status {
+  color: var(--bp-color-text-sub);
+}
+
+.status.error {
+  color: var(--bp-color-brand);
+}
+
+button {
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 5px;
+  background: var(--bp-color-brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

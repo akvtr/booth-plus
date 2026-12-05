@@ -42,6 +42,13 @@ export const SHOP_PAGE = {
   shopName: '.shop-head .shop-name',
 } as const;
 
+// accounts.booth.pm/library, /library/gifts, /library/free_downloads
+export const LIBRARY = {
+  itemLink: 'a[href*="/items/"]',
+  nextPageLink: 'a[rel="next"]',
+  sectionNav: 'nav.ui-segmented-tablet-nav',
+} as const;
+
 export const HEADER = {
   // Hidden below the desktop breakpoint; the menu falls back to a floating button there.
   searchBox: '.item-search-box',
