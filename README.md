@@ -96,6 +96,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 |---|---|
 | 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光 |
 | トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 同上 |
+| フォロー中ショップの新着一覧(`accounts.booth.pm/dashboard`) | 除外、バッジ、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光(対応アバター表示は、別ドメインの商品ページを読めないため非対応) |
 | ショップページ(`{shop}.booth.pm`) | 同上 + ショップの除外ボタン |
 | 商品ページ | 閲覧済みとして記録 |
 | ライブラリ(`accounts.booth.pm/library`) | 所持商品の記録・同期 |
@@ -141,6 +142,7 @@ npm run build:firefox  # Firefox: .output/firefox-mv3
 ```
 entrypoints/
   search.content.ts      # booth.pm / *.booth.pm: filtering, badges, menus
+  dashboard.content.ts   # accounts.booth.pm/dashboard: the same features on followed shops' new items
   library.content.ts     # accounts.booth.pm/library: owned item recording and sync
   orders.content.ts      # accounts.booth.pm/orders: purchase total with yearly and monthly charts
   darkMode.content.ts    # booth.pm / *.booth.pm: dark theme, applied before the page paints
