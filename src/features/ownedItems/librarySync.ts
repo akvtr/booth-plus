@@ -24,15 +24,6 @@ export const LIBRARY_REQUEST_INTERVAL_MS = 1000;
 // Guards against an endless loop if BOOTH's pager ever links back to itself.
 const MAX_PAGES_PER_SECTION = 500;
 
-export function extractLibraryItemIds(root: ParentNode): number[] {
-  const ids = new Set<number>();
-  for (const link of root.querySelectorAll<HTMLAnchorElement>(LIBRARY.itemLink)) {
-    const id = parseItemId(link.getAttribute('href') ?? '');
-    if (id !== null) ids.add(id);
-  }
-  return [...ids];
-}
-
 /** Items on a library page with their names; each entry's title link carries the name. */
 export function extractLibraryItems(root: ParentNode): AvatarSummary[] {
   const names = new Map<number, string>();
@@ -44,6 +35,10 @@ export function extractLibraryItems(root: ParentNode): AvatarSummary[] {
     if (!names.get(id)) names.set(id, text);
   }
   return [...names].map(([id, name]) => ({ id, name }));
+}
+
+export function extractLibraryItemIds(root: ParentNode): number[] {
+  return extractLibraryItems(root).map((item) => item.id);
 }
 
 export interface LibrarySyncProgress {
