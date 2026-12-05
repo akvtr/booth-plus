@@ -37,6 +37,8 @@ const HOST_TAG = 'booth-plus-menu';
 const FLOATING_CLASS = 'bp-floating';
 const DISPLAY_MODES: readonly NgDisplayMode[] = ['hide', 'dim', 'collapse'];
 const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
+const MENU_TABS = ['exclusion', 'badges', 'avatars'] as const;
+type MenuTab = (typeof MENU_TABS)[number];
 
 export interface ExtensionMenuOptions {
   countExcluded: () => number;
@@ -80,6 +82,41 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', MESSAGES.extensionMenuLabel);
   shadow.append(toggle, panel);
+
+  // Built once and only refilled by render, so the body keeps its scroll position across re-renders.
+  const header = element('div', { className: 'panel-header' });
+  const tabList = element('div', { className: 'tabs' });
+  tabList.setAttribute('role', 'tablist');
+  const body = element('div', { className: 'panel-body' });
+  panel.append(header, tabList, body);
+
+  let activeTab: MenuTab = MENU_TABS[0];
+  const tabButtons = MENU_TABS.map((tab) => {
+    const button = element('button', { type: 'button', id: `tab-${tab}`, textContent: MESSAGES.menuTabs[tab] });
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-controls', `tabpanel-${tab}`);
+    button.addEventListener('click', () => showTab(tab));
+    return button;
+  });
+  tabList.append(...tabButtons);
+
+  function showTab(tab: MenuTab): void {
+    activeTab = tab;
+    tabButtons.forEach((button, index) => button.setAttribute('aria-selected', String(MENU_TABS[index] === tab)));
+    for (const tabPanel of body.children) {
+      (tabPanel as HTMLElement).hidden = (tabPanel as HTMLElement).dataset.tab !== tab;
+    }
+    body.scrollTop = 0;
+  }
+
+  function tabPanel(tab: MenuTab, children: Node[]): HTMLDivElement {
+    const created = element('div', { className: 'tab-panel', id: `tabpanel-${tab}`, hidden: tab !== activeTab }, children);
+    created.dataset.tab = tab;
+    created.setAttribute('role', 'tabpanel');
+    created.setAttribute('aria-labelledby', `tab-${tab}`);
+    return created;
+  }
+  showTab(activeTab);
 
   let keywordError = '';
   // Survives re-renders so a rejected pattern can be corrected instead of retyped.
@@ -161,14 +198,6 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
         themeItem.getValue(),
       ]);
 
-    const header = element('div', { className: 'panel-header' }, [
-      element('span', { className: 'panel-title', textContent: MESSAGES.extensionMenuLabel }),
-      element('span', {
-        className: 'panel-summary',
-        textContent: MESSAGES.excludedOnThisPage(options.countExcluded()),
-      }),
-    ]);
-
     const modeButtons = DISPLAY_MODES.map((mode) => {
       const button = element('button', { type: 'button', textContent: MESSAGES.displayModes[mode] });
       button.setAttribute('aria-pressed', String(settings.ngDisplayMode === mode));
@@ -186,10 +215,9 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       button.addEventListener('click', () => void themeItem.setValue(option));
       return button;
     });
-    const themeSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.themeHeading }),
-      element('div', { className: 'segmented' }, themeButtons),
-    ]);
+    const themeControl = element('div', { className: 'segmented compact', title: MESSAGES.themeHeading }, themeButtons);
+    themeControl.setAttribute('role', 'group');
+    themeControl.setAttribute('aria-label', MESSAGES.themeHeading);
 
     const shopList = rules.shopSubdomains.length
       ? element(
@@ -316,16 +344,20 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       element('p', { className: 'hint', textContent: MESSAGES.ownedAvatarsHint }),
     ]);
 
-    panel.replaceChildren(
-      header,
-      modeSection,
-      shopSection,
-      keywordSection,
-      badgeSection,
-      avatarSection,
-      themeSection,
+    header.replaceChildren(
+      element('span', { className: 'panel-title', textContent: MESSAGES.extensionMenuLabel }),
+      themeControl,
     );
-    panel.querySelector<HTMLInputElement>('.rename-form input')?.focus();
+    const summary = element('p', {
+      className: 'panel-summary',
+      textContent: MESSAGES.excludedOnThisPage(options.countExcluded()),
+    });
+    body.replaceChildren(
+      tabPanel('exclusion', [summary, modeSection, shopSection, keywordSection]),
+      tabPanel('badges', [badgeSection]),
+      tabPanel('avatars', [avatarSection]),
+    );
+    body.querySelector<HTMLInputElement>('.rename-form input')?.focus();
   }
 
   function setOpen(open: boolean): void {
