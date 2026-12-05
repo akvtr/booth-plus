@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { observeCards, parseCard, type ItemCard } from '@/src/booth/card';
+import { observeCards, parseCard, parsePriceText, type ItemCard } from '@/src/booth/card';
 
 // Mirrors the data attributes observed on a real search result card (2026-12-05).
 function createCard(id: string): HTMLElement {
@@ -25,6 +25,7 @@ describe('parseCard', () => {
     expect(card).toMatchObject({
       id: 7657840,
       shopSubdomain: 'yamirin',
+      shopName: 'yamirin',
       name: 'もちふぃった～',
       price: 2500,
       categoryId: 215,
@@ -52,4 +53,54 @@ describe('observeCards', () => {
 
     expect(handled).toEqual([1, 2]);
   });
+});
+
+// Mirrors the structure of a client-rendered top page card (2026-12-05).
+function createModernCard(id: string): HTMLElement {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'item-card-wrapper';
+  wrapper.innerHTML = `
+    <div class="relative"><a href="https://booth.pm/ja/items/${id}"><div class="aspect-w-1"></div></a></div>
+    <div class="pt-8 text-left">
+      <a href="https://booth.pm/ja/browse/3D%E8%A1%A3%E8%A3%85"><div>3D衣装</div></a>
+      <a href="https://booth.pm/ja/items/${id}"><div><span class="break-all">【22 avatars】Milk</span></div></a>
+      <a href="https://parfait.booth.pm/"><div class="flex"><div></div><div>ParfaIt</div></div></a>
+      <div class="flex"><div class="text-primary400 font-bold">¥ 1,200~</div></div>
+    </div>`;
+  return wrapper;
+}
+
+describe('parseCard (client-rendered card)', () => {
+  it('reads fields from links and text', () => {
+    const element = createModernCard('555');
+    const card = parseCard(element);
+    expect(card).toMatchObject({
+      id: 555,
+      shopSubdomain: 'parfait',
+      shopName: 'ParfaIt',
+      name: '【22 avatars】Milk',
+      price: 1200,
+      categoryId: null,
+    });
+    expect(card?.thumbnail).toBe(element.querySelector(':scope > div.relative'));
+  });
+
+  it('waits until links are rendered', async () => {
+    const empty = document.createElement('div');
+    empty.className = 'item-card-wrapper';
+    document.body.append(empty);
+    const handled: number[] = [];
+    const stop = observeCards(document.body, (card) => handled.push(card.id));
+    expect(handled).toEqual([]);
+
+    empty.innerHTML = createModernCard('7').innerHTML;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    stop();
+    expect(handled).toEqual([7]);
+  });
+});
+
+it('parsePriceText reads formatted prices', () => {
+  expect(parsePriceText('¥ 1,200~')).toBe(1200);
+  expect(parsePriceText('無料')).toBeNull();
 });

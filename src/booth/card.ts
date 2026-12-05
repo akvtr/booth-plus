@@ -1,37 +1,94 @@
-import { CARD_DATA_ATTRIBUTES, SELECTORS } from './selectors';
+import { ANY_CARD_ROOT, LEGACY_CARD, LEGACY_CARD_DATA_ATTRIBUTES, MODERN_CARD } from './selectors';
+import { parseItemId } from './urls';
 
 export interface ItemCard {
   id: number;
   shopSubdomain: string;
+  // Display name; falls back to the subdomain when the shop name element is missing.
+  shopName: string;
   name: string;
   price: number;
   categoryId: number | null;
+  // Outermost card element (grid/list item): hide or dim this.
   element: HTMLElement;
+  // The visible card box, excluding grid gutters: overlay this.
+  frame: HTMLElement;
+  // Thumbnail box: anchor card controls to this.
+  thumbnail: HTMLElement;
 }
 
-function parseOptionalNumber(value: string | undefined): number | null {
-  if (value === undefined || value === '') return null;
+function parseOptionalNumber(value: string | undefined | null): number | null {
+  if (value === undefined || value === null || value === '') return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-export function parseCard(element: HTMLElement): ItemCard | null {
+function parseLegacyCard(element: HTMLElement): ItemCard | null {
   const data = element.dataset;
-  const id = parseOptionalNumber(data[CARD_DATA_ATTRIBUTES.id]);
+  const id = parseOptionalNumber(data[LEGACY_CARD_DATA_ATTRIBUTES.id]);
   if (id === null) return null;
+  const shopSubdomain = data[LEGACY_CARD_DATA_ATTRIBUTES.shopSubdomain] ?? '';
+  const shopName = element.querySelector(LEGACY_CARD.shopName)?.textContent?.trim();
   return {
     id,
-    shopSubdomain: data[CARD_DATA_ATTRIBUTES.shopSubdomain] ?? '',
-    name: data[CARD_DATA_ATTRIBUTES.name] ?? '',
-    price: parseOptionalNumber(data[CARD_DATA_ATTRIBUTES.price]) ?? 0,
-    categoryId: parseOptionalNumber(data[CARD_DATA_ATTRIBUTES.categoryId]),
+    shopSubdomain,
+    shopName: shopName || shopSubdomain,
+    name: data[LEGACY_CARD_DATA_ATTRIBUTES.name] ?? '',
+    price: parseOptionalNumber(data[LEGACY_CARD_DATA_ATTRIBUTES.price]) ?? 0,
+    categoryId: parseOptionalNumber(data[LEGACY_CARD_DATA_ATTRIBUTES.categoryId]),
     element,
+    frame: element.querySelector<HTMLElement>(LEGACY_CARD.frame) ?? element,
+    thumbnail: element.querySelector<HTMLElement>(LEGACY_CARD.thumbnail) ?? element,
   };
 }
 
+/** Reads the first integer in text such as "¥ 1,200~". */
+export function parsePriceText(text: string): number | null {
+  const match = /\d[\d,]*/.exec(text);
+  return match ? Number(match[0].replaceAll(',', '')) : null;
+}
+
+function parseModernCard(element: HTMLElement): ItemCard | null {
+  const itemLinks = [...element.querySelectorAll<HTMLAnchorElement>(MODERN_CARD.itemLink)];
+  const firstLink = itemLinks[0];
+  const id = firstLink ? parseItemId(firstLink.href) : null;
+  if (id === null) return null;
+
+  const shopLink = element.querySelector<HTMLAnchorElement>(MODERN_CARD.shopLink);
+  let shopSubdomain = '';
+  if (shopLink) {
+    try {
+      shopSubdomain = new URL(shopLink.href).hostname.split('.')[0] ?? '';
+    } catch {
+      // Leave empty: shop rules simply won't match this card.
+    }
+  }
+  const shopName = shopLink?.textContent?.trim();
+  // The thumbnail link has no text; the title link does.
+  const name = itemLinks.map((link) => link.textContent?.trim() ?? '').find((text) => text !== '');
+
+  return {
+    id,
+    shopSubdomain,
+    shopName: shopName || shopSubdomain,
+    name: name ?? '',
+    price: parsePriceText(element.querySelector(MODERN_CARD.price)?.textContent ?? '') ?? 0,
+    categoryId: null,
+    element,
+    frame: element,
+    thumbnail: element.querySelector<HTMLElement>(MODERN_CARD.thumbnail) ?? element,
+  };
+}
+
+export function parseCard(element: HTMLElement): ItemCard | null {
+  if (element.matches(LEGACY_CARD.root)) return parseLegacyCard(element);
+  if (element.matches(MODERN_CARD.root)) return parseModernCard(element);
+  return null;
+}
+
 function findCards(root: ParentNode): HTMLElement[] {
-  const cards = [...root.querySelectorAll<HTMLElement>(SELECTORS.itemCard)];
-  if (root instanceof HTMLElement && root.matches(SELECTORS.itemCard)) cards.unshift(root);
+  const cards = [...root.querySelectorAll<HTMLElement>(ANY_CARD_ROOT)];
+  if (root instanceof HTMLElement && root.matches(ANY_CARD_ROOT)) cards.unshift(root);
   return cards;
 }
 
@@ -45,9 +102,11 @@ export function observeCards(root: HTMLElement, onCard: (card: ItemCard) => void
   const handle = (scope: ParentNode) => {
     for (const element of findCards(scope)) {
       if (seen.has(element)) continue;
-      seen.add(element);
       const card = parseCard(element);
-      if (card) onCard(card);
+      // Client-rendered cards may be inserted before their links are filled in; retry on later mutations.
+      if (!card) continue;
+      seen.add(element);
+      onCard(card);
     }
   };
 
@@ -55,7 +114,11 @@ export function observeCards(root: HTMLElement, onCard: (card: ItemCard) => void
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       for (const node of mutation.addedNodes) {
-        if (node instanceof HTMLElement) handle(node);
+        if (!(node instanceof HTMLElement)) continue;
+        handle(node);
+        // A link added inside a not-yet-parsed card completes it.
+        const enclosingCard = node.parentElement?.closest<HTMLElement>(ANY_CARD_ROOT);
+        if (enclosingCard) handle(enclosingCard);
       }
     }
   });
