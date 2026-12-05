@@ -57,3 +57,25 @@ it('reveal shows the card without removing the rule', async () => {
   expect((await ngRulesItem.getValue()).shopSubdomains).toEqual(['bad']);
   filter.dispose();
 });
+
+it('does not apply the exempt shop rule but still applies keywords', async () => {
+  await ngRulesItem.setValue({ shopSubdomains: ['Home'], keywords: ['ng'], tags: [] });
+  const filter = await createNgFilter({ exemptShopSubdomain: 'home' });
+  const ownItem = createCard('1', 'home', 'ok');
+  const ownNgItem = createCard('2', 'home', 'ng item');
+  filter.handleCard(ownItem);
+  filter.handleCard(ownNgItem);
+  expect(ownItem.element.dataset.bpNg).toBeUndefined();
+  expect(ownNgItem.element.dataset.bpNg).toBe('hide');
+  filter.dispose();
+});
+
+it('puts the dim effect on the frame', async () => {
+  await ngRulesItem.setValue({ shopSubdomains: ['bad'], keywords: [], tags: [] });
+  await settingsItem.setValue({ ...(await settingsItem.getValue()), ngDisplayMode: 'dim' });
+  const filter = await createNgFilter();
+  const card = createCard('1', 'bad', 'a');
+  filter.handleCard(card);
+  expect(card.frame.dataset.bpNgFrame).toBe('dim');
+  filter.dispose();
+});
