@@ -28,6 +28,11 @@ export const MODERN_CARD = {
 
 export const ANY_CARD_ROOT = `${LEGACY_CARD.root}, ${MODERN_CARD.root}`;
 
+export const HEADER = {
+  // Hidden below the desktop breakpoint; the menu falls back to a floating button there.
+  searchBox: '.item-search-box',
+} as const;
+
 export const SELECTORS = {
   pagerNextLink: '.pager a[rel="next"]',
 } as const;

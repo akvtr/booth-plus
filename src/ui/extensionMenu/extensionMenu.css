@@ -1,0 +1,225 @@
+/* Rendered inside a shadow root; design tokens are inherited from the page via custom properties. */
+:host {
+  all: initial;
+  position: relative;
+  display: inline-flex;
+  margin-left: 8px;
+  font-family: inherit;
+  color: var(--bp-color-text);
+}
+
+:host(.bp-floating) {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.toggle {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--bp-color-search-border);
+  border-radius: 5px;
+  background: var(--bp-color-surface);
+  color: var(--bp-color-badge);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  opacity: 0.8;
+}
+
+:host(.bp-floating) .toggle {
+  height: 40px;
+  min-width: 40px;
+  border: none;
+  border-radius: 20px;
+  background: var(--bp-color-badge);
+  color: #fff;
+  box-shadow: var(--bp-shadow);
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 340px;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  border: 1px solid var(--bp-color-border);
+  border-radius: var(--bp-radius);
+  background: var(--bp-color-surface);
+  box-shadow: var(--bp-shadow);
+  font-size: var(--bp-font-size-body);
+  line-height: 1.5;
+}
+
+:host(.bp-floating) .panel {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--bp-color-border);
+}
+
+.panel-title {
+  font-weight: 700;
+}
+
+.panel-summary {
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-small);
+}
+
+section {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--bp-color-border);
+}
+
+section:last-child {
+  border-bottom: none;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: var(--bp-font-size-small);
+  font-weight: 700;
+  color: var(--bp-color-text-sub);
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--bp-color-search-border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.segmented button {
+  flex: 1;
+  padding: 6px 0;
+  border: none;
+  border-right: 1px solid var(--bp-color-search-border);
+  background: var(--bp-color-surface);
+  color: var(--bp-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.segmented button:last-child {
+  border-right: none;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--bp-color-text);
+  color: #fff;
+  font-weight: 700;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+li a {
+  overflow: hidden;
+  color: var(--bp-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keyword {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-button {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--bp-color-brand);
+  font: inherit;
+  font-size: var(--bp-font-size-small);
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.empty,
+.hint {
+  margin: 0;
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-small);
+}
+
+.keyword-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.keyword-form input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--bp-color-input);
+  color: var(--bp-color-text);
+  font: inherit;
+}
+
+.keyword-form input:focus {
+  border-color: var(--bp-color-search-border);
+  background: var(--bp-color-surface);
+  outline: none;
+}
+
+.keyword-form button {
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 5px;
+  background: var(--bp-color-brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0 0 8px;
+  color: var(--bp-color-brand);
+  font-size: var(--bp-font-size-small);
+}

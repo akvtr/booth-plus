@@ -1,6 +1,7 @@
 import { observeCards } from '@/src/booth/card';
 import { createNgFilter } from '@/src/features/ngFilter';
 import { attachCardMenu } from '@/src/ui/cardMenu';
+import { mountExtensionMenu } from '@/src/ui/extensionMenu';
 import '@/src/ui/tokens.css';
 
 export default defineContentScript({
@@ -14,7 +15,9 @@ export default defineContentScript({
       ngFilter.handleCard(card);
       attachCardMenu(card, menuItems);
     });
+    const unmountMenu = mountExtensionMenu({ countExcluded: () => ngFilter.countExcluded() });
     context.onInvalidated(() => {
+      unmountMenu();
       stopObserving();
       ngFilter.dispose();
     });

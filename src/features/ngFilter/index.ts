@@ -18,6 +18,7 @@ function describeReason(reason: NgReason, card: ItemCard): string {
 export interface NgFilter {
   handleCard(card: ItemCard): void;
   menuItems: readonly CardMenuItem[];
+  countExcluded(): number;
   dispose(): void;
 }
 
@@ -105,6 +106,9 @@ export async function createNgFilter(): Promise<NgFilter> {
         onSelect: (card) => void addExcludedShop(card.shopSubdomain, card.shopName),
       },
     ],
+    countExcluded() {
+      return cards.filter((card) => card.element.isConnected && card.element.dataset.bpNg).length;
+    },
     dispose() {
       unwatchRules();
       unwatchSettings();

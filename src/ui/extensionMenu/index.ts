@@ -1,0 +1,215 @@
+import { HEADER } from '@/src/booth/selectors';
+import { shopUrl } from '@/src/booth/urls';
+import { compileKeyword } from '@/src/features/ngFilter/matcher';
+import {
+  ngRulesItem,
+  settingsItem,
+  shopDisplayNamesItem,
+  type NgDisplayMode,
+} from '@/src/storage/items';
+import {
+  addExcludedKeyword,
+  removeExcludedKeyword,
+  removeExcludedShop,
+} from '@/src/storage/ngRules';
+import { MESSAGES } from '@/src/ui/messages';
+import styles from './extensionMenu.css?inline';
+
+const HOST_TAG = 'booth-plus-menu';
+const FLOATING_CLASS = 'bp-floating';
+const DISPLAY_MODES: readonly NgDisplayMode[] = ['hide', 'dim', 'collapse'];
+
+export interface ExtensionMenuOptions {
+  countExcluded: () => number;
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  properties: Partial<HTMLElementTagNameMap[K]> = {},
+  children: (Node | string)[] = [],
+): HTMLElementTagNameMap[K] {
+  const created = Object.assign(document.createElement(tag), properties);
+  created.append(...children);
+  return created;
+}
+
+function linkButton(label: string, onClick: () => void): HTMLButtonElement {
+  const button = element('button', { type: 'button', className: 'link-button', textContent: label });
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+/**
+ * Mounts the extension's own menu next to BOOTH's header search box, or as a floating
+ * button in the bottom-left corner where the search box is not shown (mobile layout, other pages).
+ * Returns a function that removes it.
+ */
+export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
+  const host = document.createElement(HOST_TAG);
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.append(element('style', { textContent: styles }));
+
+  const toggle = element('button', {
+    type: 'button',
+    className: 'toggle',
+    textContent: MESSAGES.brandMark,
+    title: MESSAGES.extensionMenuLabel,
+  });
+  toggle.setAttribute('aria-haspopup', 'dialog');
+  toggle.setAttribute('aria-expanded', 'false');
+  const panel = element('div', { className: 'panel', hidden: true });
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', MESSAGES.extensionMenuLabel);
+  shadow.append(toggle, panel);
+
+  let keywordError = '';
+  // Survives re-renders so a rejected pattern can be corrected instead of retyped.
+  let keywordDraft = '';
+
+  async function render(): Promise<void> {
+    const [settings, rules, shopNames] = await Promise.all([
+      settingsItem.getValue(),
+      ngRulesItem.getValue(),
+      shopDisplayNamesItem.getValue(),
+    ]);
+
+    const header = element('div', { className: 'panel-header' }, [
+      element('span', { className: 'panel-title', textContent: MESSAGES.extensionMenuLabel }),
+      element('span', {
+        className: 'panel-summary',
+        textContent: MESSAGES.excludedOnThisPage(options.countExcluded()),
+      }),
+    ]);
+
+    const modeButtons = DISPLAY_MODES.map((mode) => {
+      const button = element('button', { type: 'button', textContent: MESSAGES.displayModes[mode] });
+      button.setAttribute('aria-pressed', String(settings.ngDisplayMode === mode));
+      button.addEventListener('click', () => void settingsItem.setValue({ ...settings, ngDisplayMode: mode }));
+      return button;
+    });
+    const modeSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.displayModeHeading }),
+      element('div', { className: 'segmented' }, modeButtons),
+    ]);
+
+    const shopList = rules.shopSubdomains.length
+      ? element(
+          'ul',
+          {},
+          rules.shopSubdomains.map((subdomain) =>
+            element('li', {}, [
+              element('a', {
+                href: shopUrl(subdomain),
+                target: '_blank',
+                rel: 'noopener',
+                textContent: shopNames[subdomain] ?? subdomain,
+              }),
+              linkButton(MESSAGES.removeNgRule, () => void removeExcludedShop(subdomain)),
+            ]),
+          ),
+        )
+      : element('p', { className: 'empty', textContent: MESSAGES.noExcludedShops });
+    const shopSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.excludedShopsHeading(rules.shopSubdomains.length) }),
+      shopList,
+    ]);
+
+    const keywordInput = element('input', {
+      type: 'text',
+      placeholder: MESSAGES.keywordPlaceholder,
+      value: keywordDraft,
+    });
+    keywordInput.addEventListener('input', () => {
+      keywordDraft = keywordInput.value;
+    });
+    const keywordForm = element('form', { className: 'keyword-form' }, [
+      keywordInput,
+      element('button', { type: 'submit', textContent: MESSAGES.addKeyword }),
+    ]);
+    keywordForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const pattern = keywordInput.value.trim();
+      if (pattern === '') return;
+      if (!compileKeyword(pattern)) {
+        keywordError = MESSAGES.invalidKeyword;
+        void render();
+        return;
+      }
+      keywordError = '';
+      keywordDraft = '';
+      void addExcludedKeyword(pattern);
+    });
+    const keywordSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.excludedKeywordsHeading(rules.keywords.length) }),
+      keywordForm,
+      ...(keywordError ? [element('p', { className: 'error', textContent: keywordError })] : []),
+      element(
+        'ul',
+        {},
+        rules.keywords.map((pattern) =>
+          element('li', {}, [
+            element('span', { className: 'keyword', textContent: pattern }),
+            linkButton(MESSAGES.removeNgRule, () => void removeExcludedKeyword(pattern)),
+          ]),
+        ),
+      ),
+      element('p', { className: 'hint', textContent: MESSAGES.keywordHint }),
+    ]);
+
+    panel.replaceChildren(header, modeSection, shopSection, keywordSection);
+  }
+
+  function setOpen(open: boolean): void {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) void render();
+  }
+
+  toggle.addEventListener('click', () => setOpen(panel.hidden));
+  const onDocumentClick = (event: MouseEvent) => {
+    if (!panel.hidden && !event.composedPath().includes(host)) setOpen(false);
+  };
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !panel.hidden) setOpen(false);
+  };
+  document.addEventListener('click', onDocumentClick);
+  document.addEventListener('keydown', onKeydown);
+
+  const rerenderIfOpen = () => {
+    if (!panel.hidden) void render();
+  };
+  const unwatchRules = ngRulesItem.watch(rerenderIfOpen);
+  const unwatchSettings = settingsItem.watch(rerenderIfOpen);
+
+  function place(): void {
+    const searchBox = document.querySelector<HTMLElement>(HEADER.searchBox);
+    // getClientRects is empty when the box or an ancestor is display:none (mobile layout).
+    const searchBoxVisible = searchBox !== null && searchBox.getClientRects().length > 0;
+    if (searchBoxVisible) {
+      host.classList.remove(FLOATING_CLASS);
+      if (host.parentElement !== searchBox) searchBox.append(host);
+    } else {
+      host.classList.add(FLOATING_CLASS);
+      if (host.parentElement !== document.body) document.body.append(host);
+    }
+  }
+
+  place();
+  // BOOTH re-renders the header with React, which can drop our host; put it back when that happens.
+  const observer = new MutationObserver(() => {
+    if (!host.isConnected) place();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  const onResize = () => place();
+  window.addEventListener('resize', onResize);
+
+  return () => {
+    observer.disconnect();
+    window.removeEventListener('resize', onResize);
+    document.removeEventListener('click', onDocumentClick);
+    document.removeEventListener('keydown', onKeydown);
+    unwatchRules();
+    unwatchSettings();
+    host.remove();
+  };
+}
