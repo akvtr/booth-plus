@@ -34,12 +34,6 @@ export const ngRulesItem = storage.defineItem<NgRules>('sync:ngRules', {
   fallback: { shopSubdomains: [], keywords: [], tags: [] },
 });
 
-// Avatar ids from the bundled/user avatar dictionary.
-export const ownedAvatarsItem = storage.defineItem<string[]>('sync:ownedAvatars', {
-  version: INITIAL_SCHEMA_VERSION,
-  fallback: [],
-});
-
 // How an item came into the library: its section decides the badge label.
 export type OwnedKind = 'bought' | 'gift' | 'free';
 export type OwnedItems = Record<OwnedKind, number[]>;
@@ -67,6 +61,12 @@ export const avatarCheckResultsItem = storage.defineItem<Record<string, AvatarSu
   'local:avatarCheckResults',
   { version: INITIAL_SCHEMA_VERSION, fallback: {} },
 );
+
+// Avatars the user added from the menu, e.g. ones bought outside BOOTH's library or sold in another category.
+export const manualAvatarsItem = storage.defineItem<AvatarSummary[]>('sync:manualAvatars', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: [],
+});
 
 // Epoch milliseconds of the last completed full library sync.
 export const librarySyncedAtItem = storage.defineItem<number | null>('local:librarySyncedAt', {

@@ -182,13 +182,15 @@ li a {
   font-size: var(--bp-font-size-small);
 }
 
-.keyword-form {
+.keyword-form,
+.avatar-form {
   display: flex;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.keyword-form input {
+.keyword-form input,
+.avatar-form input {
   flex: 1;
   min-width: 0;
   height: 32px;
@@ -200,13 +202,15 @@ li a {
   font: inherit;
 }
 
-.keyword-form input:focus {
+.keyword-form input:focus,
+.avatar-form input:focus {
   border-color: var(--bp-color-search-border);
   background: var(--bp-color-surface);
   outline: none;
 }
 
-.keyword-form button {
+.keyword-form button,
+.avatar-form button {
   height: 32px;
   padding: 0 14px;
   border: none;
@@ -241,4 +245,10 @@ a.link-button {
   display: inline-block;
   margin-top: 4px;
   text-decoration: none;
+}
+
+.avatar-source {
+  flex-shrink: 0;
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-small);
 }
