@@ -61,6 +61,12 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 - OS で動きを減らす設定にしているとき(Windows の「アニメーション効果」オフ、macOS の「視差効果を減らす」など)は、色の移り変わりを止めます
 - メニューの「表示」タブでオン・オフを切り替えられます
 
+### 購入金額の集計
+- 購入履歴(`accounts.booth.pm/orders`)の上部にある「購入金額を集計」で、これまでに支払った金額の合計を表示します
+- 合計の下に年別の棒グラフと、選んだ年の月別の棒グラフを表示します。棒にマウスを乗せると金額が出ます
+- 購入履歴の全ページと、各注文の詳細ページを読み込みます(1 件ずつ、応答のあと 0.15 秒待って次へ。約 250 件で 1 分強)。注文ごとの金額はブラウザ内に保存し、2 回目からは新しい注文の詳細だけを読み込みます
+- 対象は支払済み・完了の注文で、金額は注文詳細の「お支払金額」です。未払い・キャンセルの注文は含めません
+
 ### ダークモード
 - BOOTH のすべてのページ(`booth.pm` / `*.booth.pm`)を暗い配色で表示します
 - メニューの「表示テーマ」で「ライト」「ダーク」「システム」(既定。OS の設定に従う)から選択できます
@@ -93,11 +99,12 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 | ショップページ(`{shop}.booth.pm`) | 同上 + ショップの除外ボタン |
 | 商品ページ | 閲覧済みとして記録 |
 | ライブラリ(`accounts.booth.pm/library`) | 所持商品の記録・同期 |
+| 購入履歴(`accounts.booth.pm/orders`) | 購入金額の集計 |
 
 ## プライバシー
 - 設定・除外リスト・購入済み/閲覧済みの記録は、すべてブラウザ内(`storage.sync` / `storage.local`)に保存されます
 - 外部サーバーへの送信は一切行いません
-- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリの読み込み、所持アバターがあるときに画面に表示された商品の商品ページの読み込み、クイックプレビューを開いた商品の商品情報の読み込み、ダークモードのときに開いたページが使う CSS ファイルの読み込み(ファイルが変わったときだけ)のみです
+- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリの読み込み、「購入金額を集計」を押したときの購入履歴と注文詳細の読み込み、所持アバターがあるときに画面に表示された商品の商品ページの読み込み、クイックプレビューを開いた商品の商品情報の読み込み、ダークモードのときに開いたページが使う CSS ファイルの読み込み(ファイルが変わったときだけ)のみです
 
 ### 権限
 | 権限 | 用途 |
@@ -135,11 +142,12 @@ npm run build:firefox  # Firefox: .output/firefox-mv3
 entrypoints/
   search.content.ts      # booth.pm / *.booth.pm: filtering, badges, menus
   library.content.ts     # accounts.booth.pm/library: owned item recording and sync
+  orders.content.ts      # accounts.booth.pm/orders: purchase total with yearly and monthly charts
   darkMode.content.ts    # booth.pm / *.booth.pm: dark theme, applied before the page paints
   boothSections.content.ts # booth.pm: hides BOOTH's own sections the user turned off
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow, purchaseTotal
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/

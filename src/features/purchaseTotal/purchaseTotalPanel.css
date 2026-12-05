@@ -1,0 +1,162 @@
+/* Rendered inside a shadow root above the purchase history's first order. */
+:host {
+  all: initial;
+  display: block;
+  margin: 0 0 12px;
+  font-family: inherit;
+  color: var(--bp-color-text);
+}
+
+.panel {
+  padding: 8px 12px;
+  border: 1px solid var(--bp-color-search-border);
+  border-radius: 5px;
+  background: var(--bp-color-surface);
+  font-size: var(--bp-font-size-body);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.mark {
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--bp-color-badge);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.status {
+  flex: 1;
+  color: var(--bp-color-text-sub);
+}
+
+.status.error {
+  color: var(--bp-color-brand);
+}
+
+.total-button {
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 5px;
+  background: var(--bp-color-brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.total-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.charts[hidden] {
+  display: none;
+}
+
+.heading {
+  margin: 24px 0 4px;
+  font-size: var(--bp-font-size-body);
+  font-weight: 700;
+}
+
+.hint {
+  margin: 0 0 4px;
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-small);
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 140px;
+  /* Recessive baseline: the bars carry the data. */
+  border-bottom: 1px solid var(--bp-color-border);
+}
+
+.column {
+  all: unset;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 64px;
+  cursor: default;
+}
+
+button.column {
+  cursor: pointer;
+}
+
+.column:hover,
+.column:focus-visible {
+  background: var(--bp-color-hover);
+}
+
+.column:focus-visible {
+  outline: 2px solid var(--bp-color-chart-bar);
+  outline-offset: -2px;
+}
+
+.track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding: 0 4px;
+}
+
+.bar-fill {
+  width: 100%;
+  /* Keeps the smallest purchases visible next to large ones. */
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--bp-color-chart-bar);
+}
+
+.label {
+  /* Sits below the baseline, outside the plot height. */
+  position: relative;
+  top: 18px;
+  height: 0;
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-small);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.column[aria-pressed='true'] .label {
+  color: var(--bp-color-text);
+  font-weight: 700;
+}
+
+.chart {
+  /* Room for the labels below the baseline. */
+  padding-bottom: 22px;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: var(--bp-radius);
+  background: var(--bp-color-surface);
+  box-shadow: var(--bp-shadow);
+  color: var(--bp-color-text);
+  font-size: var(--bp-font-size-small);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip[hidden] {
+  display: none;
+}
