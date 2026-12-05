@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { categorySearchUrl, startSearchCategoryDefault } from '@/src/features/searchCategory';
+import { startSearchCategory } from '@/src/features/searchCategory';
+import { categorySearchUrl, initialCategory } from '@/src/features/searchCategory/categories';
 import { searchIn3dModelsItem } from '@/src/storage/items';
 
 const flush = async () => {
@@ -8,9 +9,10 @@ const flush = async () => {
 };
 
 const THREE_D_MODELS_PATH = '/ja/browse/3D%E3%83%A2%E3%83%87%E3%83%AB';
+const THREE_D_CLOTHING_PATH = '/ja/browse/3D%E8%A1%A3%E8%A3%85';
 
 // Header search markup as observed on 2026-12-05, trimmed to what the feature uses.
-function renderHeader(query: string): HTMLFormElement {
+function renderHeader(): void {
   document.body.innerHTML = `
     <div class="item-search-box">
       <form class="item-search" action="https://booth.pm/ja/items" method="get">
@@ -18,12 +20,12 @@ function renderHeader(query: string): HTMLFormElement {
         <button type="submit" aria-label="search"></button>
       </form>
     </div>`;
-  document.querySelector('input')!.value = query;
-  return document.querySelector('form')!;
 }
 
 // Stands in for BOOTH's React handler, which prevents the native submit and navigates itself.
-function submit(form: HTMLFormElement): { boothHandled: boolean } {
+function submit(query: string): { boothHandled: boolean } {
+  const form = document.querySelector('form')!;
+  form.querySelector('input')!.value = query;
   const result = { boothHandled: false };
   const boothHandler = (event: Event) => {
     event.preventDefault();
@@ -35,59 +37,126 @@ function submit(form: HTMLFormElement): { boothHandled: boolean } {
   return result;
 }
 
+function pickerRoot(): ShadowRoot | null {
+  return document.querySelector('booth-plus-search-category')?.shadowRoot ?? null;
+}
+
+function choose(label: string): void {
+  const root = pickerRoot()!;
+  root.querySelector<HTMLButtonElement>('.pill')!.click();
+  [...root.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+    .find((option) => option.textContent === label)!
+    .click();
+}
+
 let stop: () => void = () => {};
 
 beforeEach(() => {
   fakeBrowser.reset();
   window.history.replaceState(null, '', '/ja');
+  renderHeader();
 });
 afterEach(() => {
   stop();
   document.body.innerHTML = '';
 });
 
-it('builds a 3D model category search in the page language', () => {
-  expect(categorySearchUrl('髪 ヘア', '/ja')).toBe(`https://booth.pm${THREE_D_MODELS_PATH}?q=%E9%AB%AA+%E3%83%98%E3%82%A2`);
-  expect(categorySearchUrl('hair', '/en/items/1')).toBe('https://booth.pm/en/browse/3D%E3%83%A2%E3%83%87%E3%83%AB?q=hair');
+it('builds category searches in the page language, and BOOTH\'s own search for all categories', () => {
+  expect(categorySearchUrl('髪 ヘア', '3Dモデル', '/ja')).toBe(`https://booth.pm${THREE_D_MODELS_PATH}?q=%E9%AB%AA+%E3%83%98%E3%82%A2`);
+  expect(categorySearchUrl('hair', '3Dモデル', '/en/items/1')).toBe('https://booth.pm/en/browse/3D%E3%83%A2%E3%83%87%E3%83%AB?q=hair');
+  expect(categorySearchUrl('髪 ヘア', null, '/ja/browse/x')).toBe('https://booth.pm/ja/search/%E9%AB%AA%20%E3%83%98%E3%82%A2');
+});
+
+it('starts on the browsed category, on all categories on unnarrowed results, and on 3D models elsewhere', () => {
+  expect(initialCategory(THREE_D_CLOTHING_PATH)).toBe('3D衣装');
+  expect(initialCategory('/ja/search/hair')).toBeNull();
+  expect(initialCategory('/ja/items')).toBeNull();
+  expect(initialCategory('/ja')).toBe('3Dモデル');
+  expect(initialCategory('/ja/items/123')).toBe('3Dモデル');
+});
+
+it('lists the 3D model categories first, then every category', async () => {
+  stop = startSearchCategory(vi.fn());
+  await flush();
+
+  const root = pickerRoot()!;
+  expect(root.querySelector('.pill')!.textContent).toBe('3Dモデル');
+  const labels = [...root.querySelectorAll('.heading, [role="menuitemradio"]')].map((element) => element.textContent);
+  expect(labels.slice(0, 3)).toEqual(['3Dモデル', '3Dキャラクター', '3D衣装']);
+  expect(labels.slice(13, 16)).toEqual(['カテゴリ', 'すべてのカテゴリ', '漫画']);
+  expect(root.querySelector('[aria-checked="true"]')!.textContent).toBe('3Dモデル');
 });
 
 it('sends a header search to the 3D model category by default, instead of BOOTH', async () => {
   const navigate = vi.fn();
-  stop = startSearchCategoryDefault(navigate);
+  stop = startSearchCategory(navigate);
   await flush();
 
-  expect(submit(renderHeader(' hair ')).boothHandled).toBe(false);
+  expect(submit(' hair ').boothHandled).toBe(false);
   expect(navigate).toHaveBeenCalledWith(`https://booth.pm${THREE_D_MODELS_PATH}?q=hair`);
 });
 
-it('leaves the search to BOOTH when turned off', async () => {
+it('searches the chosen category', async () => {
   const navigate = vi.fn();
-  stop = startSearchCategoryDefault(navigate);
+  stop = startSearchCategory(navigate);
+  await flush();
+  choose('3D衣装');
+
+  expect(pickerRoot()!.querySelector('.pill')!.textContent).toBe('3D衣装');
+  expect(submit('hair').boothHandled).toBe(false);
+  expect(navigate).toHaveBeenCalledWith(`https://booth.pm${THREE_D_CLOTHING_PATH}?q=hair`);
+});
+
+it('leaves an all-category search to BOOTH, except on a category page where BOOTH would keep the category', async () => {
+  const navigate = vi.fn();
+  stop = startSearchCategory(navigate);
+  await flush();
+  choose('すべてのカテゴリ');
+  expect(submit('hair').boothHandled).toBe(true);
+
+  window.history.replaceState(null, '', THREE_D_CLOTHING_PATH);
+  expect(submit('hair').boothHandled).toBe(false);
+  expect(navigate).toHaveBeenCalledWith('https://booth.pm/ja/search/hair');
+});
+
+it('leaves an empty search to BOOTH', async () => {
+  const navigate = vi.fn();
+  stop = startSearchCategory(navigate);
+  await flush();
+
+  expect(submit('  ').boothHandled).toBe(true);
+  expect(navigate).not.toHaveBeenCalled();
+});
+
+it('adds no picker and leaves the search to BOOTH when turned off', async () => {
+  const navigate = vi.fn();
+  stop = startSearchCategory(navigate);
+  await flush();
   await searchIn3dModelsItem.setValue(false);
   await flush();
 
-  expect(submit(renderHeader('hair')).boothHandled).toBe(true);
+  expect(pickerRoot()).toBeNull();
+  expect(submit('hair').boothHandled).toBe(true);
   expect(navigate).not.toHaveBeenCalled();
 });
 
-it('leaves an empty search and a search on a category page to BOOTH', async () => {
-  const navigate = vi.fn();
-  stop = startSearchCategoryDefault(navigate);
+it('puts the picker back when BOOTH re-renders the search form', async () => {
+  stop = startSearchCategory(vi.fn());
   await flush();
+  renderHeader();
+  await flush();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
 
-  expect(submit(renderHeader('  ')).boothHandled).toBe(true);
-
-  window.history.replaceState(null, '', '/ja/browse/3D%E8%A1%A3%E8%A3%85');
-  expect(submit(renderHeader('hair')).boothHandled).toBe(true);
-  expect(navigate).not.toHaveBeenCalled();
+  expect(document.querySelector('form booth-plus-search-category')).not.toBeNull();
 });
 
-it('stops intercepting once stopped', async () => {
+it('removes the picker and stops intercepting once stopped', async () => {
   const navigate = vi.fn();
-  stop = startSearchCategoryDefault(navigate);
+  stop = startSearchCategory(navigate);
   await flush();
   stop();
 
-  expect(submit(renderHeader('hair')).boothHandled).toBe(true);
+  expect(pickerRoot()).toBeNull();
+  expect(submit('hair').boothHandled).toBe(true);
   expect(navigate).not.toHaveBeenCalled();
 });

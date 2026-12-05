@@ -12,9 +12,11 @@
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "postinstall": "wxt prepare"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "happy-dom": "^21.0.4",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
