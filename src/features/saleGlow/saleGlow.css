@@ -16,7 +16,8 @@
   position: absolute;
   inset: -3px;
   z-index: -1;
-  border-radius: 10px;
+  /* Follows the target's own corners: square thumbnails get a square ring, rounded shop cards a rounded one. */
+  border-radius: inherit;
   /* A wide, faint halo melted into bright pictures and white pages, so the rim is kept crisp and opaque:
      only a slight blur softens the edge of the ring that peeks out around the picture. */
   background: conic-gradient(
