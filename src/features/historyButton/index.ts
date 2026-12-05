@@ -1,29 +1,17 @@
 import { HEADER } from '@/src/booth/selectors';
 import { HISTORY_URL } from '@/src/booth/urls';
-import { createShadowHost } from '@/src/ui/dom';
+import { createShadowHost, svgIcon } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './historyButton.css?inline';
 
 const HOST_TAG = 'booth-plus-history-button';
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const HISTORY_ICON_VIEW_BOX = '0 0 24 24';
 // A clock face with an arrow going back around it: the usual "history" icon, drawn on a 24px grid.
 const HISTORY_ICON_PATHS = [
   'M3 12a9 9 0 1 0 2.64-6.36L3 8.27',
   'M3 3v5.27h5.27',
   'M12 7v5l3.5 2',
 ];
-
-function historyIcon(): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const definition of HISTORY_ICON_PATHS) {
-    const path = document.createElementNS(SVG_NAMESPACE, 'path');
-    path.setAttribute('d', definition);
-    svg.append(path);
-  }
-  return svg;
-}
 
 /**
  * Puts a history button left of the heart icon in BOOTH's header, standing in for the hidden
@@ -36,7 +24,7 @@ export function mountHistoryButton(): () => void {
   link.href = HISTORY_URL;
   link.title = MESSAGES.viewHistory;
   link.setAttribute('aria-label', MESSAGES.viewHistory);
-  link.append(historyIcon());
+  link.append(svgIcon(HISTORY_ICON_VIEW_BOX, HISTORY_ICON_PATHS));
   shadow.append(link);
 
   function place(): void {
