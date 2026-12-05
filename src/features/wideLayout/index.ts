@@ -1,13 +1,14 @@
 import { LEGACY_CARD, MARKET_LIST_PAGE } from '@/src/booth/selectors';
+import { wideLayoutWidthsItem, type WideLayoutWidths } from '@/src/storage/items';
+import { clampWidth, mountResizeHandles, RESIZE_HANDLE_TAG } from './resizeHandles';
 
 // The slot the layout reserves on its right; the quick preview mounts its side panel there.
 export const PREVIEW_PANEL_TAG = 'booth-plus-preview-panel';
 
 // BOOTH shows the filter sidebar from this width (its screen5 breakpoint); narrower pages keep BOOTH's own layout.
 const SIDEBAR_MIN_WIDTH = 1368;
-// From here the results keep four columns or more beside the panel.
+// From here the results keep four columns or more beside a panel of the default width.
 const PREVIEW_PANEL_MIN_WIDTH = 1600;
-const PREVIEW_PANEL_WIDTH = 400;
 // BOOTH's gap between the sidebar and the results, reused for the page edges and the panel.
 const PAGE_GUTTER = 24;
 // The sidebar's own top and bottom margin (my-16), kept while it is pinned.
@@ -15,15 +16,22 @@ const SIDEBAR_MARGIN = 16;
 // BOOTH's own card width and spacing at five columns.
 const CARD_MIN_WIDTH = 176;
 const CARD_GAP = 16;
+// Two cards side by side: narrower than this, the results stop reading as a list.
+const RESULTS_MIN_WIDTH = CARD_MIN_WIDTH * 2 + CARD_GAP;
+// The column widths reach the rules through these, so a drag rewrites one small rule instead of all of them.
+const SIDEBAR_WIDTH_PROPERTY = '--bp-sidebar-width';
+const PREVIEW_PANEL_WIDTH_PROPERTY = '--bp-preview-panel-width';
 
 function wideLayoutRules(): string {
   const layout = MARKET_LIST_PAGE.layout;
   const cardList = `${layout} ${MARKET_LIST_PAGE.cardList}`;
+  const handle = `${layout} > ${RESIZE_HANDLE_TAG}`;
   return `
-    ${PREVIEW_PANEL_TAG} { display: none; }
+    ${PREVIEW_PANEL_TAG}, ${RESIZE_HANDLE_TAG} { display: none; }
 
     @media (min-width: ${SIDEBAR_MIN_WIDTH}px) {
       ${layout} {
+        position: relative;
         justify-content: flex-start !important;
         padding: 0 ${PAGE_GUTTER}px;
       }
@@ -32,6 +40,8 @@ function wideLayoutRules(): string {
         position: sticky;
         top: calc(var(--bp-header-height) + ${SIDEBAR_MARGIN}px);
         align-self: flex-start;
+        flex-shrink: 0;
+        width: var(${SIDEBAR_WIDTH_PROPERTY}) !important;
         max-height: calc(100vh - var(--bp-header-height) - ${SIDEBAR_MARGIN * 2}px);
         overflow-y: auto;
         scrollbar-width: thin;
@@ -61,12 +71,44 @@ function wideLayoutRules(): string {
         height: auto !important;
         aspect-ratio: 1;
       }
+
+      /* Each handle fills the gap beside its column; a line shows while it is pointed at, dragged or focused. */
+      ${handle} {
+        display: block;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 1;
+        width: ${PAGE_GUTTER}px;
+        cursor: col-resize;
+        outline: none;
+        touch-action: none;
+      }
+      ${handle}::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 2px;
+        margin-left: -1px;
+      }
+      ${handle}:hover::after,
+      ${handle}:focus-visible::after,
+      ${handle}[data-dragging]::after {
+        background: var(--bp-color-badge);
+      }
+      ${handle}[data-column='sidebar'] {
+        left: calc(${PAGE_GUTTER}px + var(${SIDEBAR_WIDTH_PROPERTY}));
+      }
+      ${handle}[data-column='previewPanel'] {
+        display: none;
+      }
     }
 
     @media (min-width: ${PREVIEW_PANEL_MIN_WIDTH}px) {
       ${layout} {
-        position: relative;
-        padding-right: ${PREVIEW_PANEL_WIDTH + PAGE_GUTTER * 2}px;
+        padding-right: calc(var(${PREVIEW_PANEL_WIDTH_PROPERTY}) + ${PAGE_GUTTER * 2}px);
       }
       ${layout} > ${PREVIEW_PANEL_TAG} {
         display: block;
@@ -74,21 +116,87 @@ function wideLayoutRules(): string {
         top: 0;
         right: ${PAGE_GUTTER}px;
         bottom: 0;
-        width: ${PREVIEW_PANEL_WIDTH}px;
+        width: var(${PREVIEW_PANEL_WIDTH_PROPERTY});
+      }
+      ${handle}[data-column='previewPanel'] {
+        display: block;
+        right: calc(${PAGE_GUTTER}px + var(${PREVIEW_PANEL_WIDTH_PROPERTY}));
       }
     }
   `;
 }
 
+function widthRules(widths: WideLayoutWidths): string {
+  return `${MARKET_LIST_PAGE.layout} {
+    ${SIDEBAR_WIDTH_PROPERTY}: ${widths.sidebar}px;
+    ${PREVIEW_PANEL_WIDTH_PROPERTY}: ${widths.previewPanel}px;
+  }`;
+}
+
+function appendStyle(text: string): HTMLStyleElement {
+  const style = document.createElement('style');
+  style.textContent = text;
+  // At document_start there may be no <head> yet; a <style> under <html> applies all the same.
+  document.documentElement.append(style);
+  return style;
+}
+
 /**
  * Spreads search and item-list pages across the window: the filter sidebar moves to the left edge and stays in view,
  * the results fill the width with as many columns as fit, and wide windows keep a slot on the right
- * for the quick preview. Returns a function that restores BOOTH's layout.
+ * for the quick preview. The sidebar and the slot can be resized by dragging the gaps beside them.
+ * Returns a function that restores BOOTH's layout.
  */
 export function startWideLayout(): () => void {
-  const style = document.createElement('style');
-  style.textContent = wideLayoutRules();
-  // At document_start there may be no <head> yet; a <style> under <html> applies all the same.
-  document.documentElement.append(style);
-  return () => style.remove();
+  const layoutStyle = appendStyle(wideLayoutRules());
+  const widthStyle = appendStyle('');
+  const defaults = wideLayoutWidthsItem.fallback;
+  let widths = defaults;
+  const applyWidths = (next: WideLayoutWidths) => {
+    // Stored widths may come from a session with other limits; keep them in range.
+    widths = { sidebar: clampWidth('sidebar', next.sidebar), previewPanel: clampWidth('previewPanel', next.previewPanel) };
+    widthStyle.textContent = widthRules(widths);
+  };
+  applyWidths(defaults);
+
+  let changedBeforeRead = false;
+  void wideLayoutWidthsItem.getValue().then((stored) => {
+    // A change seen first, by the watcher or a drag, is newer than this read.
+    if (!changedBeforeRead) applyWidths(stored);
+  });
+  const unwatch = wideLayoutWidthsItem.watch((stored) => {
+    changedBeforeRead = true;
+    applyWidths(stored);
+  });
+
+  let unmountHandles = () => {};
+  const mountHandles = () => {
+    const layout = document.querySelector<HTMLElement>(MARKET_LIST_PAGE.layout);
+    if (!layout) return;
+    unmountHandles = mountResizeHandles(layout, {
+      widthOf: (column) => widths[column],
+      resize: (column, width) => {
+        changedBeforeRead = true;
+        applyWidths({ ...widths, [column]: width });
+      },
+      commit: () => void wideLayoutWidthsItem.setValue(widths),
+      reset: (column) => {
+        applyWidths({ ...widths, [column]: defaults[column] });
+        void wideLayoutWidthsItem.setValue(widths);
+      },
+      results: () => [...layout.children].find((child) => child.matches(MARKET_LIST_PAGE.resultsColumn)) as HTMLElement,
+      resultsMinWidth: RESULTS_MIN_WIDTH,
+    });
+  };
+  // The handles go into the page's layout, which exists once the HTML is parsed.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHandles, { once: true });
+  else mountHandles();
+
+  return () => {
+    document.removeEventListener('DOMContentLoaded', mountHandles);
+    unmountHandles();
+    unwatch();
+    layoutStyle.remove();
+    widthStyle.remove();
+  };
 }
