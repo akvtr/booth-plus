@@ -223,3 +223,22 @@ li a {
   color: var(--bp-color-brand);
   font-size: var(--bp-font-size-small);
 }
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.checkbox input {
+  margin: 0;
+  accent-color: var(--bp-color-badge);
+}
+
+a.link-button {
+  display: inline-block;
+  margin-top: 4px;
+  text-decoration: none;
+}
