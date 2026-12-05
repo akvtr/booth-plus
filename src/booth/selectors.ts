@@ -5,6 +5,7 @@ export const LEGACY_CARD = {
   root: 'li.item-card',
   frame: '.item-card__wrap',
   thumbnail: '.item-card__thumbnail',
+  thumbnailImage: '.item-card__thumbnail-image',
   shopName: '.item-card__shop-name',
   title: '.item-card__title',
 } as const;
@@ -69,6 +70,18 @@ export const ORDERS = {
 // and {shop}.booth.pm/items/{id} (their layouts differ, these classes are shared; observed 2026-12-05).
 export const ITEM_PAGE = {
   descriptionText: '.autolink, .js-autolink',
+} as const;
+
+// Search and item-list pages (/search, /items, /browse): the filter sidebar and the results side by side,
+// centered at a fixed width. Found by structure, since the wrappers carry only utility classes (observed 2026-12-05).
+export const MARKET_LIST_PAGE = {
+  layout: 'main > :has(> * > .container > .l-market-grid)',
+  // A child of layout.
+  resultsColumn: ':has(> .container > .l-market-grid)',
+  // Inside resultsColumn.
+  resultsContainer: '.container',
+  // Five fixed columns of legacy cards.
+  cardList: 'ul.l-cards-5cols',
 } as const;
 
 // Top page (booth.pm/{lang}) sections, found by their headings since the sections share classes.

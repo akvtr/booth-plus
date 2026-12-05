@@ -21,6 +21,7 @@ VRChat 向けアセットを BOOTH で探しやすくするための Chrome / Fi
 | F8 | 閲覧履歴ボタン | 非表示にした「最近見た商品」の代わりに、ヘッダーに閲覧履歴ページへのアイコンを置く |
 | F9 | セール商品の発光 | 商品名にセール表記(セール / SALE / ○%OFF / 割引 / 値下げ)がある商品のサムネイルを虹色の細い枠で囲む。BOOTH にはセール情報のフィールドがないため商品名で判定。メニューの「表示」タブでオンオフ |
 | F10 | 購入金額の集計 | 購入履歴ページに集計ボタンを置き、支払済み・完了の注文の「お支払金額」の合計と、年別・選んだ年の月別の棒グラフを表示。注文ごとの金額は保存し、次回は新しい注文だけ詳細を読む |
+| F11 | ワイドレイアウト | 検索・一覧ページで、フィルタを左端に寄せ、商品一覧を画面幅に合わせた列数で表示する |
 
 ### v2 以降
 - 保存検索 + 新着通知 / 価格ウォッチ / omnibox・右クリック検索 / キーボードショートカット / 設定のエクスポート・インポート
@@ -75,6 +76,10 @@ VRChat 向けアセットを BOOTH で探しやすくするための Chrome / Fi
 ### ページャー
 `div.pager nav ul li a.nav-item`、次ページは `a[rel="next"]`
 
+### 検索・一覧ページのレイアウト
+- `/search`、`/items`、`/browse` は同じ作り。`main` 直下の横並び(`flex justify-center gap-24`)に、フィルタのサイドバー(幅 176px)と結果の列(`.container` が幅 944px)が並び、合わせて画面の中央に置かれる。サイドバーは幅 1368px 以上(BOOTH の `screen5`)でだけ表示
+- 商品一覧は `ul.l-cards-5cols` に `li.item-card` が 5 列(`max-width: 20%`)。どの要素も Tailwind のユーティリティクラスしか持たないため、`.container > .l-market-grid` を含むかどうかの構造で探す
+
 ### ヘッダーと BOOTH 自体の欄
 - ヘッダー右のアイコン列(通知 / スキ！ / カート)は 52px 四方のセルに 24px のアイコン、色 `#171D26`。スキ！は `accounts.booth.pm/wish_lists` へのリンク。PC 向けの画面幅でだけ表示される
 - 「最近見た商品」はヘッダー直下の `.recent_viewed_items_component`(トップ・検索・商品ページ)。「もっと見る」は `booth.pm/history`
@@ -109,7 +114,8 @@ booth-plus/
 │  ├─ dashboard.content.ts     # accounts.booth.pm/dashboard: same runner as search.content.ts (followed shops' new items)
 │  ├─ library.content.ts       # accounts.booth.pm/library: collect owned ids, library sync
 │  ├─ darkMode.content.ts      # booth.pm / *.booth.pm (document_start): F6
-│  └─ boothSections.content.ts # booth.pm (document_start): F7
+│  ├─ boothSections.content.ts # booth.pm (document_start): F7
+│  └─ wideLayout.content.ts    # booth.pm (document_start): F11
 ├─ src/
 │  ├─ booth/                   # site adapter (only place that knows DOM / URLs)
 │  │  ├─ selectors.ts
@@ -237,6 +243,10 @@ interface ItemCard {
 - ヘッダーのスキ！アイコンの左に時計アイコンを置き、`booth.pm/history` を開く。BOOTH のアイコンに大きさと色を合わせる
 - ヘッダーは React で描かれるため、描き直されて消えたら `MutationObserver` で置き直す
 - 限界: アイコン列は PC 向けの画面幅にしかないため、スマホ幅やショップページには出ない
+
+### F11 ワイドレイアウト
+- 幅 1368px 以上(BOOTH がサイドバーを出す幅): サイドバーを左端に寄せ、結果の列を残りの幅いっぱいに広げる。商品一覧は最小 176px(BOOTH の 5 列のときのカード幅)のグリッドにして、入るだけ列を並べる
+- ページの描画前(`document_start`)に `<style>` を入れるので、狭いレイアウトが一瞬見えることはない
 
 ## 5. UI 方針:BOOTH ネイティブ
 
