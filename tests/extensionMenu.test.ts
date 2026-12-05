@@ -164,3 +164,20 @@ it('switches the theme and marks the chosen one', async () => {
   expect(themeButton('ダーク').getAttribute('aria-pressed')).toBe('true');
   expect(themeButton('システム').getAttribute('aria-pressed')).toBe('false');
 });
+
+it('groups settings into tabs and keeps the chosen tab across re-renders', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  const visiblePanels = () =>
+    [...shadow.querySelectorAll<HTMLElement>('.tab-panel')].filter((tabPanel) => !tabPanel.hidden);
+
+  expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['exclusion']);
+
+  shadow.querySelector<HTMLButtonElement>('#tab-avatars')!.click();
+  expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['avatars']);
+  expect(shadow.querySelector('#tab-avatars')!.getAttribute('aria-selected')).toBe('true');
+
+  await ngRulesItem.setValue({ shopSubdomains: ['someshop'], keywords: [], tags: [] });
+  await flush();
+  expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['avatars']);
+});
