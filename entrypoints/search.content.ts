@@ -1,6 +1,7 @@
 import { observeCards } from '@/src/booth/card';
 import { getShopSubdomain } from '@/src/booth/urls';
 import { createNgFilter } from '@/src/features/ngFilter';
+import { mountShopPageExclusion } from '@/src/features/shopPageExclusion';
 import { attachCardMenu } from '@/src/ui/cardMenu';
 import { mountExtensionMenu } from '@/src/ui/extensionMenu';
 import '@/src/ui/tokens.css';
@@ -20,7 +21,9 @@ export default defineContentScript({
       attachCardMenu(card, menuItems);
     });
     const unmountMenu = mountExtensionMenu({ countExcluded: () => ngFilter.countExcluded() });
+    const unmountShopExclusion = currentShop ? mountShopPageExclusion(currentShop) : () => {};
     context.onInvalidated(() => {
+      unmountShopExclusion();
       unmountMenu();
       stopObserving();
       ngFilter.dispose();

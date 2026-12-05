@@ -1,0 +1,46 @@
+/* Rendered inside a shadow root next to the shop's follow button; sized to match it. */
+:host {
+  all: initial;
+  display: inline-flex;
+  vertical-align: baseline;
+  margin-left: 8px;
+  font-family: inherit;
+  /* Inherit the shop theme's text color so the button fits any shop design. */
+  color: inherit;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--bp-match-height, 28px);
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+button:hover {
+  opacity: 1;
+}
+
+button[aria-pressed='true'] {
+  border-color: var(--bp-color-brand);
+  background: var(--bp-color-brand);
+  color: #fff;
+}
+
+.mark {
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--bp-color-badge);
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+}

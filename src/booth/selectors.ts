@@ -37,6 +37,11 @@ export const SHOP_CARD = {
 
 export const ANY_CARD_ROOT = [LEGACY_CARD.root, MODERN_CARD.root, SHOP_CARD.root].join(', ');
 
+export const SHOP_PAGE = {
+  followButton: '.shop-global-nav__follow-button button',
+  shopName: '.shop-head .shop-name',
+} as const;
+
 export const HEADER = {
   // Hidden below the desktop breakpoint; the menu falls back to a floating button there.
   searchBox: '.item-search-box',
