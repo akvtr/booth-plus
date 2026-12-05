@@ -1,18 +1,9 @@
 import type { ItemJson } from '@/src/booth/itemJson';
 import type { OwnedAvatar } from '@/src/storage/ownedAvatars';
+import { element } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 
 export const PREVIEW_TITLE_ID = 'preview-title';
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  properties: Partial<HTMLElementTagNameMap[K]> = {},
-  children: (Node | string)[] = [],
-): HTMLElementTagNameMap[K] {
-  const created = Object.assign(document.createElement(tag), properties);
-  created.append(...children);
-  return created;
-}
 
 export interface Gallery {
   root: HTMLElement;
