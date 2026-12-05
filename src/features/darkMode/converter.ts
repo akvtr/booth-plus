@@ -2,7 +2,7 @@ import { darkStylesheetCacheItem, type DarkStylesheetCache } from '@/src/storage
 import { generateDarkCssFromText, paletteFromComputedStyle } from './darkStylesheet';
 
 // Bump when the generated CSS changes, so stylesheets converted by an older version are redone.
-export const DARK_CSS_GENERATOR_VERSION = 4;
+export const DARK_CSS_GENERATOR_VERSION = 5;
 // BOOTH serves a few bundles per page; old ones pile up as BOOTH deploys new hashes.
 const MAX_CACHED_STYLESHEETS = 10;
 const STYLESHEET_LINK = 'link[rel~="stylesheet"][href]';
