@@ -22,7 +22,7 @@ export interface NgRules {
 export const settingsItem = storage.defineItem<Settings>('sync:settings', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: {
-    ngDisplayMode: 'collapse',
+    ngDisplayMode: 'hide',
     showOwnedBadge: true,
     dimSeenItems: false,
     infiniteScroll: true,

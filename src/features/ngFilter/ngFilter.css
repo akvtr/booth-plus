@@ -1,0 +1,63 @@
+.bp-ng-frame {
+  position: relative;
+}
+
+[data-bp-ng='hide'] {
+  display: none !important;
+}
+
+[data-bp-ng='dim'] {
+  opacity: 0.25;
+  transition: opacity 0.15s;
+}
+
+[data-bp-ng='dim']:hover {
+  opacity: 0.8;
+}
+
+.bp-ng-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--bp-z-card-ui);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--bp-color-overlay);
+  border: 1px dashed var(--bp-color-border);
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-small);
+  text-align: center;
+  word-break: break-all;
+}
+
+.bp-ng-overlay__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.bp-link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--bp-color-brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bp-link-button:hover {
+  text-decoration: underline;
+}
+
+.bp-brand-mark {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--bp-color-badge);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+}

@@ -1,15 +1,22 @@
-import { observeCards, type ItemCard } from '@/src/booth/card';
-
-// Features register per-card handlers here as they are implemented (see docs/design.md §8).
-const cardHandlers: ((card: ItemCard) => void)[] = [];
+import { observeCards } from '@/src/booth/card';
+import { createNgFilter } from '@/src/features/ngFilter';
+import { attachCardMenu } from '@/src/ui/cardMenu';
+import '@/src/ui/tokens.css';
 
 export default defineContentScript({
   matches: ['*://booth.pm/*'],
   runAt: 'document_idle',
-  main(context) {
+  async main(context) {
+    const ngFilter = await createNgFilter();
+    const menuItems = [...ngFilter.menuItems];
+
     const stopObserving = observeCards(document.body, (card) => {
-      for (const handler of cardHandlers) handler(card);
+      ngFilter.handleCard(card);
+      attachCardMenu(card, menuItems);
     });
-    context.onInvalidated(stopObserving);
+    context.onInvalidated(() => {
+      stopObserving();
+      ngFilter.dispose();
+    });
   },
 });
