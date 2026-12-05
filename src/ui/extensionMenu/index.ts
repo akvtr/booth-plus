@@ -11,8 +11,10 @@ import {
   ownedItemsItem,
   settingsItem,
   shopDisplayNamesItem,
+  themeItem,
   type NgDisplayMode,
   type Settings,
+  type Theme,
 } from '@/src/storage/items';
 import {
   addExcludedKeyword,
@@ -34,6 +36,7 @@ import styles from './extensionMenu.css?inline';
 const HOST_TAG = 'booth-plus-menu';
 const FLOATING_CLASS = 'bp-floating';
 const DISPLAY_MODES: readonly NgDisplayMode[] = ['hide', 'dim', 'collapse'];
+const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
 
 export interface ExtensionMenuOptions {
   countExcluded: () => number;
@@ -147,7 +150,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   }
 
   async function render(): Promise<void> {
-    const [settings, rules, shopNames, ownedItems, librarySyncedAt, avatars] =
+    const [settings, rules, shopNames, ownedItems, librarySyncedAt, avatars, theme] =
       await Promise.all([
         settingsItem.getValue(),
         ngRulesItem.getValue(),
@@ -155,6 +158,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
         ownedItemsItem.getValue(),
         librarySyncedAtItem.getValue(),
         loadOwnedAvatars(),
+        themeItem.getValue(),
       ]);
 
     const header = element('div', { className: 'panel-header' }, [
@@ -174,6 +178,17 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     const modeSection = element('section', {}, [
       element('h3', { textContent: MESSAGES.displayModeHeading }),
       element('div', { className: 'segmented' }, modeButtons),
+    ]);
+
+    const themeButtons = THEMES.map((option) => {
+      const button = element('button', { type: 'button', textContent: MESSAGES.themes[option] });
+      button.setAttribute('aria-pressed', String(theme === option));
+      button.addEventListener('click', () => void themeItem.setValue(option));
+      return button;
+    });
+    const themeSection = element('section', {}, [
+      element('h3', { textContent: MESSAGES.themeHeading }),
+      element('div', { className: 'segmented' }, themeButtons),
     ]);
 
     const shopList = rules.shopSubdomains.length
@@ -301,7 +316,15 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       element('p', { className: 'hint', textContent: MESSAGES.ownedAvatarsHint }),
     ]);
 
-    panel.replaceChildren(header, modeSection, shopSection, keywordSection, badgeSection, avatarSection);
+    panel.replaceChildren(
+      header,
+      modeSection,
+      shopSection,
+      keywordSection,
+      badgeSection,
+      avatarSection,
+      themeSection,
+    );
     panel.querySelector<HTMLInputElement>('.rename-form input')?.focus();
   }
 
@@ -326,6 +349,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   };
   const unwatchRules = ngRulesItem.watch(rerenderIfOpen);
   const unwatchSettings = settingsItem.watch(rerenderIfOpen);
+  const unwatchTheme = themeItem.watch(rerenderIfOpen);
   const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
   const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
   const unwatchAvatarDisplayNames = avatarDisplayNamesItem.watch(rerenderIfOpen);
@@ -367,6 +391,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     document.removeEventListener('keydown', onKeydown);
     unwatchRules();
     unwatchSettings();
+    unwatchTheme();
     unwatchManualAvatars();
     unwatchDetectedAvatars();
     unwatchAvatarDisplayNames();

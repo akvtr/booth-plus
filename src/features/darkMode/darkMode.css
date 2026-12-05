@@ -1,0 +1,19 @@
+/*
+ * BOOTH has no dark theme. Inverting the whole page and rotating hues back keeps its brand colors
+ * close to the original without depending on its class names; pictures are inverted again so they
+ * keep their real colors. BOOTH sets every background-image picture in an inline style (2026-12-05).
+ */
+html.bp-dark {
+  /* The root background must be opaque, or the inverted canvas behind the page stays white. */
+  background: #fff;
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html.bp-dark :is(img, picture, video, canvas, iframe, [style*='background-image']) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* A picture inside an already restored element would be inverted a third time. */
+html.bp-dark [style*='background-image'] :is(img, picture, video, canvas, iframe) {
+  filter: none;
+}

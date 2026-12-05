@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { avatarDisplayNamesItem, detectedAvatarsItem, manualAvatarsItem, ngRulesItem } from '@/src/storage/items';
+import {
+  avatarDisplayNamesItem,
+  detectedAvatarsItem,
+  manualAvatarsItem,
+  ngRulesItem,
+  themeItem,
+} from '@/src/storage/items';
 import { addExcludedShop } from '@/src/storage/ngRules';
 import { mountExtensionMenu } from '@/src/ui/extensionMenu';
 
@@ -140,4 +146,21 @@ it('renames an avatar from the list and keeps the full title as a tooltip', asyn
   expect(await avatarDisplayNamesItem.getValue()).toEqual({ 1: 'シナノ' });
   expect(shadow.querySelector('.rename-form')).toBeNull();
   expect(shadow.querySelector('.avatar-list a')!.textContent).toBe('シナノ');
+});
+
+it('switches the theme and marks the chosen one', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  const themeButton = (label: string) =>
+    [...shadow.querySelectorAll<HTMLButtonElement>('.segmented button')].find(
+      (button) => button.textContent === label,
+    )!;
+
+  expect(themeButton('システム').getAttribute('aria-pressed')).toBe('true');
+
+  themeButton('ダーク').click();
+  await flush();
+  expect(await themeItem.getValue()).toBe('dark');
+  expect(themeButton('ダーク').getAttribute('aria-pressed')).toBe('true');
+  expect(themeButton('システム').getAttribute('aria-pressed')).toBe('false');
 });
