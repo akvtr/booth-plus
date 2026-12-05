@@ -19,7 +19,7 @@ export interface SaleGlow {
   dispose(): void;
 }
 
-/** Surrounds the pictures (or whole cards) of items on sale with a soft, slowly shifting glow. */
+/** Surrounds the pictures (or whole cards) of items on sale with a thin, slowly shifting rainbow ring. */
 export async function createSaleGlow(): Promise<SaleGlow> {
   let settings: Settings = await settingsItem.getValue();
   let cards: ItemCard[] = [];
