@@ -75,6 +75,9 @@ export const MESSAGES = {
   badgeSettingsHeading: '購入済み・閲覧済みの表示',
   showOwnedBadge: '購入・受取・取得済みの商品にバッジを表示',
   dimSeenItems: '閲覧済みの商品を薄く表示',
+  saleGlowHeading: 'セール中の商品',
+  glowSaleItems: 'セール中の商品の画像を光らせる',
+  saleGlowHint: 'BOOTH にはセールの情報がないため、商品名に「セール」「SALE」「○%OFF」「割引」「値下げ」が含まれる商品を対象にします',
   openLibraryToSync: 'ライブラリを開いて同期',
   avatarOrderHint: 'ドラッグで並べ替えられます。上にあるアバターほどバッジで先に表示されます',
 } as const;

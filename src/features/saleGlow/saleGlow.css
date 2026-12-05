@@ -1,0 +1,45 @@
+/* Registered so the gradient's angle can be animated; an unregistered custom property would jump. */
+@property --bp-sale-glow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.bp-sale-glow {
+  position: relative;
+  /* Keeps the glow above the card's background but below the thumbnail image. */
+  isolation: isolate;
+}
+
+.bp-sale-glow::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 10px;
+  /* Expressive-style multi-hue gradient, blurred and faded so it reads as a halo rather than a border. */
+  background: conic-gradient(
+    from var(--bp-sale-glow-angle),
+    #4f8cff,
+    #a46bff,
+    #ff6fa8,
+    #ffb35c,
+    #4f8cff
+  );
+  filter: blur(10px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: bp-sale-glow-spin 8s linear infinite;
+}
+
+@keyframes bp-sale-glow-spin {
+  to {
+    --bp-sale-glow-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-sale-glow::before {
+    animation: none;
+  }
+}

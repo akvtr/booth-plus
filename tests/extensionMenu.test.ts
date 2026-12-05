@@ -6,6 +6,7 @@ import {
   detectedAvatarsItem,
   manualAvatarsItem,
   ngRulesItem,
+  settingsItem,
   showFeaturedLinksItem,
   showRecentlyViewedItem,
   themeItem,
@@ -218,6 +219,7 @@ it('turns BOOTH\'s own sections on from the display tab, recently viewed first',
   expect(labels.map((label) => label.textContent)).toEqual([
     '「最近見た商品」を表示',
     'トップページの「注目のリンク」を表示',
+    'セール中の商品の画像を光らせる',
   ]);
 
   const turnOn = async (labelText: string) => {
@@ -231,4 +233,18 @@ it('turns BOOTH\'s own sections on from the display tab, recently viewed first',
   expect(await showRecentlyViewedItem.getValue()).toBe(true);
   await turnOn('トップページの「注目のリンク」を表示');
   expect(await showFeaturedLinksItem.getValue()).toBe(true);
+});
+
+it('turns the sale glow off from the display tab', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
+  const checkbox = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-boothPage label')]
+    .find((label) => label.textContent === 'セール中の商品の画像を光らせる')!
+    .querySelector('input')!;
+  expect(checkbox.checked).toBe(true);
+  checkbox.checked = false;
+  checkbox.dispatchEvent(new Event('change'));
+  await flush();
+  expect((await settingsItem.getValue()).glowSaleItems).toBe(false);
 });

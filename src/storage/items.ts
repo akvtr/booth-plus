@@ -10,6 +10,7 @@ export interface Settings {
   showOwnedBadge: boolean;
   dimSeenItems: boolean;
   infiniteScroll: boolean;
+  glowSaleItems: boolean;
 }
 
 export interface NgRules {
@@ -19,13 +20,23 @@ export interface NgRules {
   tags: string[];
 }
 
+const SALE_GLOW_SCHEMA_VERSION = 2;
+
 export const settingsItem = storage.defineItem<Settings>('sync:settings', {
-  version: INITIAL_SCHEMA_VERSION,
+  version: SALE_GLOW_SCHEMA_VERSION,
   fallback: {
     ngDisplayMode: 'hide',
     showOwnedBadge: true,
     dimSeenItems: false,
     infiniteScroll: true,
+    glowSaleItems: true,
+  },
+  migrations: {
+    // Settings saved before the sale glow existed lack its flag; turn it on as a fresh install does.
+    [SALE_GLOW_SCHEMA_VERSION]: (settings: Omit<Settings, 'glowSaleItems'>): Settings => ({
+      ...settings,
+      glowSaleItems: true,
+    }),
   },
 });
 
