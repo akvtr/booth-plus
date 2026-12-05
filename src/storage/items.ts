@@ -46,6 +46,12 @@ export const ownedItemIdsItem = storage.defineItem<number[]>('local:ownedItemIds
   fallback: [],
 });
 
+// Shop subdomain -> display name, recorded when a shop is excluded so the menu can show names.
+export const shopDisplayNamesItem = storage.defineItem<Record<string, string>>('local:shopDisplayNames', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: {},
+});
+
 export const seenItemIdsItem = storage.defineItem<number[]>('local:seenItemIds', {
   version: INITIAL_SCHEMA_VERSION,
   fallback: [],

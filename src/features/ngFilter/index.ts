@@ -1,5 +1,6 @@
 import type { ItemCard } from '@/src/booth/card';
-import { ngRulesItem, settingsItem, type NgDisplayMode, type NgRules } from '@/src/storage/items';
+import { ngRulesItem, settingsItem, type NgDisplayMode } from '@/src/storage/items';
+import { addExcludedShop, removeExcludedKeyword, removeExcludedShop } from '@/src/storage/ngRules';
 import type { CardMenuItem } from '@/src/ui/cardMenu';
 import { MESSAGES } from '@/src/ui/messages';
 import { createNgMatcher, type NgReason } from './matcher';
@@ -12,21 +13,6 @@ function describeReason(reason: NgReason, card: ItemCard): string {
   return reason.kind === 'shop'
     ? MESSAGES.ngReasonShop(card.shopName)
     : MESSAGES.ngReasonKeyword(reason.value);
-}
-
-async function addShopRule(shopSubdomain: string): Promise<void> {
-  const rules = await ngRulesItem.getValue();
-  if (rules.shopSubdomains.includes(shopSubdomain)) return;
-  await ngRulesItem.setValue({ ...rules, shopSubdomains: [...rules.shopSubdomains, shopSubdomain] });
-}
-
-async function removeRule(reason: NgReason): Promise<void> {
-  const rules = await ngRulesItem.getValue();
-  const next: NgRules =
-    reason.kind === 'shop'
-      ? { ...rules, shopSubdomains: rules.shopSubdomains.filter((shop) => shop !== reason.value) }
-      : { ...rules, keywords: rules.keywords.filter((keyword) => keyword !== reason.value) };
-  await ngRulesItem.setValue(next);
 }
 
 export interface NgFilter {
@@ -72,7 +58,9 @@ export async function createNgFilter(): Promise<NgFilter> {
       revealed.add(card.element);
       apply(card);
     });
-    addAction(MESSAGES.removeNgRule, () => void removeRule(reason));
+    addAction(MESSAGES.removeNgRule, () =>
+      void (reason.kind === 'shop' ? removeExcludedShop(reason.value) : removeExcludedKeyword(reason.value)),
+    );
 
     overlay.append(mark, description, actions);
     return overlay;
@@ -114,7 +102,7 @@ export async function createNgFilter(): Promise<NgFilter> {
     menuItems: [
       {
         label: () => MESSAGES.excludeShop,
-        onSelect: (card) => void addShopRule(card.shopSubdomain),
+        onSelect: (card) => void addExcludedShop(card.shopSubdomain, card.shopName),
       },
     ],
     dispose() {
