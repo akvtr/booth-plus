@@ -4,6 +4,7 @@ import { getLanguage, itemPageUrl, LIBRARY_URL, shopUrl } from '@/src/booth/urls
 import { compileKeyword } from '@/src/features/ngFilter/matcher';
 import {
   avatarDisplayNamesItem,
+  avatarOrderItem,
   detectedAvatarsItem,
   librarySyncedAtItem,
   manualAvatarsItem,
@@ -26,7 +27,10 @@ import {
   loadOwnedAvatars,
   parseAvatarInput,
   removeManualAvatar,
+  moveAvatarId,
   renameAvatar,
+  saveAvatarOrder,
+  type DropPosition,
   type OwnedAvatar,
 } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
@@ -39,6 +43,10 @@ const DISPLAY_MODES: readonly NgDisplayMode[] = ['hide', 'dim', 'collapse'];
 const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
 const MENU_TABS = ['exclusion', 'badges', 'avatars'] as const;
 type MenuTab = (typeof MENU_TABS)[number];
+const DRAG_HANDLE_MARK = '⋮⋮';
+const DRAGGING_CLASS = 'dragging';
+const DROP_BEFORE_CLASS = 'drop-before';
+const DROP_AFTER_CLASS = 'drop-after';
 
 export interface ExtensionMenuOptions {
   countExcluded: () => number;
@@ -125,8 +133,53 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   let avatarDraft = '';
   // The avatar whose name is being edited, so a re-render keeps the edit field open.
   let renamingAvatarId: number | null = null;
+  // Drag data cannot be read during dragover, so the dragged avatar is tracked here.
+  let draggedAvatarId: number | null = null;
 
-  function avatarRow(avatar: OwnedAvatar): HTMLLIElement {
+  function dropPositionAt(row: HTMLElement, clientY: number): DropPosition {
+    const rect = row.getBoundingClientRect();
+    return clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+  }
+
+  function clearDropIndicators(row: HTMLElement): void {
+    row.classList.remove(DROP_BEFORE_CLASS, DROP_AFTER_CLASS);
+  }
+
+  /** Lets a row be dragged onto another to change the badge priority. */
+  function makeReorderable(row: HTMLLIElement, avatarId: number, orderedIds: readonly number[]): void {
+    row.draggable = true;
+    row.addEventListener('dragstart', (event) => {
+      draggedAvatarId = avatarId;
+      // Firefox starts a drag only when some data is set.
+      event.dataTransfer?.setData('text/plain', String(avatarId));
+      if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+      row.classList.add(DRAGGING_CLASS);
+    });
+    row.addEventListener('dragend', () => {
+      draggedAvatarId = null;
+      row.classList.remove(DRAGGING_CLASS);
+      row.parentElement?.querySelectorAll<HTMLElement>('li').forEach(clearDropIndicators);
+    });
+    row.addEventListener('dragover', (event) => {
+      if (draggedAvatarId === null || draggedAvatarId === avatarId) return;
+      // Accepting the drop requires cancelling dragover.
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      const position = dropPositionAt(row, event.clientY);
+      row.classList.toggle(DROP_BEFORE_CLASS, position === 'before');
+      row.classList.toggle(DROP_AFTER_CLASS, position === 'after');
+    });
+    row.addEventListener('dragleave', () => clearDropIndicators(row));
+    row.addEventListener('drop', (event) => {
+      event.preventDefault();
+      clearDropIndicators(row);
+      if (draggedAvatarId === null) return;
+      const nextIds = moveAvatarId(orderedIds, draggedAvatarId, avatarId, dropPositionAt(row, event.clientY));
+      void saveAvatarOrder(nextIds);
+    });
+  }
+
+  function avatarRow(avatar: OwnedAvatar, orderedIds: readonly number[]): HTMLLIElement {
     if (avatar.id === renamingAvatarId) {
       const input = element('input', {
         type: 'text',
@@ -154,14 +207,20 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       });
       return element('li', {}, [form]);
     }
-    return element('li', {}, [
-      element('a', {
-        href: itemPageUrl(avatar.id),
-        target: '_blank',
-        rel: 'noopener',
-        title: avatar.name,
-        textContent: avatar.displayName,
-      }),
+    const handle = element('span', { className: 'drag-handle', textContent: DRAG_HANDLE_MARK });
+    handle.setAttribute('aria-hidden', 'true');
+    const link = element('a', {
+      href: itemPageUrl(avatar.id),
+      target: '_blank',
+      rel: 'noopener',
+      title: avatar.name,
+      textContent: avatar.displayName,
+    });
+    // Otherwise dragging the name drags its URL instead of the row.
+    link.draggable = false;
+    const row = element('li', {}, [
+      handle,
+      link,
       element('span', { className: 'avatar-actions' }, [
         linkButton(MESSAGES.renameAvatar, () => {
           renamingAvatarId = avatar.id;
@@ -172,6 +231,8 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
           : element('span', { className: 'avatar-source', textContent: MESSAGES.detectedAvatarSource }),
       ]),
     ]);
+    makeReorderable(row, avatar.id, orderedIds);
+    return row;
   }
 
   async function addAvatarById(id: number): Promise<void> {
@@ -334,14 +395,20 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       }
       void addAvatarById(id);
     });
+    const orderedAvatarIds = avatars.map((avatar) => avatar.id);
     const avatarSection = element('section', {}, [
       element('h3', { textContent: MESSAGES.ownedAvatarsHeading(avatars.length) }),
       avatarForm,
       ...(avatarError ? [element('p', { className: 'error', textContent: avatarError })] : []),
       avatars.length
-        ? element('ul', { className: 'avatar-list' }, avatars.map(avatarRow))
+        ? element(
+            'ul',
+            { className: 'avatar-list' },
+            avatars.map((avatar) => avatarRow(avatar, orderedAvatarIds)),
+          )
         : element('p', { className: 'empty', textContent: MESSAGES.noOwnedAvatars }),
       element('p', { className: 'hint', textContent: MESSAGES.ownedAvatarsHint }),
+      ...(avatars.length > 1 ? [element('p', { className: 'hint', textContent: MESSAGES.avatarOrderHint })] : []),
     ]);
 
     header.replaceChildren(
@@ -385,6 +452,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
   const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
   const unwatchAvatarDisplayNames = avatarDisplayNamesItem.watch(rerenderIfOpen);
+  const unwatchAvatarOrder = avatarOrderItem.watch(rerenderIfOpen);
 
   function place(): void {
     const searchBox = document.querySelector<HTMLElement>(HEADER.searchBox);
@@ -427,6 +495,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     unwatchManualAvatars();
     unwatchDetectedAvatars();
     unwatchAvatarDisplayNames();
+    unwatchAvatarOrder();
     host.remove();
   };
 }

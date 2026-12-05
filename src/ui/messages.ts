@@ -51,4 +51,5 @@ export const MESSAGES = {
   showOwnedBadge: '購入・受取・取得済みの商品にバッジを表示',
   dimSeenItems: '閲覧済みの商品を薄く表示',
   openLibraryToSync: 'ライブラリを開いて同期',
+  avatarOrderHint: 'ドラッグで並べ替えられます。上にあるアバターほどバッジで先に表示されます',
 } as const;

@@ -4,6 +4,7 @@ import { extractDescriptionNumbers } from '@/src/booth/itemPage';
 import { getFreshNumbers, putDescriptionNumbers } from '@/src/storage/descriptionCache';
 import {
   avatarDisplayNamesItem,
+  avatarOrderItem,
   descriptionNumbersCacheItem,
   detectedAvatarsItem,
   manualAvatarsItem,
@@ -140,6 +141,7 @@ export async function createAvatarCompatibility(options: AvatarCompatibilityOpti
     detectedAvatarsItem.watch(() => void reloadAvatars()),
     manualAvatarsItem.watch(() => void reloadAvatars()),
     avatarDisplayNamesItem.watch(() => void reloadAvatars()),
+    avatarOrderItem.watch(() => void reloadAvatars()),
   ];
 
   return {

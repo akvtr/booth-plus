@@ -1,6 +1,14 @@
 import { shortenAvatarName } from '@/src/booth/avatarName';
 import { parseItemId } from '@/src/booth/urls';
-import { avatarDisplayNamesItem, detectedAvatarsItem, manualAvatarsItem, type AvatarSummary } from './items';
+import {
+  avatarDisplayNamesItem,
+  avatarOrderItem,
+  detectedAvatarsItem,
+  manualAvatarsItem,
+  type AvatarSummary,
+} from './items';
+
+export type DropPosition = 'before' | 'after';
 
 export interface OwnedAvatar extends AvatarSummary {
   // Short name for badges and the menu; `name` keeps the full item title.
@@ -29,13 +37,45 @@ export function mergeOwnedAvatars(
   ];
 }
 
+/**
+ * Puts avatars in the user's order. Avatars not arranged yet (newly synced or added) keep their
+ * merged order after the arranged ones, so a new avatar never takes over existing badges.
+ */
+export function sortAvatars(avatars: readonly OwnedAvatar[], order: readonly number[]): OwnedAvatar[] {
+  const rank = new Map(order.map((id, index) => [id, index]));
+  const rankOf = (avatar: OwnedAvatar) => rank.get(avatar.id) ?? Number.POSITIVE_INFINITY;
+  // Array.prototype.sort is stable, so unarranged avatars keep their relative order.
+  return [...avatars].sort((first, second) => rankOf(first) - rankOf(second));
+}
+
 export async function loadOwnedAvatars(): Promise<OwnedAvatar[]> {
-  const [detected, manual, displayNames] = await Promise.all([
+  const [detected, manual, displayNames, order] = await Promise.all([
     detectedAvatarsItem.getValue(),
     manualAvatarsItem.getValue(),
     avatarDisplayNamesItem.getValue(),
+    avatarOrderItem.getValue(),
   ]);
-  return mergeOwnedAvatars(detected, manual, displayNames);
+  return sortAvatars(mergeOwnedAvatars(detected, manual, displayNames), order);
+}
+
+/** Returns the ids with `movedId` placed before or after `targetId`. */
+export function moveAvatarId(
+  ids: readonly number[],
+  movedId: number,
+  targetId: number,
+  position: DropPosition,
+): number[] {
+  if (movedId === targetId) return [...ids];
+  const others = ids.filter((id) => id !== movedId);
+  const targetIndex = others.indexOf(targetId);
+  if (targetIndex === -1) return [...ids];
+  others.splice(position === 'before' ? targetIndex : targetIndex + 1, 0, movedId);
+  return others;
+}
+
+/** Saves the order shown in the menu; it covers every current avatar, so stale ids drop out. */
+export async function saveAvatarOrder(ids: readonly number[]): Promise<void> {
+  await avatarOrderItem.setValue([...ids]);
 }
 
 /** Saves the user's name for an avatar; an empty name goes back to the automatic one. */

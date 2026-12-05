@@ -82,6 +82,12 @@ export const avatarDisplayNamesItem = storage.defineItem<Record<string, string>>
   fallback: {},
 });
 
+// Avatar ids in the order the user arranged in the menu; earlier avatars are named first in badges.
+export const avatarOrderItem = storage.defineItem<number[]>('sync:avatarOrder', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: [],
+});
+
 // Epoch milliseconds of the last completed full library sync.
 export const librarySyncedAtItem = storage.defineItem<number | null>('local:librarySyncedAt', {
   version: INITIAL_SCHEMA_VERSION,

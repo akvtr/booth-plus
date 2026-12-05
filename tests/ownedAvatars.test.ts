@@ -1,7 +1,15 @@
 import { beforeEach, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { avatarDisplayNamesItem } from '@/src/storage/items';
-import { mergeOwnedAvatars, parseAvatarInput, renameAvatar } from '@/src/storage/ownedAvatars';
+import { avatarDisplayNamesItem, manualAvatarsItem } from '@/src/storage/items';
+import {
+  loadOwnedAvatars,
+  mergeOwnedAvatars,
+  moveAvatarId,
+  parseAvatarInput,
+  renameAvatar,
+  saveAvatarOrder,
+  sortAvatars,
+} from '@/src/storage/ownedAvatars';
 
 beforeEach(() => fakeBrowser.reset());
 
@@ -34,4 +42,21 @@ it('saves a rename and clears it with an empty name', async () => {
   expect(await avatarDisplayNamesItem.getValue()).toEqual({ 1: 'しなの' });
   await renameAvatar(1, '  ');
   expect(await avatarDisplayNamesItem.getValue()).toEqual({});
+});
+
+it('orders avatars by the saved order and keeps unarranged ones after it', () => {
+  const avatars = mergeOwnedAvatars([1, 2, 3, 4].map((id) => ({ id, name: `A${id}` })), []);
+  expect(sortAvatars(avatars, [3, 1]).map((avatar) => avatar.id)).toEqual([3, 1, 2, 4]);
+});
+
+it('moves an avatar before or after another', () => {
+  expect(moveAvatarId([1, 2, 3, 4], 4, 2, 'before')).toEqual([1, 4, 2, 3]);
+  expect(moveAvatarId([1, 2, 3, 4], 1, 3, 'after')).toEqual([2, 3, 1, 4]);
+  expect(moveAvatarId([1, 2, 3], 2, 2, 'after')).toEqual([1, 2, 3]);
+});
+
+it('loads avatars in the saved order', async () => {
+  await manualAvatarsItem.setValue([1, 2, 3].map((id) => ({ id, name: `A${id}` })));
+  await saveAvatarOrder([2, 3, 1]);
+  expect((await loadOwnedAvatars()).map((avatar) => avatar.id)).toEqual([2, 3, 1]);
 });

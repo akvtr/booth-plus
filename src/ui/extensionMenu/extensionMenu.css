@@ -317,3 +317,33 @@ a.link-button {
   flex: 1;
   margin-bottom: 0;
 }
+
+.avatar-list li[draggable='true'] {
+  justify-content: flex-start;
+  border-radius: 2px;
+  cursor: grab;
+}
+
+.avatar-list li[draggable='true'] .avatar-actions {
+  margin-left: auto;
+}
+
+.drag-handle {
+  flex-shrink: 0;
+  color: var(--bp-color-text-sub);
+  letter-spacing: -2px;
+  user-select: none;
+}
+
+.avatar-list li.dragging {
+  opacity: 0.4;
+}
+
+/* A line on the side the dragged avatar will be inserted. */
+.avatar-list li.drop-before {
+  box-shadow: inset 0 2px 0 var(--bp-color-brand);
+}
+
+.avatar-list li.drop-after {
+  box-shadow: inset 0 -2px 0 var(--bp-color-brand);
+}
