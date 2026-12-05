@@ -60,7 +60,7 @@ function createModernCard(id: string): HTMLElement {
   const wrapper = document.createElement('div');
   wrapper.className = 'item-card-wrapper';
   wrapper.innerHTML = `
-    <div class="relative"><a href="https://booth.pm/ja/items/${id}"><div class="aspect-w-1"></div></a></div>
+    <div class="relative"><a href="https://booth.pm/ja/items/${id}"><div class="aspect-w-1"><svg><title>Loading...</title></svg></div></a></div>
     <div class="pt-8 text-left">
       <a href="https://booth.pm/ja/browse/3D%E8%A1%A3%E8%A3%85"><div>3D衣装</div></a>
       <a href="https://booth.pm/ja/items/${id}"><div><span class="break-all">【22 avatars】Milk</span></div></a>

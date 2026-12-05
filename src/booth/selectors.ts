@@ -22,6 +22,8 @@ export const MODERN_CARD = {
   root: 'div.item-card-wrapper',
   thumbnail: ':scope > div.relative',
   itemLink: 'a[href*="/items/"]',
+  // Inside the thumbnail link, also once the images have loaded (observed 2026-12-05).
+  thumbnailPlaceholder: 'svg',
   shopLink: 'a[href*=".booth.pm"]',
   price: '.text-primary400',
 } as const;
