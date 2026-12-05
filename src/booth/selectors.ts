@@ -26,7 +26,16 @@ export const MODERN_CARD = {
   price: '.text-primary400',
 } as const;
 
-export const ANY_CARD_ROOT = `${LEGACY_CARD.root}, ${MODERN_CARD.root}`;
+// Cards on shop pages ({shop}.booth.pm). The root is display:contents, so style the frame instead.
+export const SHOP_CARD = {
+  root: 'li.js-mount-point-shop-item-card',
+  frame: '.item',
+  thumbnail: '.thumb',
+  // JSON-encoded item summary.
+  dataAttribute: 'item',
+} as const;
+
+export const ANY_CARD_ROOT = [LEGACY_CARD.root, MODERN_CARD.root, SHOP_CARD.root].join(', ');
 
 export const HEADER = {
   // Hidden below the desktop breakpoint; the menu falls back to a floating button there.

@@ -1,4 +1,4 @@
-import { ANY_CARD_ROOT, LEGACY_CARD, LEGACY_CARD_DATA_ATTRIBUTES, MODERN_CARD } from './selectors';
+import { ANY_CARD_ROOT, LEGACY_CARD, LEGACY_CARD_DATA_ATTRIBUTES, MODERN_CARD, SHOP_CARD } from './selectors';
 import { parseItemId } from './urls';
 
 export interface ItemCard {
@@ -80,9 +80,42 @@ function parseModernCard(element: HTMLElement): ItemCard | null {
   };
 }
 
+// Subset of the shop card's data-item JSON (observed 2026-12-05).
+interface ShopCardData {
+  id?: number;
+  name?: string;
+  shop?: { name?: string };
+  tracking_data?: { product_brand?: string; product_price?: number; product_category?: number };
+}
+
+function parseShopCard(element: HTMLElement): ItemCard | null {
+  let data: ShopCardData;
+  try {
+    data = JSON.parse(element.dataset[SHOP_CARD.dataAttribute] ?? '') as ShopCardData;
+  } catch {
+    return null;
+  }
+  if (typeof data.id !== 'number') return null;
+  const frame = element.querySelector<HTMLElement>(SHOP_CARD.frame);
+  if (!frame) return null;
+  const shopSubdomain = data.tracking_data?.product_brand ?? '';
+  return {
+    id: data.id,
+    shopSubdomain,
+    shopName: data.shop?.name || shopSubdomain,
+    name: data.name ?? '',
+    price: data.tracking_data?.product_price ?? 0,
+    categoryId: data.tracking_data?.product_category ?? null,
+    element,
+    frame,
+    thumbnail: frame.querySelector<HTMLElement>(SHOP_CARD.thumbnail) ?? frame,
+  };
+}
+
 export function parseCard(element: HTMLElement): ItemCard | null {
   if (element.matches(LEGACY_CARD.root)) return parseLegacyCard(element);
   if (element.matches(MODERN_CARD.root)) return parseModernCard(element);
+  if (element.matches(SHOP_CARD.root)) return parseShopCard(element);
   return null;
 }
 

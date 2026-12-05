@@ -104,3 +104,41 @@ it('parsePriceText reads formatted prices', () => {
   expect(parsePriceText('¥ 1,200~')).toBe(1200);
   expect(parsePriceText('無料')).toBeNull();
 });
+
+// Mirrors a shop page card (2026-12-05): data-item JSON on a display:contents root.
+function createShopCard(id: number): HTMLElement {
+  const li = document.createElement('li');
+  li.className = 'js-mount-point-shop-item-card contents';
+  li.dataset.item = JSON.stringify({
+    id,
+    name: 'もちふぃった～',
+    price: '2,500 JPY',
+    shop: { name: 'Nine Gates' },
+    tracking_data: { product_brand: 'yamirin', product_price: 2500, product_category: 215 },
+  });
+  li.innerHTML = '<div class="item"><div class="thumb"><a href="/items/1"></a></div></div>';
+  return li;
+}
+
+describe('parseCard (shop page card)', () => {
+  it('reads fields from data-item JSON', () => {
+    const element = createShopCard(7657840);
+    const card = parseCard(element);
+    expect(card).toMatchObject({
+      id: 7657840,
+      shopSubdomain: 'yamirin',
+      shopName: 'Nine Gates',
+      name: 'もちふぃった～',
+      price: 2500,
+      categoryId: 215,
+    });
+    expect(card?.frame).toBe(element.querySelector('.item'));
+    expect(card?.thumbnail).toBe(element.querySelector('.thumb'));
+  });
+
+  it('returns null for malformed JSON', () => {
+    const element = createShopCard(1);
+    element.dataset.item = '{';
+    expect(parseCard(element)).toBeNull();
+  });
+});

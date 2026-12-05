@@ -25,6 +25,16 @@ export function parseItemId(url: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
+// Subdomains of booth.pm that are BOOTH services, not shops.
+const NON_SHOP_SUBDOMAINS = new Set(['www', 'accounts', 'manage', 'checkout', 'docs', 'help']);
+const SHOP_HOST_PATTERN = /^([a-z0-9-]+)\.booth\.pm$/i;
+
+/** Returns the shop subdomain when hostname is a shop page such as "someshop.booth.pm". */
+export function getShopSubdomain(hostname: string): string | null {
+  const subdomain = SHOP_HOST_PATTERN.exec(hostname)?.[1]?.toLowerCase();
+  return subdomain && !NON_SHOP_SUBDOMAINS.has(subdomain) ? subdomain : null;
+}
+
 export function shopUrl(subdomain: string): string {
   return `https://${subdomain}.booth.pm/`;
 }
