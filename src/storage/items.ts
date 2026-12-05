@@ -62,6 +62,12 @@ export const showRecentlyViewedItem = storage.defineItem<boolean>('sync:showRece
   fallback: false,
 });
 
+// Whether searches from the header search box start narrowed to the 3D model category. On by default.
+export const searchIn3dModelsItem = storage.defineItem<boolean>('sync:searchIn3dModels', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: true,
+});
+
 // Pixel widths of the wide layout's resizable columns on search and item-list pages.
 export interface WideLayoutWidths {
   sidebar: number;

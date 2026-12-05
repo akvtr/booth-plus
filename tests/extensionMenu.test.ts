@@ -6,6 +6,7 @@ import {
   detectedAvatarsItem,
   manualAvatarsItem,
   ngRulesItem,
+  searchIn3dModelsItem,
   settingsItem,
   showFeaturedLinksItem,
   showRecentlyViewedItem,
@@ -220,6 +221,7 @@ it('turns BOOTH\'s own sections on from the display tab, recently viewed first',
     '「最近見た商品」を表示',
     'トップページの「注目のリンク」を表示',
     'セール中の商品の画像を光らせる',
+    'ヘッダーの検索を「3Dモデル」カテゴリで絞り込む',
   ]);
 
   const turnOn = async (labelText: string) => {
@@ -247,4 +249,18 @@ it('turns the sale glow off from the display tab', async () => {
   checkbox.dispatchEvent(new Event('change'));
   await flush();
   expect((await settingsItem.getValue()).glowSaleItems).toBe(false);
+});
+
+it('turns the 3D model search default off from the display tab', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
+  const checkbox = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-boothPage label')]
+    .find((label) => label.textContent === 'ヘッダーの検索を「3Dモデル」カテゴリで絞り込む')!
+    .querySelector('input')!;
+  expect(checkbox.checked).toBe(true);
+  checkbox.checked = false;
+  checkbox.dispatchEvent(new Event('change'));
+  await flush();
+  expect(await searchIn3dModelsItem.getValue()).toBe(false);
 });

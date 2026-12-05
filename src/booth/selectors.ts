@@ -100,6 +100,8 @@ export const MARKET_PAGE = {
 export const HEADER = {
   // Hidden below the desktop breakpoint; the menu falls back to a floating button there.
   searchBox: '.item-search-box',
+  // Inside searchBox. Rendered by React, which handles the submit and navigates itself (observed 2026-12-05).
+  searchForm: 'form.item-search',
   // The heart icon in the header's icon row; desktop only, like the search box.
   wishListLink: 'a[href*="accounts.booth.pm/wish_lists"]',
 } as const;
