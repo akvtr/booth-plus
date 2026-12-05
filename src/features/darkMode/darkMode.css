@@ -17,5 +17,7 @@ html.bp-dark {
   --bp-color-overlay: rgba(31, 31, 31, 0.94);
   --bp-color-hover: #292929;
   --bp-color-icon: #e4e4e4;
+  /* Its own step for the dark surface, not an inverted light value. */
+  --bp-color-chart-bar: #2aa5b5;
   --bp-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
