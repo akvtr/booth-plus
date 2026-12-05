@@ -18,4 +18,16 @@ export const MESSAGES = {
   addKeyword: '追加',
   invalidKeyword: '正規表現の書き方が正しくありません',
   keywordHint: '商品名に含まれる商品を除外します(全角・半角、大文字・小文字は区別しません)',
+  syncLibrary: 'ライブラリを同期',
+  syncProgress: (page: number, foundCount: number) => `同期中… ${page} ページ目(${foundCount} 件)`,
+  syncSignInRequired: 'ログインしてから同期してください',
+  syncFailed: '同期に失敗しました。時間をおいて再度お試しください',
+  ownedSummary: (count: number, syncedAt: Date | null) =>
+    `購入・受取・取得済み ${count} 件を記録中` +
+    (syncedAt ? `(最終同期: ${syncedAt.toLocaleString('ja-JP')})` : '(未同期)'),
+  ownedBadges: { bought: '購入済み', gift: '受取済み (ギフト)', free: '取得済み (無料)' },
+  badgeSettingsHeading: '購入済み・閲覧済みの表示',
+  showOwnedBadge: '購入・受取・取得済みの商品にバッジを表示',
+  dimSeenItems: '閲覧済みの商品を薄く表示',
+  openLibraryToSync: 'ライブラリを開いて同期',
 } as const;

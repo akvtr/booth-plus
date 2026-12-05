@@ -40,10 +40,26 @@ export const ownedAvatarsItem = storage.defineItem<string[]>('sync:ownedAvatars'
   fallback: [],
 });
 
+// How an item came into the library: its section decides the badge label.
+export type OwnedKind = 'bought' | 'gift' | 'free';
+export type OwnedItems = Record<OwnedKind, number[]>;
+
+const OWNED_ITEMS_KIND_SCHEMA_VERSION = 2;
+
 // Kept in local storage: purchase history can exceed the sync quota.
-export const ownedItemIdsItem = storage.defineItem<number[]>('local:ownedItemIds', {
+export const ownedItemsItem = storage.defineItem<OwnedItems>('local:ownedItemIds', {
+  version: OWNED_ITEMS_KIND_SCHEMA_VERSION,
+  fallback: { bought: [], gift: [], free: [] },
+  migrations: {
+    // v1 stored one id list without its source; treat it as bought until the next sync sorts it out.
+    [OWNED_ITEMS_KIND_SCHEMA_VERSION]: (ids: number[]): OwnedItems => ({ bought: ids, gift: [], free: [] }),
+  },
+});
+
+// Epoch milliseconds of the last completed full library sync.
+export const librarySyncedAtItem = storage.defineItem<number | null>('local:librarySyncedAt', {
   version: INITIAL_SCHEMA_VERSION,
-  fallback: [],
+  fallback: null,
 });
 
 // Shop subdomain -> display name, recorded when a shop is excluded so the menu can show names.
