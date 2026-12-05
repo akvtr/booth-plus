@@ -252,3 +252,15 @@ a.link-button {
   color: var(--bp-color-text-sub);
   font-size: var(--bp-font-size-small);
 }
+
+.avatar-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.rename-form {
+  flex: 1;
+  margin-bottom: 0;
+}

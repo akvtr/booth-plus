@@ -3,12 +3,12 @@ import { AVATAR_CATEGORY_ID } from '@/src/booth/itemJson';
 import { extractDescriptionNumbers } from '@/src/booth/itemPage';
 import { getFreshNumbers, putDescriptionNumbers } from '@/src/storage/descriptionCache';
 import {
+  avatarDisplayNamesItem,
   descriptionNumbersCacheItem,
   detectedAvatarsItem,
   manualAvatarsItem,
-  type AvatarSummary,
 } from '@/src/storage/items';
-import { mergeOwnedAvatars } from '@/src/storage/ownedAvatars';
+import { loadOwnedAvatars } from '@/src/storage/ownedAvatars';
 import { MESSAGES } from '@/src/ui/messages';
 import './avatarCompatibility.css';
 
@@ -27,11 +27,6 @@ export interface AvatarCompatibilityOptions {
 export interface AvatarCompatibility {
   handleCard(card: ItemCard): void;
   dispose(): void;
-}
-
-async function loadOwnedAvatars(): Promise<AvatarSummary[]> {
-  const [detected, manual] = await Promise.all([detectedAvatarsItem.getValue(), manualAvatarsItem.getValue()]);
-  return mergeOwnedAvatars(detected, manual);
 }
 
 /**
@@ -61,7 +56,7 @@ export async function createAvatarCompatibility(options: AvatarCompatibilityOpti
     if (matches.length === 0) return;
     const badge = document.createElement('span');
     badge.className = BADGE_CLASS;
-    badge.textContent = MESSAGES.avatarCompatibleBadge(matches.map((avatar) => avatar.name));
+    badge.textContent = MESSAGES.avatarCompatibleBadge(matches.map((avatar) => avatar.displayName));
     card.thumbnail.classList.add('bp-badge-anchor');
     card.thumbnail.append(badge);
   }
@@ -144,6 +139,7 @@ export async function createAvatarCompatibility(options: AvatarCompatibilityOpti
   const unwatchers = [
     detectedAvatarsItem.watch(() => void reloadAvatars()),
     manualAvatarsItem.watch(() => void reloadAvatars()),
+    avatarDisplayNamesItem.watch(() => void reloadAvatars()),
   ];
 
   return {
