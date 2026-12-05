@@ -1,5 +1,6 @@
 import { HEADER } from '@/src/booth/selectors';
 import { HISTORY_URL } from '@/src/booth/urls';
+import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './historyButton.css?inline';
 
@@ -30,16 +31,13 @@ function historyIcon(): SVGSVGElement {
  * Returns a function that removes it.
  */
 export function mountHistoryButton(): () => void {
-  const host = document.createElement(HOST_TAG);
-  const shadow = host.attachShadow({ mode: 'open' });
-  const style = document.createElement('style');
-  style.textContent = styles;
+  const { host, shadow } = createShadowHost(HOST_TAG, styles);
   const link = document.createElement('a');
   link.href = HISTORY_URL;
   link.title = MESSAGES.viewHistory;
   link.setAttribute('aria-label', MESSAGES.viewHistory);
   link.append(historyIcon());
-  shadow.append(style, link);
+  shadow.append(link);
 
   function place(): void {
     const wishListLink = document.querySelector(HEADER.wishListLink);
