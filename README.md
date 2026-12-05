@@ -53,6 +53,9 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 - メニューの「表示テーマ」で「ライト」「ダーク」「システム」(既定。OS の設定に従う)から選択できます
 - ページ全体の色を反転させる方式のため、商品画像の色は変わりませんが、BOOTH の一部の色合いは元と少し異なります
 
+### BOOTH の表示の調整
+- トップページの「注目のリンク」(イベント・キャンペーンのバナー)を非表示にします(既定)。メニューの「表示」タブで表示に戻せます
+
 ### Booth Plus メニュー
 ヘッダーの検索バー横(検索バーがない画面では左下)の **B+** ボタンから開きます。表示テーマ(ライト / ダーク / システム)はメニュー上部で切り替え、その他の設定は次のタブに分かれています。
 
@@ -61,6 +64,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 | 除外 | このページで除外している件数、除外した商品の表示方法、除外したショップ・ワードの一覧と解除、ワードの追加 |
 | 購入・閲覧 | 購入済み・閲覧済みの表示設定、記録件数と最終同期日時 |
 | 所持アバター | 所持アバターの一覧と手動での追加・削除、名前の変更、ドラッグでの並べ替え |
+| 表示 | BOOTH 自体の表示の切り替え(トップページの「注目のリンク」の表示) |
 
 - 所持アバターは、ライブラリの同期で自動追加されたもの(「自動」)に加え、商品URLまたは商品 ID から手動で追加・削除できます
 - アバターは商品名から取り出した短い名前(例: 「オリジナル3Dモデル「しなの」」→「しなの」)で表示します。「名前を変更」で書き換えられ、空欄にすると自動の名前に戻ります
@@ -116,6 +120,7 @@ entrypoints/
   search.content.ts      # booth.pm / *.booth.pm: filtering, badges, menus
   library.content.ts     # accounts.booth.pm/library: owned item recording and sync
   darkMode.content.ts    # booth.pm / *.booth.pm: dark theme, applied before the page paints
+  boothSections.content.ts # booth.pm: hides BOOTH's own sections the user turned off
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
   features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode

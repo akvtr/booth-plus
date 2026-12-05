@@ -55,6 +55,12 @@ export const ITEM_PAGE = {
   descriptionText: '.autolink, .js-autolink',
 } as const;
 
+// Top page (booth.pm/{lang}) sections, found by their headings since the sections share classes.
+export const TOP_PAGE = {
+  // 注目のリンク: event and campaign banners.
+  featuredLinksSection: '.market_section:has(> .market-top-custom-small-banners-head)',
+} as const;
+
 export const HEADER = {
   // Hidden below the desktop breakpoint; the menu falls back to a floating button there.
   searchBox: '.item-search-box',
