@@ -3,6 +3,7 @@ import { detectedAvatarsItem, librarySyncedAtItem, ownedItemsItem } from '@/src/
 import { countOwnedItems } from '@/src/storage/ownedItems';
 import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
+import { wait } from '@/src/wait';
 import {
   fetchLibraryDocument,
   LibrarySignInRequiredError,
@@ -11,8 +12,6 @@ import {
 import styles from './librarySyncBar.css?inline';
 
 const HOST_TAG = 'booth-plus-library-sync';
-
-const wait = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
 /** Shows the recorded owned-item count and a button that re-reads the whole library. */
 export function mountLibrarySyncBar(): () => void {

@@ -2,6 +2,7 @@ import { ORDERS } from '@/src/booth/selectors';
 import { purchaseRecordsItem, purchasesTotaledAtItem, type PurchaseRecord } from '@/src/storage/items';
 import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
+import { wait } from '@/src/wait';
 import { renderBarChart } from './barChart';
 import {
   fetchOrdersDocument,
@@ -13,8 +14,6 @@ import { monthlyTotals, sumAmounts, yearlyTotals } from './purchaseSummary';
 import styles from './purchaseTotalPanel.css?inline';
 
 const HOST_TAG = 'booth-plus-purchase-total';
-
-const wait = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
 function createElement(tagName: string, className: string): HTMLElement {
   const element = document.createElement(tagName);
