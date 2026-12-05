@@ -67,3 +67,18 @@ it('adds valid keywords and rejects invalid regex while keeping the input', asyn
   expect((await ngRulesItem.getValue()).keywords).toEqual(['AI生成']);
   expect(shadow.querySelector('.error')).toBeNull();
 });
+
+it('moves from floating into the search box once it is rendered', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const host = document.querySelector('booth-plus-menu')!;
+  expect(host.classList.contains('bp-floating')).toBe(true);
+
+  const searchBox = document.createElement('div');
+  searchBox.className = 'item-search-box';
+  document.body.prepend(searchBox);
+  await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+  await flush();
+
+  expect(host.parentElement).toBe(searchBox);
+  expect(host.classList.contains('bp-floating')).toBe(false);
+});

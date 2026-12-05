@@ -195,9 +195,17 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   }
 
   place();
-  // BOOTH re-renders the header with React, which can drop our host; put it back when that happens.
+  // BOOTH renders the header with React: the search box can appear after us (we start floating)
+  // or be re-rendered without our host. Re-place in either case, at most once per frame.
+  let placeScheduled = false;
   const observer = new MutationObserver(() => {
-    if (!host.isConnected) place();
+    const inSearchBox = host.isConnected && !host.classList.contains(FLOATING_CLASS);
+    if (inSearchBox || placeScheduled) return;
+    placeScheduled = true;
+    requestAnimationFrame(() => {
+      placeScheduled = false;
+      place();
+    });
   });
   observer.observe(document.body, { childList: true, subtree: true });
   const onResize = () => place();
