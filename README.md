@@ -1,0 +1,109 @@
+# Booth Plus
+
+BOOTH で VRChat 向けアセットを探しやすくするための、Chrome / Firefox 両対応のブラウザ拡張機能です。
+
+> [!NOTE]
+> 本拡張機能は**非公式**です。BOOTH および pixiv とは関係ありません。「BOOTH」は pixiv の商標です。
+
+## AIに聞く
+
+現代はあまりにも情報過多です。指先でマウスホイールを転がし続ける時代は終わりました。  
+
+長く面白みのない文字を追う苦行は、お好みのAIエージェント（Claude Code / Codex / Antigravity など）に任せてしまいましょう。
+
+```
+次のREADMEを読んで、その内容を要約してください。
+https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
+```
+
+---
+
+## 機能
+
+### ショップ・ワードの除外
+- 商品カードにマウスを乗せると表示される **B+** ボタンから「このショップを除外」
+- ショップページ(`{shop}.booth.pm`)のフォローボタン横の「このショップを除外」/「除外解除」
+- 除外ワード(商品名に含まれる語)。`/正規表現/flags` 形式にも対応し、全角・半角、大文字・小文字は区別しません
+- 除外した商品の表示は「非表示」(既定)「半透明」「折りたたみ」から選択できます
+- 除外したショップのページでは、そのショップ自身の商品は隠しません
+
+### 購入済み・閲覧済みの表示
+- 商品カードのサムネイルに、入手方法に応じたバッジを表示します
+  | ライブラリのタブ | バッジ |
+  |---|---|
+  | 購入 | 購入済み |
+  | ギフト | 受取済み (ギフト) |
+  | 無料ダウンロード | 取得済み (無料) |
+- 所持している商品の記録
+  - ライブラリ(`accounts.booth.pm/library`)を開くと、表示されている商品を自動で記録します
+  - ライブラリ上部の「ライブラリを同期」で全ページを読み込み直します(約 1 リクエスト/秒)
+- 閲覧済みの商品(商品ページを開いたもの)を一覧で薄く表示できます(既定はオフ)
+
+### Booth Plus メニュー
+ヘッダーの検索バー横(検索バーがない画面では左下)の **B+** ボタンから開きます。
+
+- このページで除外している件数
+- 除外した商品の表示方法の切り替え
+- 除外したショップ・ワードの一覧と解除、ワードの追加
+- 購入済み・閲覧済みの表示設定
+
+### 対応ページ
+| ページ | 対応内容 |
+|---|---|
+| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、カードの B+ ボタン |
+| トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 同上 |
+| ショップページ(`{shop}.booth.pm`) | 同上 + ショップの除外ボタン |
+| 商品ページ | 閲覧済みとして記録 |
+| ライブラリ(`accounts.booth.pm/library`) | 所持商品の記録・同期 |
+
+## プライバシー
+- 設定・除外リスト・購入済み/閲覧済みの記録は、すべてブラウザ内(`storage.sync` / `storage.local`)に保存されます
+- 外部サーバーへの送信は一切行いません
+- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリの読み込みのみです
+
+### 権限
+| 権限 | 用途 |
+|---|---|
+| `storage` | 設定と記録の保存 |
+| `booth.pm` / `*.booth.pm` へのアクセス | 商品一覧・ショップページ・ライブラリでの表示変更と記録 |
+
+## インストール(開発版)
+
+ストアでは未公開です。ソースからビルドして読み込みます。
+
+```sh
+npm install
+npm run build          # Chrome: .output/chrome-mv3
+npm run build:firefox  # Firefox: .output/firefox-mv3
+```
+
+- **Chrome**: `chrome://extensions` でデベロッパーモードを有効にし、「パッケージ化されていない拡張機能を読み込む」で `.output/chrome-mv3` を選択
+- **Firefox**: `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で `.output/firefox-mv3/manifest.json` を選択
+
+## 開発
+
+[WXT](https://wxt.dev/) + TypeScript で構築しています。Chrome / Firefox ともに Manifest V3 です。
+
+| コマンド | 内容 |
+|---|---|
+| `npm run dev` | Chrome で開発用に起動(ホットリロード) |
+| `npm run dev:firefox` | Firefox で開発用に起動 |
+| `npm run compile` | 型チェック |
+| `npm test` | ユニットテスト(Vitest + happy-dom) |
+| `npm run zip` / `npm run zip:firefox` | 配布用 zip の作成 |
+
+### ディレクトリ構成
+```
+entrypoints/
+  search.content.ts      # booth.pm / *.booth.pm: filtering, badges, menus
+  library.content.ts     # accounts.booth.pm/library: owned item recording and sync
+src/
+  booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems
+  storage/               # typed storage items and helpers
+  ui/                    # card menu, Booth Plus menu, design tokens, messages
+tests/
+docs/design.md           # design document
+```
+
+BOOTH の DOM 構造に依存する部分は `src/booth/selectors.ts` に集約しています。BOOTH 側の仕様変更で動かなくなった場合は、まずここを確認してください。
