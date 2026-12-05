@@ -1,4 +1,5 @@
 import { SHOP_PAGE } from '@/src/booth/selectors';
+import { followItem } from '@/src/storage/followItem';
 import { ngRulesItem } from '@/src/storage/items';
 import { addExcludedShop, removeExcludedShop } from '@/src/storage/ngRules';
 import { createShadowHost } from '@/src/ui/dom';
@@ -44,11 +45,8 @@ export function mountShopPageExclusion(shopSubdomain: string): () => void {
     void addExcludedShop(subdomain, shopName);
   });
 
-  void ngRulesItem.getValue().then((rules) => {
-    excluded = isExcluded(rules.shopSubdomains, subdomain);
-    render();
-  });
-  const unwatchRules = ngRulesItem.watch((rules) => {
+  // A click right after mounting can change the rules before the first read returns.
+  const unwatchRules = followItem(ngRulesItem, (rules) => {
     excluded = isExcluded(rules.shopSubdomains, subdomain);
     render();
   });
