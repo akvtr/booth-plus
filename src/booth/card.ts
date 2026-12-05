@@ -64,8 +64,12 @@ function parseModernCard(element: HTMLElement): ItemCard | null {
     }
   }
   const shopName = shopLink?.textContent?.trim();
-  // The thumbnail link has no text; the title link does.
-  const name = itemLinks.map((link) => link.textContent?.trim() ?? '').find((text) => text !== '');
+  // The thumbnail link's only text is its loading placeholder's SVG <title> ("Loading..."); the
+  // title link holds the name.
+  const name = itemLinks
+    .filter((link) => !link.querySelector(MODERN_CARD.thumbnailPlaceholder))
+    .map((link) => link.textContent?.trim() ?? '')
+    .find((text) => text !== '');
 
   return {
     id,
