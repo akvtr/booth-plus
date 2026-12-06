@@ -45,7 +45,7 @@ const HOST_TAG = 'booth-plus-menu';
 const FLOATING_CLASS = 'bp-floating';
 const DISPLAY_MODES: readonly NgDisplayMode[] = ['hide', 'dim', 'collapse'];
 const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
-const MENU_TABS = ['exclusion', 'badges', 'avatars', 'boothPage'] as const;
+const MENU_TABS = ['boothPage', 'badges', 'avatars', 'exclusion'] as const;
 type MenuTab = (typeof MENU_TABS)[number];
 const DRAG_HANDLE_MARK = '⋮⋮';
 const DRAGGING_CLASS = 'dragging';
@@ -391,14 +391,11 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     const saleGlowSection = element('section', {}, [
       element('h3', { textContent: MESSAGES.saleGlowHeading }),
       settingToggle('glowSaleItems', MESSAGES.glowSaleItems),
-      element('p', { className: 'hint', textContent: MESSAGES.saleGlowHint }),
     ]);
     const searchSection = element('section', {}, [
       element('h3', { textContent: MESSAGES.searchHeading }),
       sectionToggle(searchIn3dModelsItem, searchIn3dModels, MESSAGES.searchIn3dModels),
-      element('p', { className: 'hint', textContent: MESSAGES.searchIn3dModelsHint }),
       settingToggle('infiniteScroll', MESSAGES.infiniteScroll),
-      element('p', { className: 'hint', textContent: MESSAGES.infiniteScrollHint }),
     ]);
 
     const avatarInput = element('input', {
@@ -449,10 +446,10 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       textContent: MESSAGES.excludedOnThisPage(options.countExcluded()),
     });
     body.replaceChildren(
-      tabPanel('exclusion', [summary, modeSection, shopSection, keywordSection]),
+      tabPanel('boothPage', [boothPageSection, saleGlowSection, searchSection]),
       tabPanel('badges', [badgeSection]),
       tabPanel('avatars', [avatarSection]),
-      tabPanel('boothPage', [boothPageSection, saleGlowSection, searchSection]),
+      tabPanel('exclusion', [summary, modeSection, shopSection, keywordSection]),
     );
     body.querySelector<HTMLInputElement>('.rename-form input')?.focus();
   }

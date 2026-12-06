@@ -176,7 +176,7 @@ it('groups settings into tabs and keeps the chosen tab across re-renders', async
   const visiblePanels = () =>
     [...shadow.querySelectorAll<HTMLElement>('.tab-panel')].filter((tabPanel) => !tabPanel.hidden);
 
-  expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['exclusion']);
+  expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['boothPage']);
 
   shadow.querySelector<HTMLButtonElement>('#tab-avatars')!.click();
   expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['avatars']);
@@ -220,9 +220,9 @@ it('turns BOOTH\'s own sections on from the display tab, recently viewed first',
   expect(labels.map((label) => label.textContent)).toEqual([
     '「最近見た商品」を表示',
     'トップページの「注目のリンク」を表示',
-    'セール中の商品の画像を光らせる',
-    'ヘッダーの検索欄でカテゴリを選べるようにする',
-    '検索結果を下までスクロールしたら次のページを読み込む',
+    'セール中の商品の強調表示',
+    '検索バーでのカテゴリ選択',
+    '無限スクロール',
   ]);
 
   const turnOn = async (labelText: string) => {
@@ -243,7 +243,7 @@ it('turns the sale glow off from the display tab', async () => {
   const shadow = await openMenu();
   shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
   const checkbox = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-boothPage label')]
-    .find((label) => label.textContent === 'セール中の商品の画像を光らせる')!
+    .find((label) => label.textContent === 'セール中の商品の強調表示')!
     .querySelector('input')!;
   expect(checkbox.checked).toBe(true);
   checkbox.checked = false;
@@ -257,7 +257,7 @@ it('turns infinite scroll off from the display tab', async () => {
   const shadow = await openMenu();
   shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
   const checkbox = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-boothPage label')]
-    .find((label) => label.textContent === '検索結果を下までスクロールしたら次のページを読み込む')!
+    .find((label) => label.textContent === '無限スクロール')!
     .querySelector('input')!;
   expect(checkbox.checked).toBe(true);
   checkbox.checked = false;
@@ -271,7 +271,7 @@ it('turns the search category picker off from the display tab', async () => {
   const shadow = await openMenu();
   shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
   const checkbox = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-boothPage label')]
-    .find((label) => label.textContent === 'ヘッダーの検索欄でカテゴリを選べるようにする')!
+    .find((label) => label.textContent === '検索バーでのカテゴリ選択')!
     .querySelector('input')!;
   expect(checkbox.checked).toBe(true);
   checkbox.checked = false;
