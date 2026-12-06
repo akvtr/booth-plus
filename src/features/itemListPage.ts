@@ -6,6 +6,7 @@ import { getLanguage, getShopSubdomain, sameOriginItemPageUrl } from '@/src/boot
 import { createAvatarCompatibility } from '@/src/features/avatarCompatibility';
 import { createItemBadges } from '@/src/features/itemBadges';
 import { mountHistoryButton } from '@/src/features/historyButton';
+import { mountInfiniteScroll } from '@/src/features/infiniteScroll';
 import { createNgFilter } from '@/src/features/ngFilter';
 import { createQuickPreview } from '@/src/features/quickPreview';
 import { mountSidePanel } from '@/src/features/quickPreview/sidePanel';
@@ -51,7 +52,9 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
   const unmountMenu = mountExtensionMenu({ countExcluded: () => ngFilter.countExcluded() });
   const unmountShopExclusion = currentShop ? mountShopPageExclusion(currentShop) : () => {};
   const unmountHistoryButton = mountHistoryButton();
+  const unmountInfiniteScroll = await mountInfiniteScroll({ fetchDocument: fetchItemPageDocument });
   context.onInvalidated(() => {
+    unmountInfiniteScroll();
     unmountHistoryButton();
     unmountShopExclusion();
     unmountMenu();
