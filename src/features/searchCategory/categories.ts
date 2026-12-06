@@ -48,10 +48,13 @@ export function initialCategory(pathname: string): SearchCategory {
 export function categorySearchUrl(query: string, category: SearchCategory, pathname: string): string {
   const language = getLanguage(pathname);
   if (category === ALL_CATEGORIES) {
+    // An empty search lists every item, where the header search form itself points.
+    if (query === '') return new URL(`/${language}/items`, BOOTH_ORIGIN).href;
     // The same URL BOOTH's own header search opens (observed 2026-12-05).
     return new URL(`/${language}/search/${encodeURIComponent(query)}`, BOOTH_ORIGIN).href;
   }
   const url = new URL(`/${language}/browse/${encodeURIComponent(category)}`, BOOTH_ORIGIN);
-  url.searchParams.set(QUERY_PARAMETER, query);
+  // An empty search lists the whole category.
+  if (query !== '') url.searchParams.set(QUERY_PARAMETER, query);
   return url.href;
 }

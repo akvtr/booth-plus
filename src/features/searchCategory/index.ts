@@ -32,7 +32,6 @@ export function startSearchCategory(navigate: (url: string) => void = (url) => l
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.matches(HEADER.searchForm)) return;
     const query = form.querySelector('input')?.value.trim() ?? '';
-    if (query === '') return;
     const category = picker.selected;
     // BOOTH's own handler already searches every category from any other page.
     if (category === ALL_CATEGORIES && !CATEGORY_PAGE_PATTERN.test(location.pathname)) return;
