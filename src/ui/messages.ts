@@ -11,7 +11,7 @@ export const MESSAGES = {
   excludedOnThisPage: (count: number) => `このページで ${count} 件を除外中`,
   displayModeHeading: '除外した商品の表示',
   displayModes: { hide: '非表示', dim: '半透明', collapse: '折りたたみ' },
-  menuTabs: { exclusion: '除外', badges: '購入・閲覧', avatars: '所持アバター', boothPage: '表示' },
+  menuTabs: { boothPage: '表示', badges: '購入・閲覧', avatars: '所持アバター', exclusion: '除外' },
   boothPageHeading: 'BOOTH の表示',
   showFeaturedLinks: 'トップページの「注目のリンク」を表示',
   showRecentlyViewed: '「最近見た商品」を表示',

@@ -176,7 +176,7 @@ it('groups settings into tabs and keeps the chosen tab across re-renders', async
   const visiblePanels = () =>
     [...shadow.querySelectorAll<HTMLElement>('.tab-panel')].filter((tabPanel) => !tabPanel.hidden);
 
-  expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['exclusion']);
+  expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['boothPage']);
 
   shadow.querySelector<HTMLButtonElement>('#tab-avatars')!.click();
   expect(visiblePanels().map((tabPanel) => tabPanel.dataset.tab)).toEqual(['avatars']);
