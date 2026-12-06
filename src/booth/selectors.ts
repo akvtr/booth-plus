@@ -83,6 +83,10 @@ export const MARKET_LIST_PAGE = {
   resultsContainer: '.container',
   // Five fixed columns of legacy cards.
   cardList: 'ul.l-cards-5cols',
+  // Inside resultsColumn, below the card list; its links are relative to the page (observed 2026-12-06).
+  pager: '.pager',
+  // Inside pager; missing on the last page.
+  nextPageLink: 'a[rel="next"]',
 } as const;
 
 // Top page (booth.pm/{lang}) sections, found by their headings since the sections share classes.
