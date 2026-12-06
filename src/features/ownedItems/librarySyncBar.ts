@@ -1,7 +1,9 @@
 import { LIBRARY } from '@/src/booth/selectors';
 import { detectedAvatarsItem, librarySyncedAtItem, ownedItemsItem } from '@/src/storage/items';
 import { countOwnedItems } from '@/src/storage/ownedItems';
+import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
+import { wait } from '@/src/wait';
 import {
   fetchLibraryDocument,
   LibrarySignInRequiredError,
@@ -11,14 +13,9 @@ import styles from './librarySyncBar.css?inline';
 
 const HOST_TAG = 'booth-plus-library-sync';
 
-const wait = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
-
 /** Shows the recorded owned-item count and a button that re-reads the whole library. */
 export function mountLibrarySyncBar(): () => void {
-  const host = document.createElement(HOST_TAG);
-  const shadow = host.attachShadow({ mode: 'open' });
-  const style = document.createElement('style');
-  style.textContent = styles;
+  const { host, shadow } = createShadowHost(HOST_TAG, styles);
   const bar = document.createElement('div');
   bar.className = 'bar';
   const mark = document.createElement('span');
@@ -30,7 +27,7 @@ export function mountLibrarySyncBar(): () => void {
   button.type = 'button';
   button.textContent = MESSAGES.syncLibrary;
   bar.append(mark, status, button);
-  shadow.append(style, bar);
+  shadow.append(bar);
 
   async function showSummary(): Promise<void> {
     const [owned, syncedAt, avatars] = await Promise.all([

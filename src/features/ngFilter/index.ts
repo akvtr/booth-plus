@@ -22,12 +22,12 @@ export interface NgFilter {
   dispose(): void;
 }
 
-/** Hides, dims or collapses cards matching NG shops/keywords; re-applies when rules or settings change. */
 export interface NgFilterOptions {
   // On a shop's own page its items are what the user came to see, so its shop rule is not applied.
   exemptShopSubdomain?: string | null;
 }
 
+/** Hides, dims or collapses cards matching NG shops/keywords; re-applies when rules or settings change. */
 export async function createNgFilter(options: NgFilterOptions = {}): Promise<NgFilter> {
   const exemptShop = options.exemptShopSubdomain?.toLowerCase() ?? null;
   const createMatcher = (rules: NgRules) =>
