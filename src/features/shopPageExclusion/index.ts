@@ -1,6 +1,8 @@
 import { SHOP_PAGE } from '@/src/booth/selectors';
+import { followItem } from '@/src/storage/followItem';
 import { ngRulesItem } from '@/src/storage/items';
 import { addExcludedShop, removeExcludedShop } from '@/src/storage/ngRules';
+import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './shopPageExclusion.css?inline';
 
@@ -17,10 +19,7 @@ function isExcluded(shopSubdomains: readonly string[], subdomain: string): boole
  */
 export function mountShopPageExclusion(shopSubdomain: string): () => void {
   const subdomain = shopSubdomain.toLowerCase();
-  const host = document.createElement(HOST_TAG);
-  const shadow = host.attachShadow({ mode: 'open' });
-  const style = document.createElement('style');
-  style.textContent = styles;
+  const { host, shadow } = createShadowHost(HOST_TAG, styles);
   const button = document.createElement('button');
   button.type = 'button';
   const mark = document.createElement('span');
@@ -28,7 +27,7 @@ export function mountShopPageExclusion(shopSubdomain: string): () => void {
   mark.textContent = MESSAGES.brandMark;
   const label = document.createElement('span');
   button.append(mark, label);
-  shadow.append(style, button);
+  shadow.append(button);
 
   let excluded = false;
   function render(): void {
@@ -46,11 +45,8 @@ export function mountShopPageExclusion(shopSubdomain: string): () => void {
     void addExcludedShop(subdomain, shopName);
   });
 
-  void ngRulesItem.getValue().then((rules) => {
-    excluded = isExcluded(rules.shopSubdomains, subdomain);
-    render();
-  });
-  const unwatchRules = ngRulesItem.watch((rules) => {
+  // A click right after mounting can change the rules before the first read returns.
+  const unwatchRules = followItem(ngRulesItem, (rules) => {
     excluded = isExcluded(rules.shopSubdomains, subdomain);
     render();
   });

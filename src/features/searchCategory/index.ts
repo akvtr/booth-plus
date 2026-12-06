@@ -1,4 +1,5 @@
 import { HEADER } from '@/src/booth/selectors';
+import { followItem } from '@/src/storage/followItem';
 import { searchIn3dModelsItem } from '@/src/storage/items';
 import { ALL_CATEGORIES, categorySearchUrl, initialCategory } from './categories';
 import { type CategoryPicker, mountCategoryPicker } from './categoryPicker';
@@ -24,15 +25,7 @@ export function startSearchCategory(navigate: (url: string) => void = (url) => l
     }
   };
 
-  let changedBeforeRead = false;
-  void searchIn3dModelsItem.getValue().then((value) => {
-    // A change seen by the watcher first is newer than this read.
-    if (!changedBeforeRead) apply(value);
-  });
-  const unwatch = searchIn3dModelsItem.watch((value) => {
-    changedBeforeRead = true;
-    apply(value);
-  });
+  const unwatch = followItem(searchIn3dModelsItem, apply);
 
   const onSubmit = (event: SubmitEvent) => {
     if (picker === null) return;

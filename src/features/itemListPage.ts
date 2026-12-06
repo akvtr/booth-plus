@@ -14,6 +14,7 @@ import { recordSeenItem } from '@/src/features/seenItems';
 import { mountShopPageExclusion } from '@/src/features/shopPageExclusion';
 import { attachCardMenu } from '@/src/ui/cardMenu';
 import { mountExtensionMenu } from '@/src/ui/extensionMenu';
+import { wait } from '@/src/wait';
 
 /**
  * Runs every card and menu feature on a page that lists items.
@@ -28,7 +29,7 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
   const avatarCompatibility = await createAvatarCompatibility({
     pageUrlFor: (card) => sameOriginItemPageUrl(card.id, card.shopSubdomain, location),
     fetchDocument: fetchItemPageDocument,
-    wait: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
+    wait,
   });
   const listLayout = document.querySelector<HTMLElement>(MARKET_LIST_PAGE.layout);
   const sidePanel = listLayout ? mountSidePanel(listLayout) : null;
@@ -37,7 +38,6 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
     compatibleAvatarsFor: (itemId) => avatarCompatibility.compatibleAvatarsFor(itemId),
     sidePanel,
   });
-  const menuItems = [...ngFilter.menuItems];
   void recordSeenItem(location.href);
 
   const stopObserving = observeCards(document.body, (card) => {
@@ -45,7 +45,7 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
     itemBadges.handleCard(card);
     saleGlow.handleCard(card);
     avatarCompatibility.handleCard(card);
-    attachCardMenu(card, menuItems);
+    attachCardMenu(card, ngFilter.menuItems);
     quickPreview.handleCard(card);
   });
   const unmountMenu = mountExtensionMenu({ countExcluded: () => ngFilter.countExcluded() });

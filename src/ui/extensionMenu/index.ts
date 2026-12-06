@@ -37,6 +37,7 @@ import {
   type OwnedAvatar,
 } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
+import { createShadowHost, element, keepPlaced } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './extensionMenu.css?inline';
 
@@ -55,16 +56,6 @@ export interface ExtensionMenuOptions {
   countExcluded: () => number;
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  properties: Partial<HTMLElementTagNameMap[K]> = {},
-  children: (Node | string)[] = [],
-): HTMLElementTagNameMap[K] {
-  const created = Object.assign(document.createElement(tag), properties);
-  created.append(...children);
-  return created;
-}
-
 function linkButton(label: string, onClick: () => void): HTMLButtonElement {
   const button = element('button', { type: 'button', className: 'link-button', textContent: label });
   button.addEventListener('click', onClick);
@@ -77,9 +68,7 @@ function linkButton(label: string, onClick: () => void): HTMLButtonElement {
  * Returns a function that removes it.
  */
 export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
-  const host = document.createElement(HOST_TAG);
-  const shadow = host.attachShadow({ mode: 'open' });
-  shadow.append(element('style', { textContent: styles }));
+  const { host, shadow } = createShadowHost(HOST_TAG, styles);
 
   const toggle = element('button', {
     type: 'button',
@@ -485,16 +474,18 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const rerenderIfOpen = () => {
     if (!panel.hidden) void render();
   };
-  const unwatchRules = ngRulesItem.watch(rerenderIfOpen);
-  const unwatchSettings = settingsItem.watch(rerenderIfOpen);
-  const unwatchTheme = themeItem.watch(rerenderIfOpen);
-  const unwatchShowFeaturedLinks = showFeaturedLinksItem.watch(rerenderIfOpen);
-  const unwatchShowRecentlyViewed = showRecentlyViewedItem.watch(rerenderIfOpen);
-  const unwatchSearchIn3dModels = searchIn3dModelsItem.watch(rerenderIfOpen);
-  const unwatchManualAvatars = manualAvatarsItem.watch(rerenderIfOpen);
-  const unwatchDetectedAvatars = detectedAvatarsItem.watch(rerenderIfOpen);
-  const unwatchAvatarDisplayNames = avatarDisplayNamesItem.watch(rerenderIfOpen);
-  const unwatchAvatarOrder = avatarOrderItem.watch(rerenderIfOpen);
+  const unwatchers = [
+    ngRulesItem,
+    settingsItem,
+    themeItem,
+    showFeaturedLinksItem,
+    showRecentlyViewedItem,
+    searchIn3dModelsItem,
+    manualAvatarsItem,
+    detectedAvatarsItem,
+    avatarDisplayNamesItem,
+    avatarOrderItem,
+  ].map((item) => item.watch(rerenderIfOpen));
 
   function place(): void {
     const searchBox = document.querySelector<HTMLElement>(HEADER.searchBox);
@@ -509,38 +500,17 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     }
   }
 
-  place();
-  // BOOTH renders the header with React: the search box can appear after us (we start floating)
-  // or be re-rendered without our host. Re-place in either case, at most once per frame.
-  let placeScheduled = false;
-  const observer = new MutationObserver(() => {
-    const inSearchBox = host.isConnected && !host.classList.contains(FLOATING_CLASS);
-    if (inSearchBox || placeScheduled) return;
-    placeScheduled = true;
-    requestAnimationFrame(() => {
-      placeScheduled = false;
-      place();
-    });
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
+  // While floating, keep looking for the search box, which can appear after us.
+  const stopPlacing = keepPlaced(place, () => host.isConnected && !host.classList.contains(FLOATING_CLASS));
   const onResize = () => place();
   window.addEventListener('resize', onResize);
 
   return () => {
-    observer.disconnect();
+    stopPlacing();
     window.removeEventListener('resize', onResize);
     document.removeEventListener('click', onDocumentClick);
     document.removeEventListener('keydown', onKeydown);
-    unwatchRules();
-    unwatchSettings();
-    unwatchTheme();
-    unwatchShowFeaturedLinks();
-    unwatchShowRecentlyViewed();
-    unwatchSearchIn3dModels();
-    unwatchManualAvatars();
-    unwatchDetectedAvatars();
-    unwatchAvatarDisplayNames();
-    unwatchAvatarOrder();
+    unwatchers.forEach((unwatch) => unwatch());
     host.remove();
   };
 }

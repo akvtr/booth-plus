@@ -1,6 +1,7 @@
 import type { ItemCard } from '@/src/booth/card';
 import { ItemNotFoundError, type ItemJson } from '@/src/booth/itemJson';
 import type { OwnedAvatar } from '@/src/storage/ownedAvatars';
+import { createShadowHost, svgIcon } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import { createImageViewer } from './imageViewer';
 import { buildPreviewContent, PREVIEW_TITLE_ID, type Gallery } from './previewContent';
@@ -34,19 +35,9 @@ function isTyping(target: EventTarget | null): boolean {
   );
 }
 
-function previewIcon(): SVGSVGElement {
-  const svgNamespace = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(svgNamespace, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  // An eye: the outline and the pupil, drawn on a 24px grid.
-  for (const definition of ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z']) {
-    const path = document.createElementNS(svgNamespace, 'path');
-    path.setAttribute('d', definition);
-    svg.append(path);
-  }
-  return svg;
-}
+const PREVIEW_ICON_VIEW_BOX = '0 0 24 24';
+// An eye: the outline and the pupil, drawn on a 24px grid.
+const PREVIEW_ICON_PATHS = ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'];
 
 /**
  * Shows an item's pictures, prices, tags and description without leaving the list: in the side panel
@@ -79,10 +70,7 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
 
   function ensureDialog(): NonNullable<typeof dialog> {
     if (dialog) return dialog;
-    const host = document.createElement(HOST_TAG);
-    const shadow = host.attachShadow({ mode: 'open' });
-    const style = document.createElement('style');
-    style.textContent = dialogStyles;
+    const { host, shadow } = createShadowHost(HOST_TAG, dialogStyles);
     const backdrop = document.createElement('div');
     backdrop.className = 'backdrop';
     backdrop.hidden = true;
@@ -105,7 +93,7 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
     backdrop.addEventListener('click', (event) => {
       if (event.target === backdrop) closePreview();
     });
-    shadow.append(style, backdrop);
+    shadow.append(backdrop);
     document.body.append(host);
     dialog = { host, backdrop, body, close };
     return dialog;
@@ -219,7 +207,7 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
       button.title = MESSAGES.openPreview;
       button.setAttribute('aria-label', MESSAGES.openPreview);
       button.setAttribute('aria-haspopup', 'dialog');
-      button.append(previewIcon());
+      button.append(svgIcon(PREVIEW_ICON_VIEW_BOX, PREVIEW_ICON_PATHS));
       button.addEventListener('click', (event) => {
         // The thumbnail is a link to the item page; stay on the list instead.
         event.preventDefault();

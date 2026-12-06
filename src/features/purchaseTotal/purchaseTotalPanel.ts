@@ -1,6 +1,8 @@
 import { ORDERS } from '@/src/booth/selectors';
 import { purchaseRecordsItem, purchasesTotaledAtItem, type PurchaseRecord } from '@/src/storage/items';
+import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
+import { wait } from '@/src/wait';
 import { renderBarChart } from './barChart';
 import {
   fetchOrdersDocument,
@@ -13,8 +15,6 @@ import styles from './purchaseTotalPanel.css?inline';
 
 const HOST_TAG = 'booth-plus-purchase-total';
 
-const wait = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
-
 function createElement(tagName: string, className: string): HTMLElement {
   const element = document.createElement(tagName);
   element.className = className;
@@ -23,10 +23,7 @@ function createElement(tagName: string, className: string): HTMLElement {
 
 /** Shows the purchase total with yearly and monthly charts, and a button that totals the history again. */
 export function mountPurchaseTotalPanel(): () => void {
-  const host = document.createElement(HOST_TAG);
-  const shadow = host.attachShadow({ mode: 'open' });
-  const style = document.createElement('style');
-  style.textContent = styles;
+  const { host, shadow } = createShadowHost(HOST_TAG, styles);
   const panel = createElement('div', 'panel');
   const bar = createElement('div', 'toolbar');
   const mark = createElement('span', 'mark');
@@ -48,7 +45,7 @@ export function mountPurchaseTotalPanel(): () => void {
   const monthlyChart = createElement('div', 'chart');
   charts.append(yearlyHeading, yearlyHint, yearlyChart, monthlyHeading, monthlyChart);
   panel.append(bar, charts);
-  shadow.append(style, panel);
+  shadow.append(panel);
 
   let selectedYear: number | null = null;
 

@@ -1,4 +1,5 @@
 import { HEADER } from '@/src/booth/selectors';
+import { createShadowHost, keepPlaced, svgIcon } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import {
   ALL_CATEGORIES,
@@ -9,7 +10,6 @@ import {
 import styles from './categoryPicker.css?inline';
 
 const HOST_TAG = 'booth-plus-search-category';
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const CHEVRON_PATH = 'M3 4.5 6 7.5 9 4.5';
 const CHECK_PATH = 'm3 7.5 2.5 2.5L11 4.5';
 const ICON_VIEW_BOX = '0 0 12 12';
@@ -20,17 +20,6 @@ const WIDTH_PROPERTY = '--bp-search-category-width';
 export interface CategoryPicker {
   readonly selected: SearchCategory;
   remove(): void;
-}
-
-function icon(className: string, viewBox: string, definition: string): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
-  svg.setAttribute('class', className);
-  svg.setAttribute('viewBox', viewBox);
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(SVG_NAMESPACE, 'path');
-  path.setAttribute('d', definition);
-  svg.append(path);
-  return svg;
 }
 
 function heading(text: string): HTMLDivElement {
@@ -52,10 +41,7 @@ function categoryLabel(category: SearchCategory): string {
 export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
   let selected = initial;
 
-  const host = document.createElement(HOST_TAG);
-  const shadow = host.attachShadow({ mode: 'open' });
-  const style = document.createElement('style');
-  style.textContent = styles;
+  const { host, shadow } = createShadowHost(HOST_TAG, styles);
 
   const pill = document.createElement('button');
   pill.type = 'button';
@@ -64,7 +50,7 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
   pill.setAttribute('aria-expanded', 'false');
   const pillLabel = document.createElement('span');
   pillLabel.className = 'pill-label';
-  pill.append(pillLabel, icon('chevron', ICON_VIEW_BOX, CHEVRON_PATH));
+  pill.append(pillLabel, svgIcon(ICON_VIEW_BOX, [CHEVRON_PATH], 'chevron'));
 
   const menu = document.createElement('div');
   menu.className = 'menu';
@@ -82,7 +68,7 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
     const label = document.createElement('span');
     label.className = 'option-label';
     label.textContent = categoryLabel(category);
-    button.append(label, icon('check', CHECK_VIEW_BOX, CHECK_PATH));
+    button.append(label, svgIcon(CHECK_VIEW_BOX, [CHECK_PATH], 'check'));
     button.addEventListener('click', () => choose(category));
     options.push({ category, button });
     return button;
@@ -99,7 +85,7 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
     ...TOP_LEVEL_CATEGORIES.map(option),
   );
 
-  shadow.append(style, pill, menu);
+  shadow.append(pill, menu);
 
   function showSelection(): void {
     const label = categoryLabel(selected);
@@ -172,26 +158,14 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
   }
 
   showSelection();
-  place();
-  // BOOTH renders the header with React: the form can appear after us or be re-rendered without
-  // our host. Re-place in either case, at most once per frame.
-  let placeScheduled = false;
-  const mutationObserver = new MutationObserver(() => {
-    if (host.isConnected || placeScheduled) return;
-    placeScheduled = true;
-    requestAnimationFrame(() => {
-      placeScheduled = false;
-      place();
-    });
-  });
-  mutationObserver.observe(document.body, { childList: true, subtree: true });
+  const stopPlacing = keepPlaced(place, () => host.isConnected);
 
   return {
     get selected() {
       return selected;
     },
     remove() {
-      mutationObserver.disconnect();
+      stopPlacing();
       resizeObserver.disconnect();
       document.removeEventListener('click', onDocumentClick);
       host.parentElement?.style.removeProperty(WIDTH_PROPERTY);

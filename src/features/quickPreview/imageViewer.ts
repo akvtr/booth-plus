@@ -1,3 +1,4 @@
+import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './imageViewer.css?inline';
 
@@ -45,10 +46,7 @@ export function createImageViewer(): ImageViewer {
 
   function ensureView(): View {
     if (view) return view;
-    const host = document.createElement(HOST_TAG);
-    const shadow = host.attachShadow({ mode: 'open' });
-    const style = document.createElement('style');
-    style.textContent = styles;
+    const { host, shadow } = createShadowHost(HOST_TAG, styles);
     const backdrop = document.createElement('div');
     backdrop.className = 'backdrop';
     backdrop.hidden = true;
@@ -79,7 +77,7 @@ export function createImageViewer(): ImageViewer {
       if (event.target === backdrop) closeViewer();
     });
     backdrop.append(image, ...arrows, position, close);
-    shadow.append(style, backdrop);
+    shadow.append(backdrop);
     document.body.append(host);
     view = { host, backdrop, image, position, arrows, close };
     return view;
