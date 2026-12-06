@@ -1,4 +1,5 @@
 import type { ItemCard } from '@/src/booth/card';
+import { createBrandMark } from './brandMark';
 import { MESSAGES } from './messages';
 import './cardMenu.css';
 
@@ -65,7 +66,7 @@ export function attachCardMenu(card: ItemCard, items: readonly CardMenuItem[]): 
   button.setAttribute('aria-label', MESSAGES.cardMenuLabel);
   button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
-  button.textContent = MESSAGES.brandMark;
+  button.append(createBrandMark());
 
   button.addEventListener('click', (event) => {
     // Keep BOOTH's card click/tracking handlers from firing.
