@@ -112,4 +112,9 @@ export const MESSAGES = {
   chartBarValue: (label: string, amount: number) => `${label}: ¥ ${amount.toLocaleString('ja-JP')}`,
   selectYearHint: '年の棒を選ぶと、その年の月別を表示します',
   avatarOrderHint: 'ドラッグで並べ替えられます。上にあるアバターほどバッジで先に表示されます',
+  brokenPartsHeading: 'BOOTH の仕様変更により無効化中',
+  brokenParts: {
+    listLayout: '検索結果のレイアウト(ワイドレイアウト、無限スクロール、右側のプレビュー欄)',
+    itemCards: '商品カードの読み取り(除外、バッジ、対応アバター表示、クイックプレビュー、セール中の商品の発光)',
+  },
 } as const;

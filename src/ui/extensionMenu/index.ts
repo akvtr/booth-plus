@@ -1,4 +1,5 @@
 import { fetchItemJson, ItemNotFoundError } from '@/src/booth/itemJson';
+import type { BrokenPart } from '@/src/booth/pageHealth';
 import { HEADER } from '@/src/booth/selectors';
 import { getLanguage, itemPageUrl, LIBRARY_URL, shopUrl } from '@/src/booth/urls';
 import { compileKeyword } from '@/src/features/ngFilter/matcher';
@@ -54,6 +55,8 @@ const DROP_AFTER_CLASS = 'drop-after';
 
 export interface ExtensionMenuOptions {
   countExcluded: () => number;
+  // Parts of this page that BOOTH changed, shown above the tabs so they are seen whichever tab is open.
+  brokenParts?: readonly BrokenPart[];
 }
 
 function linkButton(label: string, onClick: () => void): HTMLButtonElement {
@@ -88,7 +91,21 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const tabList = element('div', { className: 'tabs' });
   tabList.setAttribute('role', 'tablist');
   const body = element('div', { className: 'panel-body' });
-  panel.append(header, tabList, body);
+  panel.append(header);
+  const brokenParts = options.brokenParts ?? [];
+  if (brokenParts.length > 0) {
+    const notice = element('div', { className: 'broken-notice' }, [
+      element('p', { className: 'broken-notice-heading', textContent: MESSAGES.brokenPartsHeading }),
+      element(
+        'ul',
+        {},
+        brokenParts.map((part) => element('li', { textContent: MESSAGES.brokenParts[part] })),
+      ),
+    ]);
+    notice.setAttribute('role', 'status');
+    panel.append(notice);
+  }
+  panel.append(tabList, body);
 
   let activeTab: MenuTab = MENU_TABS[0];
   const tabButtons = MENU_TABS.map((tab) => {
