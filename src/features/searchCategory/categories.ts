@@ -20,27 +20,6 @@ export const THREE_D_MODEL_CATEGORIES = [
   '3Dモデル（その他）',
 ] as const;
 
-// BOOTH's top-level categories, in the order of its own category filter (observed 2026-12-05).
-export const TOP_LEVEL_CATEGORIES = [
-  '漫画',
-  'イラスト',
-  '小説・その他書籍',
-  'グッズ',
-  'ファッション',
-  'アクセサリー',
-  'フィギュア・ぬいぐるみ・ドール',
-  THREE_D_MODELS_CATEGORY,
-  '音楽',
-  '音声作品',
-  'ゲーム',
-  'ソフトウェア・ハードウェア',
-  '素材データ',
-  '映像作品',
-  '写真作品',
-  'コスプレ',
-  '絵画・アート作品',
-] as const;
-
 // The selection that leaves a search unnarrowed.
 export const ALL_CATEGORIES = null;
 export type SearchCategory = string | typeof ALL_CATEGORIES;

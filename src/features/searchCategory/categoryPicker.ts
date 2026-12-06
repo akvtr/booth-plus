@@ -1,12 +1,7 @@
 import { HEADER } from '@/src/booth/selectors';
 import { createShadowHost, keepPlaced, svgIcon } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
-import {
-  ALL_CATEGORIES,
-  THREE_D_MODEL_CATEGORIES,
-  TOP_LEVEL_CATEGORIES,
-  type SearchCategory,
-} from './categories';
+import { ALL_CATEGORIES, THREE_D_MODEL_CATEGORIES, THREE_D_MODELS_CATEGORY, type SearchCategory } from './categories';
 import styles from './categoryPicker.css?inline';
 
 const HOST_TAG = 'booth-plus-search-category';
@@ -22,16 +17,18 @@ export interface CategoryPicker {
   remove(): void;
 }
 
-function heading(text: string): HTMLDivElement {
-  const element = document.createElement('div');
-  element.className = 'heading';
-  element.setAttribute('role', 'presentation');
-  element.textContent = text;
-  return element;
-}
+const SUBCATEGORY_CLASS = 'subcategory';
 
+// The pill names the category the search runs in.
 function categoryLabel(category: SearchCategory): string {
   return category === ALL_CATEGORIES ? MESSAGES.searchCategoryAll : category;
+}
+
+// The menu names what choosing each entry does, since the 3D model category sits above its own children.
+function optionLabel(category: SearchCategory): string {
+  if (category === ALL_CATEGORIES) return MESSAGES.searchCategoryClear;
+  if (category === THREE_D_MODELS_CATEGORY) return MESSAGES.searchCategoryWholeThreeD;
+  return category;
 }
 
 /**
@@ -59,15 +56,15 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
   menu.hidden = true;
 
   const options: { category: SearchCategory; button: HTMLButtonElement }[] = [];
-  const option = (category: SearchCategory): HTMLButtonElement => {
+  const option = (category: SearchCategory, isSubcategory = false): HTMLButtonElement => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'option';
+    button.className = isSubcategory ? `option ${SUBCATEGORY_CLASS}` : 'option';
     button.setAttribute('role', 'menuitemradio');
     button.tabIndex = -1;
     const label = document.createElement('span');
     label.className = 'option-label';
-    label.textContent = categoryLabel(category);
+    label.textContent = optionLabel(category);
     button.append(label, svgIcon(CHECK_VIEW_BOX, [CHECK_PATH], 'check'));
     button.addEventListener('click', () => choose(category));
     options.push({ category, button });
@@ -77,12 +74,10 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
   separator.className = 'separator';
   separator.setAttribute('role', 'separator');
   menu.append(
-    heading(MESSAGES.searchCategoryThreeDHeading),
-    ...THREE_D_MODEL_CATEGORIES.map(option),
-    separator,
-    heading(MESSAGES.searchCategoryAllHeading),
     option(ALL_CATEGORIES),
-    ...TOP_LEVEL_CATEGORIES.map(option),
+    separator,
+    option(THREE_D_MODELS_CATEGORY),
+    ...THREE_D_MODEL_CATEGORIES.map((category) => option(category, true)),
   );
 
   shadow.append(pill, menu);
@@ -102,8 +97,6 @@ export function mountCategoryPicker(initial: SearchCategory): CategoryPicker {
     pill.setAttribute('aria-expanded', String(open));
     if (!open) return;
     const checked = options.find(({ category }) => category === selected) ?? options[0];
-    // The menu opens at its top, the 3D model section, even when the checked option is further down.
-    menu.scrollTop = 0;
     checked?.button.focus({ preventScroll: true });
   }
 
