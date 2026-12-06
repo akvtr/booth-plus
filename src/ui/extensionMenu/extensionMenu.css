@@ -116,6 +116,24 @@
   font-weight: 700;
 }
 
+.broken-notice {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--bp-color-border);
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-small);
+}
+
+.broken-notice-heading {
+  margin: 0;
+  color: var(--bp-color-brand);
+  font-weight: 700;
+}
+
+.broken-notice ul {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+
 .panel-body {
   flex: 1;
   min-height: 0;
