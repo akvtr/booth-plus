@@ -51,8 +51,23 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ### クイックプレビュー
 - 商品カードにマウスを乗せると、サムネイル右下に目のアイコンが出ます。クリックするか、カードにマウスを乗せたまま Space キーを押すと、商品ページを開かずにその場で詳細を表示します
 - 表示する内容: 画像(←→ キーで切り替え)、価格、売り切れ・販売終了、スキ数、バリエーションごとの価格、対応している所持アバター、タグ、説明の冒頭
+- 大きな画像をクリックすると、元のサイズの画像をウィンドウいっぱいに拡大します。←→ キーで切り替え、Esc キー、×、画像の外のクリックで拡大を閉じます
 - Esc キー、×、背景のクリックで閉じます
+- 幅 1600px 以上の画面の検索結果・商品一覧では、ポップアップではなく画面右側の欄に表示します(ワイドレイアウトを参照)。ページはそのままスクロールできます
 - 開いたときに、その商品の情報を BOOTH から 1 件だけ取得します。同じページで開き直したときは取得しません
+
+### 無限スクロール
+- 検索結果・商品一覧で下までスクロールすると、次のページを自動で読み込み、「— 2 ページ目 —」のような区切りを付けて続けて表示します(既定はオン)
+- 読み込んだ商品にも、除外・バッジ・対応アバター表示・クイックプレビューが効きます
+- 読み込むたびにアドレスバーの URL をそのページに変えるので、再読み込みすると読んでいたページから開きます
+- 読み込みに失敗したときは止まり、下のページ送りから開くよう案内します
+- メニューの「表示」タブでオン・オフを切り替えられます
+- 読み込んだ商品のスキ！ボタンは表示されません(スキ！数は表示されます)
+
+### ワイドレイアウト
+- 幅 1368px 以上の画面の検索結果・商品一覧で、左のフィルタを画面の左端に寄せて固定し、商品を画面幅に合わせた列数で並べます
+- 幅 1600px 以上の画面では、右側にクイックプレビュー用の欄を空けます
+- フィルタと商品一覧の間、商品一覧とプレビュー欄の間をドラッグすると幅を変えられます。ダブルクリックで元の幅に戻ります。幅はこの PC のブラウザに保存します
 
 ### セール中の商品を光らせる
 - セール中の商品のサムネイルを、ゆっくり色が移り変わる虹色の細い枠で囲みます(既定はオン)
@@ -87,7 +102,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 
 | タブ | 内容 |
 |---|---|
-| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示)、セール中の商品を光らせるかどうか、検索バーでカテゴリを選べるようにするかどうか |
+| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示)、セール中の商品を光らせるかどうか、検索バーでカテゴリを選べるようにするかどうか、無限スクロール |
 | 購入・閲覧 | 購入済み・閲覧済みの表示設定、記録件数と最終同期日時 |
 | 所持アバター | 所持アバターの一覧と手動での追加・削除、名前の変更、ドラッグでの並べ替え |
 | 除外 | このページで除外している件数、除外した商品の表示方法、除外したショップ・ワードの一覧と解除、ワードの追加 |
@@ -98,10 +113,10 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ### 対応ページ
 | ページ | 対応内容 |
 |---|---|
-| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光 |
-| トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 同上 |
+| 検索結果・商品一覧(`booth.pm`) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光、無限スクロール、ワイドレイアウト |
+| トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光 |
 | フォロー中ショップの新着一覧(`accounts.booth.pm/dashboard`) | 除外、バッジ、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光(対応アバター表示は、別ドメインの商品ページを読めないため非対応) |
-| ショップページ(`{shop}.booth.pm`) | 同上 + ショップの除外ボタン |
+| ショップページ(`{shop}.booth.pm`) | 除外、バッジ、対応アバター表示(そのショップの商品だけ)、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光、ショップの除外ボタン |
 | 商品ページ | 閲覧済みとして記録 |
 | ライブラリ(`accounts.booth.pm/library`) | 所持商品の記録・同期 |
 | 購入履歴(`accounts.booth.pm/orders`) | 購入金額の集計 |
@@ -109,7 +124,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ## プライバシー
 - 設定・除外リスト・購入済み/閲覧済みの記録は、すべてブラウザ内(`storage.sync` / `storage.local`)に保存されます
 - 外部サーバーへの送信は一切行いません
-- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリの読み込み、「購入金額を集計」を押したときの購入履歴と注文詳細の読み込み、所持アバターがあるときに画面に表示された商品の商品ページの読み込み、クイックプレビューを開いた商品の商品情報の読み込み、ダークモードのときに開いたページが使う CSS ファイルの読み込み(ファイルが変わったときだけ)のみです
+- BOOTH へのアクセスは、ユーザーが開いたページの読み取りと、「ライブラリを同期」を押したときのライブラリの読み込み、「購入金額を集計」を押したときの購入履歴と注文詳細の読み込み、所持アバターがあるときに画面に表示された商品の商品ページの読み込み、クイックプレビューを開いた商品の商品情報の読み込み、無限スクロールで次のページに近づいたときの次のページの読み込み、ダークモードのときに開いたページが使う CSS ファイルの読み込み(ファイルが変わったときだけ)のみです
 
 ### 権限
 | 権限 | 用途 |
@@ -153,9 +168,10 @@ entrypoints/
   darkMode.content.ts    # booth.pm / *.booth.pm: dark theme, applied before the page paints
   boothSections.content.ts # booth.pm: hides BOOTH's own sections the user turned off
   searchCategory.content.ts # booth.pm: rounds the header search box and adds its category picker
+  wideLayout.content.ts  # booth.pm: widens search results to the window, applied before the page paints
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow, purchaseTotal, searchCategory
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow, purchaseTotal, searchCategory, infiniteScroll, wideLayout
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/                   # unit tests (Vitest)
