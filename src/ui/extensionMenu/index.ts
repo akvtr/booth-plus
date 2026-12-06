@@ -38,6 +38,7 @@ import {
   type OwnedAvatar,
 } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
+import { createBrandMark } from '@/src/ui/brandMark';
 import { createShadowHost, element, keepPlaced } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './extensionMenu.css?inline';
@@ -73,12 +74,10 @@ function linkButton(label: string, onClick: () => void): HTMLButtonElement {
 export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const { host, shadow } = createShadowHost(HOST_TAG, styles);
 
-  const toggle = element('button', {
-    type: 'button',
-    className: 'toggle',
-    textContent: MESSAGES.brandMark,
-    title: MESSAGES.extensionMenuLabel,
-  });
+  const toggle = element('button', { type: 'button', className: 'toggle', title: MESSAGES.extensionMenuLabel }, [
+    createBrandMark(),
+  ]);
+  toggle.setAttribute('aria-label', MESSAGES.extensionMenuLabel);
   toggle.setAttribute('aria-haspopup', 'dialog');
   toggle.setAttribute('aria-expanded', 'false');
   const panel = element('div', { className: 'panel', hidden: true });

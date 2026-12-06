@@ -5,10 +5,10 @@ const BRAND_RED = 'rgb(252, 77, 80)';
 
 test('shows the menu button as a red B+ tile beside the search box', async ({ page }) => {
   await page.goto(TOP_PAGE);
-  const button = page.getByRole('button', { name: 'B+' });
+  const button = page.getByRole('button', { name: 'Booth Plus' });
   await expect(button).toBeVisible();
-  await expect(button).toHaveCSS('background-color', BRAND_RED);
-  await expect(button).toHaveCSS('border-radius', '8px');
+  // The tile is drawn from the same outlines as the extension icon.
+  await expect(button.locator('svg path').first()).toHaveCSS('fill', BRAND_RED);
 
   // Vertically centered on the 32px search box rather than stretched to its height.
   const searchBox = (await page.locator('.item-search-box').boundingBox())!;

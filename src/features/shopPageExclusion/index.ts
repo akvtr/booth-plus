@@ -2,6 +2,7 @@ import { SHOP_PAGE } from '@/src/booth/selectors';
 import { followItem } from '@/src/storage/followItem';
 import { ngRulesItem } from '@/src/storage/items';
 import { addExcludedShop, removeExcludedShop } from '@/src/storage/ngRules';
+import { createBrandMark } from '@/src/ui/brandMark';
 import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './shopPageExclusion.css?inline';
@@ -24,7 +25,7 @@ export function mountShopPageExclusion(shopSubdomain: string): () => void {
   button.type = 'button';
   const mark = document.createElement('span');
   mark.className = 'mark';
-  mark.textContent = MESSAGES.brandMark;
+  mark.append(createBrandMark());
   const label = document.createElement('span');
   button.append(mark, label);
   shadow.append(button);
