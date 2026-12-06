@@ -29,7 +29,7 @@ test('keeps typed text clear of the category picker', async ({ page }) => {
   await expect.poll(textEnd).toBeLessThanOrEqual(pickerBox.x);
 });
 
-test('lists the 3D model categories, then every category', async ({ page }) => {
+test('lists clearing the category, then the whole 3D model category and its children', async ({ page }) => {
   await page.goto(TOP_PAGE);
   const picker = page.getByRole('button', { name: '検索するカテゴリ: 3Dモデル' });
   await picker.click();
@@ -37,12 +37,14 @@ test('lists the 3D model categories, then every category', async ({ page }) => {
   const menu = page.getByRole('menu', { name: '検索するカテゴリ' });
   await expect(menu).toBeVisible();
   const options = menu.getByRole('menuitemradio');
-  await expect(options.first()).toHaveText('3Dキャラクター');
+  await expect(options).toHaveCount(14);
+  await expect(options.first()).toHaveText('解除');
   await expect(options.first()).toBeInViewport();
-  await expect(options.nth(12)).toHaveText('すべてのカテゴリ');
-  await expect(menu.getByRole('menuitemradio', { name: '3Dモデル', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await expect(options.nth(2)).toHaveText('3Dキャラクター');
+  const wholeThreeD = menu.getByRole('menuitemradio', { name: '3Dモデル全体' });
+  await expect(wholeThreeD).toHaveAttribute('aria-checked', 'true');
   // The checked option takes focus, so the arrow keys start from it.
-  await expect(menu.getByRole('menuitemradio', { name: '3Dモデル', exact: true })).toBeFocused();
+  await expect(wholeThreeD).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
@@ -64,7 +66,7 @@ test('searches the chosen category', async ({ page }) => {
 test('leaves a search in every category to BOOTH', async ({ page }) => {
   await page.goto(TOP_PAGE);
   await page.getByRole('button', { name: /^検索するカテゴリ/ }).click();
-  await page.getByRole('menuitemradio', { name: 'すべてのカテゴリ' }).click();
+  await page.getByRole('menuitemradio', { name: '解除' }).click();
 
   await page.getByPlaceholder('キーワードを入力').fill('hair');
   await page.keyboard.press('Enter');
