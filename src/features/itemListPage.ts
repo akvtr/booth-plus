@@ -1,6 +1,7 @@
 import { observeCards } from '@/src/booth/card';
 import { fetchItemJson } from '@/src/booth/itemJson';
 import { fetchItemPageDocument } from '@/src/booth/itemPage';
+import { findBrokenParts } from '@/src/booth/pageHealth';
 import { MARKET_LIST_PAGE } from '@/src/booth/selectors';
 import { getLanguage, getShopSubdomain, sameOriginItemPageUrl } from '@/src/booth/urls';
 import { createAvatarCompatibility } from '@/src/features/avatarCompatibility';
@@ -49,7 +50,10 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
     attachCardMenu(card, ngFilter.menuItems);
     quickPreview.handleCard(card);
   });
-  const unmountMenu = mountExtensionMenu({ countExcluded: () => ngFilter.countExcluded() });
+  const unmountMenu = mountExtensionMenu({
+    countExcluded: () => ngFilter.countExcluded(),
+    brokenParts: findBrokenParts(document, location),
+  });
   const unmountShopExclusion = currentShop ? mountShopPageExclusion(currentShop) : () => {};
   const unmountHistoryButton = mountHistoryButton();
   const unmountInfiniteScroll = await mountInfiniteScroll({ fetchDocument: fetchItemPageDocument });

@@ -46,6 +46,22 @@ it('floats when the header search box is absent', () => {
   expect(host.classList.contains('bp-floating')).toBe(true);
 });
 
+it('names the parts BOOTH changed above the tabs', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0, brokenParts: ['itemCards'] });
+  const shadow = await openMenu();
+
+  const notice = shadow.querySelector('.broken-notice')!;
+  expect(notice.textContent).toContain('BOOTH の仕様変更により無効化中');
+  expect(notice.querySelectorAll('li')).toHaveLength(1);
+  expect(notice.nextElementSibling!.classList.contains('tabs')).toBe(true);
+});
+
+it('shows no notice while every part works', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0, brokenParts: [] });
+  const shadow = await openMenu();
+  expect(shadow.querySelector('.broken-notice')).toBeNull();
+});
+
 it('lists excluded shops and the page count, and removes a shop', async () => {
   await addExcludedShop('badshop', 'Bad Shop');
   unmount = mountExtensionMenu({ countExcluded: () => 3 });
