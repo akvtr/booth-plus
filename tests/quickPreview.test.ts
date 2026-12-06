@@ -85,7 +85,8 @@ it('opens from the thumbnail button with the item details and compatible avatars
   expect(shadow.querySelector('.wish-count')!.textContent).toBe('スキ！ 53,845');
   expect([...shadow.querySelectorAll('.avatars li')].map((li) => li.textContent)).toEqual(['プラム']);
   expect(shadow.querySelector('.tags a')!.textContent).toBe('オリジナル');
-  expect(shadow.querySelector<HTMLAnchorElement>('.open-item')!.href).toBe('https://booth.pm/ja/items/1');
+  expect(shadow.querySelector<HTMLDetailsElement>('.tags-section')!.open).toBe(false);
+  expect(shadow.querySelector<HTMLAnchorElement>('.actions > .open-item')!.href).toBe('https://booth.pm/ja/items/1');
   // One unnamed variation is the item itself, so no variation list.
   expect(shadow.querySelector('.variations')).toBeNull();
   expect(document.documentElement.style.overflow).toBe('hidden');
@@ -127,6 +128,43 @@ it('lists named variations with their prices', async () => {
     '通常版¥ 6,000',
     'セット¥ 8,500',
   ]);
+});
+
+it('shows the first three variations until the toggle shows them all', async () => {
+  const variations = ['A', 'B', 'C', 'D', 'E'].map((name) => ({ name, price: 1000, type: 'digital' }));
+  preview = createQuickPreview({ fetchItem: async () => item({ variations }), compatibleAvatarsFor: () => null });
+  const card = createCard(1);
+  preview.handleCard(card);
+  card.thumbnail.querySelector<HTMLButtonElement>('.bp-preview-button')!.click();
+  await flush();
+  const shadow = dialogShadow();
+  const shownNames = () =>
+    [...shadow.querySelectorAll<HTMLElement>('.variations li')].filter((li) => !li.hidden).map((li) => li.firstChild!.textContent);
+  const toggle = shadow.querySelector<HTMLButtonElement>('.variations-toggle')!;
+
+  expect(shownNames()).toEqual(['A', 'B', 'C']);
+  expect(toggle.textContent).toBe('すべて表示 (5 件)');
+  toggle.click();
+  expect(shownNames()).toEqual(['A', 'B', 'C', 'D', 'E']);
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  toggle.click();
+  expect(shownNames()).toEqual(['A', 'B', 'C']);
+});
+
+it('shows the compatible avatars above the variations', async () => {
+  const variations = [
+    { name: '通常版', price: 6000, type: 'digital' },
+    { name: 'セット', price: 8500, type: 'digital' },
+  ];
+  preview = createQuickPreview({ fetchItem: async () => item({ variations }), compatibleAvatarsFor: () => [plum] });
+  const card = createCard(1);
+  preview.handleCard(card);
+  card.thumbnail.querySelector<HTMLButtonElement>('.bp-preview-button')!.click();
+  await flush();
+
+  const avatars = dialogShadow().querySelector('.avatars')!;
+  const variationList = dialogShadow().querySelector('.variations')!;
+  expect(avatars.compareDocumentPosition(variationList) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 it('closes with Escape and the backdrop, restoring scrolling, and reuses the fetched item', async () => {

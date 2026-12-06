@@ -36,6 +36,8 @@ export const MESSAGES = {
   endOfSale: '販売終了',
   variationsHeading: 'バリエーション',
   unnamedVariation: '(名前なし)',
+  showAllVariations: (count: number) => `すべて表示 (${count} 件)`,
+  showFewerVariations: '折りたたむ',
   wishCount: (count: number) => `スキ！ ${count.toLocaleString('ja-JP')}`,
   tagsHeading: 'タグ',
   compatibleAvatarsHeading: '対応している所持アバター',
