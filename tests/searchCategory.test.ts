@@ -75,16 +75,17 @@ it('starts on the browsed category, on all categories on unnarrowed results, and
   expect(initialCategory('/ja/items/123')).toBe('3Dモデル');
 });
 
-it('lists the 3D model categories first, then every category', async () => {
+it('lists clearing the category, the whole 3D model category and its children, and nothing else', async () => {
   stop = startSearchCategory(vi.fn());
   await flush();
 
   const root = pickerRoot()!;
   expect(root.querySelector('.pill')!.textContent).toBe('3Dモデル');
-  const labels = [...root.querySelectorAll('.heading, [role="menuitemradio"]')].map((element) => element.textContent);
-  expect(labels.slice(0, 3)).toEqual(['3Dモデル', '3Dキャラクター', '3D衣装']);
-  expect(labels.slice(13, 16)).toEqual(['カテゴリ', 'すべてのカテゴリ', '漫画']);
-  expect(root.querySelector('[aria-checked="true"]')!.textContent).toBe('3Dモデル');
+  const labels = [...root.querySelectorAll('[role="menuitemradio"]')].map((element) => element.textContent);
+  expect(labels).toHaveLength(14);
+  expect(labels.slice(0, 4)).toEqual(['解除', '3Dモデル全体', '3Dキャラクター', '3D衣装']);
+  expect(labels.at(-1)).toBe('3Dモデル（その他）');
+  expect(root.querySelector('[aria-checked="true"]')!.textContent).toBe('3Dモデル全体');
 });
 
 it('sends a header search to the 3D model category by default, instead of BOOTH', async () => {
@@ -111,7 +112,8 @@ it('leaves an all-category search to BOOTH, except on a category page where BOOT
   const navigate = vi.fn();
   stop = startSearchCategory(navigate);
   await flush();
-  choose('すべてのカテゴリ');
+  choose('解除');
+  expect(pickerRoot()!.querySelector('.pill')!.textContent).toBe('すべてのカテゴリ');
   expect(submit('hair').boothHandled).toBe(true);
 
   window.history.replaceState(null, '', THREE_D_CLOTHING_PATH);

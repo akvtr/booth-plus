@@ -78,13 +78,6 @@ svg {
   display: none;
 }
 
-.heading {
-  padding: 8px 14px 4px;
-  color: var(--bp-color-text-sub);
-  font-size: 11px;
-  font-weight: 700;
-}
-
 .separator {
   height: 1px;
   margin: 6px 0;
@@ -97,7 +90,7 @@ svg {
   gap: 8px;
   width: 100%;
   min-height: 34px;
-  padding: 0 14px 0 24px;
+  padding: 0 14px;
   border: none;
   background: transparent;
   color: var(--bp-color-text);
@@ -105,6 +98,11 @@ svg {
   font-size: var(--bp-font-size-body);
   text-align: left;
   cursor: pointer;
+}
+
+/* Indented under the whole 3D model category they belong to. */
+.option.subcategory {
+  padding-left: 28px;
 }
 
 .option:hover,
