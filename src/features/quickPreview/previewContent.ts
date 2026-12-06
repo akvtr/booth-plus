@@ -87,6 +87,18 @@ function buildDetails(item: ItemJson, compatibleAvatars: readonly OwnedAvatar[] 
 
   const parts: Node[] = [title, shop, priceLine];
 
+  if (compatibleAvatars && compatibleAvatars.length > 0) {
+    parts.push(
+      section(MESSAGES.compatibleAvatarsHeading, [
+        element(
+          'ul',
+          { className: 'avatars' },
+          compatibleAvatars.map((avatar) => element('li', { title: avatar.name, textContent: avatar.displayName })),
+        ),
+      ]),
+    );
+  }
+
   // A single unnamed variation is just the item itself; the price line already covers it.
   const hasVariations = item.variations.length > 1 || item.variations.some((variation) => variation.name);
   if (hasVariations) {
@@ -101,18 +113,6 @@ function buildDetails(item: ItemJson, compatibleAvatars: readonly OwnedAvatar[] 
               element('span', { className: 'variation-price', textContent: MESSAGES.formatPrice(variation.price) }),
             ]),
           ),
-        ),
-      ]),
-    );
-  }
-
-  if (compatibleAvatars && compatibleAvatars.length > 0) {
-    parts.push(
-      section(MESSAGES.compatibleAvatarsHeading, [
-        element(
-          'ul',
-          { className: 'avatars' },
-          compatibleAvatars.map((avatar) => element('li', { title: avatar.name, textContent: avatar.displayName })),
         ),
       ]),
     );
