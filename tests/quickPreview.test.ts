@@ -129,6 +129,22 @@ it('lists named variations with their prices', async () => {
   ]);
 });
 
+it('shows the compatible avatars above the variations', async () => {
+  const variations = [
+    { name: '通常版', price: 6000, type: 'digital' },
+    { name: 'セット', price: 8500, type: 'digital' },
+  ];
+  preview = createQuickPreview({ fetchItem: async () => item({ variations }), compatibleAvatarsFor: () => [plum] });
+  const card = createCard(1);
+  preview.handleCard(card);
+  card.thumbnail.querySelector<HTMLButtonElement>('.bp-preview-button')!.click();
+  await flush();
+
+  const avatars = dialogShadow().querySelector('.avatars')!;
+  const variationList = dialogShadow().querySelector('.variations')!;
+  expect(avatars.compareDocumentPosition(variationList) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 it('closes with Escape and the backdrop, restoring scrolling, and reuses the fetched item', async () => {
   const fetchItem = vi.fn(async () => item());
   preview = createQuickPreview({ fetchItem, compatibleAvatarsFor: () => null });
