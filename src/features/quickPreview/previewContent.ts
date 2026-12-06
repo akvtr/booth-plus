@@ -119,8 +119,10 @@ function buildDetails(item: ItemJson, compatibleAvatars: readonly OwnedAvatar[] 
   }
 
   if (item.tags.length > 0) {
+    // Collapsed at first: an item can carry dozens of tags, which would push the description far down.
     parts.push(
-      section(MESSAGES.tagsHeading, [
+      element('details', { className: 'tags-section' }, [
+        element('summary', { textContent: MESSAGES.tagsHeading }),
         element(
           'ul',
           { className: 'tags' },
