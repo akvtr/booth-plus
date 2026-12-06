@@ -40,7 +40,8 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  z-index: 1;
+  /* Above the pinned action bar, which comes later in the dialog. */
+  z-index: 2;
   width: 32px;
   height: 32px;
   padding: 0;
@@ -298,9 +299,19 @@ ul {
   overflow-wrap: anywhere;
 }
 
+.actions {
+  position: sticky;
+  top: 0;
+  /* Over the gallery's positioned arrows as the content scrolls under the bar. */
+  z-index: 1;
+  /* Clear of the close button on the right. */
+  padding: 16px 56px 16px 24px;
+  border-bottom: 1px solid var(--bp-color-border);
+  background: var(--bp-color-surface);
+}
+
 .open-item {
-  align-self: flex-start;
-  margin-top: 4px;
+  display: inline-block;
   padding: 0 20px;
   border-radius: 5px;
   background: var(--bp-color-brand);

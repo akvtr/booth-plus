@@ -136,7 +136,6 @@ function buildDetails(item: ItemJson, compatibleAvatars: readonly OwnedAvatar[] 
     );
   }
 
-  parts.push(element('a', { className: 'open-item', href: item.url, textContent: MESSAGES.openItemPage }));
   return element('div', { className: 'details' }, parts);
 }
 
@@ -152,8 +151,13 @@ export function buildPreviewContent(
   onZoom: (index: number) => void,
 ): PreviewContent {
   const gallery = buildGallery(item, onZoom);
+  // Above the content and pinned while it scrolls, so the item page is one click away from anywhere in it.
+  const actions = element('div', { className: 'actions' }, [
+    element('a', { className: 'open-item', href: item.url, textContent: MESSAGES.openItemPage }),
+  ]);
+  const content = element('div', { className: 'content' }, [gallery.root, buildDetails(item, compatibleAvatars)]);
   return {
-    root: element('div', { className: 'content' }, [gallery.root, buildDetails(item, compatibleAvatars)]),
+    root: element('div', {}, [actions, content]),
     gallery,
   };
 }

@@ -85,7 +85,7 @@ it('opens from the thumbnail button with the item details and compatible avatars
   expect(shadow.querySelector('.wish-count')!.textContent).toBe('スキ！ 53,845');
   expect([...shadow.querySelectorAll('.avatars li')].map((li) => li.textContent)).toEqual(['プラム']);
   expect(shadow.querySelector('.tags a')!.textContent).toBe('オリジナル');
-  expect(shadow.querySelector<HTMLAnchorElement>('.open-item')!.href).toBe('https://booth.pm/ja/items/1');
+  expect(shadow.querySelector<HTMLAnchorElement>('.actions > .open-item')!.href).toBe('https://booth.pm/ja/items/1');
   // One unnamed variation is the item itself, so no variation list.
   expect(shadow.querySelector('.variations')).toBeNull();
   expect(document.documentElement.style.overflow).toBe('hidden');
