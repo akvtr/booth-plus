@@ -1,5 +1,6 @@
 import { ORDERS } from '@/src/booth/selectors';
 import { purchaseRecordsItem, purchasesTotaledAtItem, type PurchaseRecord } from '@/src/storage/items';
+import { createBrandMark } from '@/src/ui/brandMark';
 import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import { wait } from '@/src/wait';
@@ -27,7 +28,7 @@ export function mountPurchaseTotalPanel(): () => void {
   const panel = createElement('div', 'panel');
   const bar = createElement('div', 'toolbar');
   const mark = createElement('span', 'mark');
-  mark.textContent = MESSAGES.brandMark;
+  mark.append(createBrandMark());
   const status = createElement('span', 'status');
   const button = document.createElement('button');
   button.type = 'button';

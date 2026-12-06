@@ -37,10 +37,9 @@ button[aria-pressed='true'] {
 }
 
 .mark {
-  padding: 0 4px;
-  border-radius: 2px;
-  background: var(--bp-color-badge);
-  color: #fff;
-  font-size: 10px;
-  line-height: 16px;
+  /* The B+ tile at the height of a line of small text. */
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
 }
