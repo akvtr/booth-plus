@@ -1,0 +1,18 @@
+.bp-page-separator {
+  margin: 32px 0;
+  /* Brought to the top when the user had scrolled past the pager; keeps it clear of BOOTH's sticky header. */
+  scroll-margin-top: calc(var(--bp-header-height) + 16px);
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-body);
+  text-align: center;
+}
+
+.bp-next-page-status {
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-body);
+  text-align: center;
+}
+
+.bp-next-page-status:not(:empty) {
+  margin: 32px 0;
+}
