@@ -121,13 +121,19 @@ it('leaves an all-category search to BOOTH, except on a category page where BOOT
   expect(navigate).toHaveBeenCalledWith('https://booth.pm/ja/search/hair');
 });
 
-it('leaves an empty search to BOOTH', async () => {
+it('follows the chosen category on an empty search too', async () => {
   const navigate = vi.fn();
   stop = startSearchCategory(navigate);
   await flush();
 
-  expect(submit('  ').boothHandled).toBe(true);
-  expect(navigate).not.toHaveBeenCalled();
+  expect(submit('  ').boothHandled).toBe(false);
+  expect(navigate).toHaveBeenLastCalledWith(`https://booth.pm${THREE_D_MODELS_PATH}`);
+
+  choose('解除');
+  expect(submit('').boothHandled).toBe(true);
+  window.history.replaceState(null, '', THREE_D_CLOTHING_PATH);
+  expect(submit('').boothHandled).toBe(false);
+  expect(navigate).toHaveBeenLastCalledWith('https://booth.pm/ja/items');
 });
 
 it('adds no picker and leaves the search to BOOTH when turned off', async () => {
