@@ -391,14 +391,11 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     const saleGlowSection = element('section', {}, [
       element('h3', { textContent: MESSAGES.saleGlowHeading }),
       settingToggle('glowSaleItems', MESSAGES.glowSaleItems),
-      element('p', { className: 'hint', textContent: MESSAGES.saleGlowHint }),
     ]);
     const searchSection = element('section', {}, [
       element('h3', { textContent: MESSAGES.searchHeading }),
       sectionToggle(searchIn3dModelsItem, searchIn3dModels, MESSAGES.searchIn3dModels),
-      element('p', { className: 'hint', textContent: MESSAGES.searchIn3dModelsHint }),
       settingToggle('infiniteScroll', MESSAGES.infiniteScroll),
-      element('p', { className: 'hint', textContent: MESSAGES.infiniteScrollHint }),
     ]);
 
     const avatarInput = element('input', {
