@@ -1,6 +1,7 @@
 import { LIBRARY } from '@/src/booth/selectors';
 import { detectedAvatarsItem, librarySyncedAtItem, ownedItemsItem } from '@/src/storage/items';
 import { countOwnedItems } from '@/src/storage/ownedItems';
+import { createBrandMark } from '@/src/ui/brandMark';
 import { createShadowHost } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import { wait } from '@/src/wait';
@@ -20,7 +21,7 @@ export function mountLibrarySyncBar(): () => void {
   bar.className = 'bar';
   const mark = document.createElement('span');
   mark.className = 'mark';
-  mark.textContent = MESSAGES.brandMark;
+  mark.append(createBrandMark());
   const status = document.createElement('span');
   status.className = 'status';
   const button = document.createElement('button');

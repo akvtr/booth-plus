@@ -1,6 +1,7 @@
 import type { ItemCard } from '@/src/booth/card';
 import { ngRulesItem, settingsItem, type NgDisplayMode, type NgRules } from '@/src/storage/items';
 import { addExcludedShop, removeExcludedKeyword, removeExcludedShop } from '@/src/storage/ngRules';
+import { createBrandMark } from '@/src/ui/brandMark';
 import type { CardMenuItem } from '@/src/ui/cardMenu';
 import { MESSAGES } from '@/src/ui/messages';
 import { createNgMatcher, type NgReason } from './matcher';
@@ -48,7 +49,7 @@ export async function createNgFilter(options: NgFilterOptions = {}): Promise<NgF
 
     const mark = document.createElement('span');
     mark.className = 'bp-brand-mark';
-    mark.textContent = MESSAGES.brandMark;
+    mark.append(createBrandMark());
 
     const description = document.createElement('span');
     description.textContent = describeReason(reason, card);

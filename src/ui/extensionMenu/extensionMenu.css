@@ -21,20 +21,16 @@
   box-sizing: border-box;
 }
 
-/* A tile like the extension's own icon, so it reads as Booth Plus rather than part of BOOTH's search box. */
+/* The extension's own B+ tile, so it reads as Booth Plus rather than part of BOOTH's search box. */
 .toggle {
   width: 30px;
   height: 30px;
   padding: 0;
   border: none;
-  border-radius: 8px;
-  background: var(--bp-color-brand);
-  color: #fff;
+  /* The tile's own corner radius, so the shadow follows its outline. */
+  border-radius: 22%;
+  background: none;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
   cursor: pointer;
 }
 
@@ -45,8 +41,6 @@
 :host(.bp-floating) .toggle {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  font-size: 15px;
   box-shadow: var(--bp-shadow);
 }
 

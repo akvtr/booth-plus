@@ -52,12 +52,10 @@
 }
 
 .bp-brand-mark {
+  /* The B+ tile at the height of a line of small text. */
   display: inline-block;
-  padding: 0 4px;
-  border-radius: 2px;
-  background: var(--bp-color-badge);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 16px;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
 }
