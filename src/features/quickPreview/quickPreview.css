@@ -229,11 +229,21 @@ section {
   min-width: 0;
 }
 
-h3 {
+h3,
+summary {
   margin: 0 0 4px;
   color: var(--bp-color-text-sub);
   font-size: var(--bp-font-size-small);
   font-weight: 700;
+}
+
+summary {
+  cursor: pointer;
+}
+
+/* Closed, the heading has nothing below it to keep apart from. */
+details:not([open]) > summary {
+  margin-bottom: 0;
 }
 
 ul {
