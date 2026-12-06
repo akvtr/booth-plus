@@ -349,7 +349,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       element('p', { className: 'hint', textContent: MESSAGES.keywordHint }),
     ]);
 
-    const settingToggle = (key: 'showOwnedBadge' | 'dimSeenItems' | 'glowSaleItems', label: string) => {
+    const settingToggle = (key: 'showOwnedBadge' | 'dimSeenItems' | 'glowSaleItems' | 'infiniteScroll', label: string) => {
       const checkbox = element('input', { type: 'checkbox', checked: settings[key] });
       checkbox.addEventListener('change', () => {
         const next: Settings = { ...settings, [key]: checkbox.checked };
@@ -397,6 +397,8 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       element('h3', { textContent: MESSAGES.searchHeading }),
       sectionToggle(searchIn3dModelsItem, searchIn3dModels, MESSAGES.searchIn3dModels),
       element('p', { className: 'hint', textContent: MESSAGES.searchIn3dModelsHint }),
+      settingToggle('infiniteScroll', MESSAGES.infiniteScroll),
+      element('p', { className: 'hint', textContent: MESSAGES.infiniteScrollHint }),
     ]);
 
     const avatarInput = element('input', {

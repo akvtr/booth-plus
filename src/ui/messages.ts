@@ -91,6 +91,8 @@ export const MESSAGES = {
   searchHeading: '検索',
   searchIn3dModels: 'ヘッダーの検索欄でカテゴリを選べるようにする',
   searchIn3dModelsHint: '最初は「3Dモデル」が選ばれています。カテゴリのページではそのカテゴリが、カテゴリを指定しない検索結果では「すべてのカテゴリ」が選ばれます',
+  infiniteScroll: '検索結果を下までスクロールしたら次のページを読み込む',
+  infiniteScrollHint: '検索・カテゴリの一覧ページで、次のページの商品を下に続けて表示します',
   searchCategoryLabel: '検索するカテゴリ',
   searchCategoryThreeDHeading: '3Dモデル',
   searchCategoryAllHeading: 'カテゴリ',

@@ -222,6 +222,7 @@ it('turns BOOTH\'s own sections on from the display tab, recently viewed first',
     'トップページの「注目のリンク」を表示',
     'セール中の商品の画像を光らせる',
     'ヘッダーの検索欄でカテゴリを選べるようにする',
+    '検索結果を下までスクロールしたら次のページを読み込む',
   ]);
 
   const turnOn = async (labelText: string) => {
@@ -249,6 +250,20 @@ it('turns the sale glow off from the display tab', async () => {
   checkbox.dispatchEvent(new Event('change'));
   await flush();
   expect((await settingsItem.getValue()).glowSaleItems).toBe(false);
+});
+
+it('turns infinite scroll off from the display tab', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
+  const checkbox = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-boothPage label')]
+    .find((label) => label.textContent === '検索結果を下までスクロールしたら次のページを読み込む')!
+    .querySelector('input')!;
+  expect(checkbox.checked).toBe(true);
+  checkbox.checked = false;
+  checkbox.dispatchEvent(new Event('change'));
+  await flush();
+  expect((await settingsItem.getValue()).infiniteScroll).toBe(false);
 });
 
 it('turns the search category picker off from the display tab', async () => {
