@@ -260,6 +260,26 @@ ul {
   border-bottom: 1px solid var(--bp-color-border);
 }
 
+/* The rows are flex boxes, which would otherwise override the hidden attribute. */
+.variations li[hidden] {
+  display: none;
+}
+
+.variations-toggle {
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--bp-color-brand);
+  font: inherit;
+  font-size: var(--bp-font-size-small);
+  cursor: pointer;
+}
+
+.variations-toggle:hover {
+  text-decoration: underline;
+}
+
 .variation-price {
   flex-shrink: 0;
   font-weight: 700;

@@ -130,6 +130,27 @@ it('lists named variations with their prices', async () => {
   ]);
 });
 
+it('shows the first three variations until the toggle shows them all', async () => {
+  const variations = ['A', 'B', 'C', 'D', 'E'].map((name) => ({ name, price: 1000, type: 'digital' }));
+  preview = createQuickPreview({ fetchItem: async () => item({ variations }), compatibleAvatarsFor: () => null });
+  const card = createCard(1);
+  preview.handleCard(card);
+  card.thumbnail.querySelector<HTMLButtonElement>('.bp-preview-button')!.click();
+  await flush();
+  const shadow = dialogShadow();
+  const shownNames = () =>
+    [...shadow.querySelectorAll<HTMLElement>('.variations li')].filter((li) => !li.hidden).map((li) => li.firstChild!.textContent);
+  const toggle = shadow.querySelector<HTMLButtonElement>('.variations-toggle')!;
+
+  expect(shownNames()).toEqual(['A', 'B', 'C']);
+  expect(toggle.textContent).toBe('すべて表示 (5 件)');
+  toggle.click();
+  expect(shownNames()).toEqual(['A', 'B', 'C', 'D', 'E']);
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  toggle.click();
+  expect(shownNames()).toEqual(['A', 'B', 'C']);
+});
+
 it('shows the compatible avatars above the variations', async () => {
   const variations = [
     { name: '通常版', price: 6000, type: 'digital' },

@@ -70,6 +70,32 @@ function section(heading: string, children: Node[], className = ''): HTMLElement
   return element('section', { className }, [element('h3', { textContent: heading }), ...children]);
 }
 
+// A long list would push the description far down, so only this many show until the rest are asked for.
+const COLLAPSED_VARIATION_COUNT = 3;
+
+/** Variation names and prices: the first few, with a button that shows or hides the rest. */
+function buildVariations(variations: ItemJson['variations']): HTMLElement {
+  const rows = variations.map((variation) =>
+    element('li', {}, [
+      element('span', { textContent: variation.name ?? MESSAGES.unnamedVariation }),
+      element('span', { className: 'variation-price', textContent: MESSAGES.formatPrice(variation.price) }),
+    ]),
+  );
+  const list = element('ul', { className: 'variations' }, rows);
+  if (rows.length <= COLLAPSED_VARIATION_COUNT) return section(MESSAGES.variationsHeading, [list]);
+
+  const hiddenRows = rows.slice(COLLAPSED_VARIATION_COUNT);
+  const toggle = element('button', { type: 'button', className: 'variations-toggle' });
+  const setExpanded = (expanded: boolean) => {
+    hiddenRows.forEach((row) => (row.hidden = !expanded));
+    toggle.textContent = expanded ? MESSAGES.showFewerVariations : MESSAGES.showAllVariations(rows.length);
+    toggle.setAttribute('aria-expanded', String(expanded));
+  };
+  toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
+  setExpanded(false);
+  return section(MESSAGES.variationsHeading, [list, toggle]);
+}
+
 /** Item details beside the gallery, from the item JSON and what the extension already knows. */
 function buildDetails(item: ItemJson, compatibleAvatars: readonly OwnedAvatar[] | null): HTMLElement {
   const title = element('h2', { id: PREVIEW_TITLE_ID, textContent: item.name });
@@ -101,22 +127,7 @@ function buildDetails(item: ItemJson, compatibleAvatars: readonly OwnedAvatar[] 
 
   // A single unnamed variation is just the item itself; the price line already covers it.
   const hasVariations = item.variations.length > 1 || item.variations.some((variation) => variation.name);
-  if (hasVariations) {
-    parts.push(
-      section(MESSAGES.variationsHeading, [
-        element(
-          'ul',
-          { className: 'variations' },
-          item.variations.map((variation) =>
-            element('li', {}, [
-              element('span', { textContent: variation.name ?? MESSAGES.unnamedVariation }),
-              element('span', { className: 'variation-price', textContent: MESSAGES.formatPrice(variation.price) }),
-            ]),
-          ),
-        ),
-      ]),
-    );
-  }
+  if (hasVariations) parts.push(buildVariations(item.variations));
 
   if (item.tags.length > 0) {
     // Collapsed at first: an item can carry dozens of tags, which would push the description far down.
