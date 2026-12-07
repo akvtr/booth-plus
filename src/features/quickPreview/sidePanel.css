@@ -13,7 +13,7 @@
 }
 
 .body {
-  border-radius: var(--bp-radius);
+  border-radius: var(--bp-radius-floating);
   background: var(--bp-color-surface);
   box-shadow: var(--bp-shadow);
   /* Rounds the action bar's corners with the box; clip, unlike hidden, leaves the bar pinned to the panel. */
