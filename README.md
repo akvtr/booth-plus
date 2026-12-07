@@ -159,6 +159,8 @@ npm run build:firefox  # Firefox: .output/firefox-mv3
 | `npm run test:e2e` | E2E テスト(Playwright。Chrome / Firefox 用にビルドし、拡張機能を読み込んだ各ブラウザで実行) |
 | `npm run zip` / `npm run zip:firefox` | 配布用 zip の作成 |
 
+変更はブランチを切って `main` へのプルリクエストで取り込みます。`main` は保護されていて、直接は push できません。マージできるのは、CI(GitHub Actions の `unit` と `e2e`)が通ってからです。マージ方法はマージコミットのみです。
+
 ### ディレクトリ構成
 ```
 entrypoints/
