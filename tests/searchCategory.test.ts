@@ -168,3 +168,52 @@ it('removes the picker and stops intercepting once stopped', async () => {
   expect(submit('hair').boothHandled).toBe(true);
   expect(navigate).not.toHaveBeenCalled();
 });
+
+it('moves through the options with the keyboard, wrapping at both ends', async () => {
+  stop = startSearchCategory(vi.fn());
+  await flush();
+  const root = pickerRoot()!;
+  const menu = root.querySelector<HTMLElement>('[role="menu"]')!;
+  const press = (key: string) => menu.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+  const focused = () => root.activeElement!.textContent;
+
+  root.querySelector<HTMLButtonElement>('.pill')!.click();
+  // Opening focuses the chosen option.
+  expect(focused()).toBe('3Dモデル全体');
+
+  press('ArrowUp');
+  expect(focused()).toBe('解除');
+  press('ArrowUp');
+  expect(focused()).toBe('3Dモデル（その他）');
+  press('ArrowDown');
+  expect(focused()).toBe('解除');
+  press('End');
+  expect(focused()).toBe('3Dモデル（その他）');
+  press('Home');
+  expect(focused()).toBe('解除');
+});
+
+it('closes the menu with Escape back on the pill, with Tab, and with a click elsewhere', async () => {
+  stop = startSearchCategory(vi.fn());
+  await flush();
+  const root = pickerRoot()!;
+  const pill = root.querySelector<HTMLButtonElement>('.pill')!;
+  const menu = root.querySelector<HTMLElement>('[role="menu"]')!;
+  const press = (key: string) => menu.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+
+  pill.click();
+  press('Escape');
+  expect(menu.hidden).toBe(true);
+  expect(pill.getAttribute('aria-expanded')).toBe('false');
+  expect(root.activeElement).toBe(pill);
+
+  pill.click();
+  press('Tab');
+  expect(menu.hidden).toBe(true);
+
+  pill.click();
+  document.body.click();
+  expect(menu.hidden).toBe(true);
+  // Nothing was chosen along the way.
+  expect(pill.textContent).toBe('3Dモデル');
+});
