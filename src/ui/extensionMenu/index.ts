@@ -39,7 +39,8 @@ import {
 } from '@/src/storage/ownedAvatars';
 import { countOwnedItems } from '@/src/storage/ownedItems';
 import { createBrandMark } from '@/src/ui/brandMark';
-import { createShadowHost, element, keepPlaced } from '@/src/ui/dom';
+import { createShadowHost, element, keepPlaced, svgIcon } from '@/src/ui/dom';
+import { DRAG_HANDLE_ICON_PATHS, LINE_ICON_VIEW_BOX } from '@/src/ui/icons';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './extensionMenu.css?inline';
 
@@ -49,7 +50,6 @@ const DISPLAY_MODES: readonly NgDisplayMode[] = ['hide', 'dim', 'collapse'];
 const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
 const MENU_TABS = ['boothPage', 'badges', 'avatars', 'exclusion'] as const;
 type MenuTab = (typeof MENU_TABS)[number];
-const DRAG_HANDLE_MARK = '⋮⋮';
 const DRAGGING_CLASS = 'dragging';
 const DROP_BEFORE_CLASS = 'drop-before';
 const DROP_AFTER_CLASS = 'drop-after';
@@ -215,8 +215,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       });
       return element('li', {}, [form]);
     }
-    const handle = element('span', { className: 'drag-handle', textContent: DRAG_HANDLE_MARK });
-    handle.setAttribute('aria-hidden', 'true');
+    const handle = svgIcon(LINE_ICON_VIEW_BOX, DRAG_HANDLE_ICON_PATHS, 'drag-handle');
     const link = element('a', {
       href: itemPageUrl(avatar.id),
       target: '_blank',
