@@ -1,0 +1,39 @@
+<!-- The results of an item-list page, put into the header fixture's <main>. Markup as observed on
+     2026-12-05, trimmed to what the extension reads. -->
+<link rel="stylesheet" href="/static/market.css">
+<div class="flex justify-center gap-24">
+  <div class="w-[176px] my-16" id="sidebar">filters</div>
+  <div>
+    <div class="container">
+      <div class="l-row l-market-grid">
+        <div class="l-col market-items">
+          <div class="surface" id="surface">results</div>
+          <div class="late-surface" id="late-surface">added later</div>
+          <div>
+            <ul class="l-cards-5cols">
+              <li class="item-card l-card" data-product-id="1" data-product-brand="shop" data-product-name="Hat" data-product-price="500" data-product-category="215">
+                <!-- BOOTH renders a <style> inside every card. -->
+                <style>.item-card__price { background-color: #fff }</style>
+                <div class="item-card__wrap">
+                  <a class="item-card__thumbnail" href="/ja/items/1"><div class="item-card__thumbnail-image"></div></a>
+                </div>
+                <div class="item-card__title"><a href="/ja/items/1">Hat</a></div>
+                <div class="item-card__price" id="price">¥ 500</div>
+              </li>
+            </ul>
+          </div>
+          <!-- pager -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // Stands in for a stylesheet BOOTH's scripts add after the page has loaded.
+  addEventListener('load', () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/static/late.css';
+    document.head.append(link);
+  });
+</script>
