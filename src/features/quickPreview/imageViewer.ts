@@ -1,4 +1,5 @@
-import { createShadowHost } from '@/src/ui/dom';
+import { createShadowHost, svgIcon } from '@/src/ui/dom';
+import { CLOSE_ICON_PATHS, LINE_ICON_VIEW_BOX, NEXT_ICON_PATHS, PREVIOUS_ICON_PATHS } from '@/src/ui/icons';
 import { MESSAGES } from '@/src/ui/messages';
 import styles from './imageViewer.css?inline';
 
@@ -56,20 +57,20 @@ export function createImageViewer(): ImageViewer {
     const image = document.createElement('img');
     image.className = 'image';
     image.alt = '';
-    const button = (className: string, label: string, mark: string, onClick: () => void) => {
+    const button = (className: string, label: string, iconPaths: readonly string[], onClick: () => void) => {
       const created = document.createElement('button');
       created.type = 'button';
       created.className = className;
-      created.textContent = mark;
+      created.append(svgIcon(LINE_ICON_VIEW_BOX, iconPaths));
       created.setAttribute('aria-label', label);
       created.addEventListener('click', onClick);
       return created;
     };
     const arrows = [
-      button('arrow previous', MESSAGES.previousImage, '‹', () => show(current - 1)),
-      button('arrow next', MESSAGES.nextImage, '›', () => show(current + 1)),
+      button('arrow previous', MESSAGES.previousImage, PREVIOUS_ICON_PATHS, () => show(current - 1)),
+      button('arrow next', MESSAGES.nextImage, NEXT_ICON_PATHS, () => show(current + 1)),
     ];
-    const close = button('close', MESSAGES.closeImageViewer, '×', closeViewer);
+    const close = button('close', MESSAGES.closeImageViewer, CLOSE_ICON_PATHS, closeViewer);
     const position = document.createElement('span');
     position.className = 'position';
     // Only a click beside the picture closes; clicks on the controls bubble up to here too.

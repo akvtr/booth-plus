@@ -1,6 +1,7 @@
 import type { ItemJson } from '@/src/booth/itemJson';
 import type { OwnedAvatar } from '@/src/storage/ownedAvatars';
-import { element } from '@/src/ui/dom';
+import { element, svgIcon } from '@/src/ui/dom';
+import { LINE_ICON_VIEW_BOX, NEXT_ICON_PATHS, PREVIOUS_ICON_PATHS } from '@/src/ui/icons';
 import { MESSAGES } from '@/src/ui/messages';
 
 export const PREVIEW_TITLE_ID = 'preview-title';
@@ -48,15 +49,17 @@ function buildGallery(item: ItemJson, onZoom: (index: number) => void): Gallery 
   if (images.length === 0) return gallery;
   const stage = element('div', { className: 'gallery-stage' }, [zoom]);
   if (images.length > 1) {
-    const arrow = (label: string, mark: string, offset: number, className: string) => {
-      const button = element('button', { type: 'button', className: `gallery-arrow ${className}`, textContent: mark });
+    const arrow = (label: string, iconPaths: readonly string[], offset: number, className: string) => {
+      const button = element('button', { type: 'button', className: `gallery-arrow ${className}` }, [
+        svgIcon(LINE_ICON_VIEW_BOX, iconPaths),
+      ]);
       button.setAttribute('aria-label', label);
       button.addEventListener('click', () => gallery.step(offset));
       return button;
     };
     stage.append(
-      arrow(MESSAGES.previousImage, '‹', -1, 'previous'),
-      arrow(MESSAGES.nextImage, '›', 1, 'next'),
+      arrow(MESSAGES.previousImage, PREVIOUS_ICON_PATHS, -1, 'previous'),
+      arrow(MESSAGES.nextImage, NEXT_ICON_PATHS, 1, 'next'),
       position,
     );
   }

@@ -346,9 +346,12 @@ a.link-button {
 
 .drag-handle {
   flex-shrink: 0;
-  color: var(--bp-color-text-sub);
-  letter-spacing: -2px;
-  user-select: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--bp-color-text-sub);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 
 .avatar-list li.dragging {
