@@ -74,7 +74,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--bp-color-border);
 }
 
@@ -197,7 +197,7 @@ h3 {
 
 .segmented.compact button {
   flex: none;
-  padding: 2px 10px;
+  padding: 2px 12px;
   font-size: var(--bp-font-size-small);
   white-space: nowrap;
 }
@@ -263,7 +263,7 @@ li a {
   flex: 1;
   min-width: 0;
   height: 32px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 5px;
   background: var(--bp-color-input);
@@ -281,7 +281,7 @@ li a {
 .keyword-form button,
 .avatar-form button {
   height: 32px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: none;
   border-radius: 5px;
   background: var(--bp-color-brand);

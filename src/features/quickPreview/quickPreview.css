@@ -156,7 +156,7 @@
 
 .gallery-strip {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   margin-top: 8px;
   overflow-x: auto;
 }
@@ -300,7 +300,7 @@ ul {
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .avatars li {
@@ -310,7 +310,7 @@ ul {
   color: #fff;
   font-size: var(--bp-font-size-small);
   font-weight: 700;
-  line-height: 22px;
+  line-height: 24px;
 }
 
 .avatars li::before {
@@ -320,11 +320,12 @@ ul {
 .tags a {
   display: inline-block;
   padding: 0 8px;
-  border-radius: 11px;
+  /* Half the 24px line height, which makes the ends round. */
+  border-radius: 12px;
   background: var(--bp-color-input);
   color: var(--bp-color-text);
   font-size: var(--bp-font-size-small);
-  line-height: 22px;
+  line-height: 24px;
   text-decoration: none;
 }
 
