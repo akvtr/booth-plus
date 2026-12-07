@@ -176,7 +176,7 @@ src/
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/                   # unit tests (Vitest)
-e2e/                     # end-to-end tests (Playwright) against a local copy of BOOTH's header
+e2e/                     # end-to-end tests (Playwright) against local copies of BOOTH's pages
 docs/design.md           # design document
 ```
 
