@@ -19,17 +19,33 @@ interface FixtureRoute {
   host: string;
   path: RegExp;
   contentType: string;
-  body: (match: RegExpExecArray) => string;
+  body: (match: RegExpExecArray, url: URL) => string;
+}
+
+// Where the item-list fixture's pager goes.
+const PAGER_SLOT = '<!-- pager -->';
+const PAGED_LIST_PATH = '/ja/search/paged';
+const PAGE_PARAMETER = 'page';
+const PAGER_WITH_NEXT_PAGE = `<div class="pager"><nav><ul>
+  <li class="current"><a class="nav-item">1</a></li>
+  <li><a rel="next" class="nav-item" href="${PAGED_LIST_PATH}?${PAGE_PARAMETER}=2">2</a></li>
+</ul></nav></div>`;
+
+function itemListPage(pager: string): string {
+  return HEADER_FIXTURE.replace('</main>', `${readFixture('itemList.html').replace(PAGER_SLOT, pager)}</main>`);
 }
 
 // Checked in order; any other booth.pm page is the header fixture, and anything else is refused.
 const FIXTURE_ROUTES: readonly FixtureRoute[] = [
   { host: 'booth.pm', path: /^\/static\/([\w-]+\.css)$/, contentType: CSS, body: ([, fileName]) => readFixture(fileName!) },
+  { host: 'booth.pm', path: /^\/ja\/items\/?$/, contentType: HTML, body: () => itemListPage('') },
+  // A list with a second page, for infinite scroll.
   {
     host: 'booth.pm',
-    path: /^\/ja\/items\/?$/,
+    path: new RegExp(`^${PAGED_LIST_PATH}$`),
     contentType: HTML,
-    body: () => HEADER_FIXTURE.replace('</main>', `${readFixture('itemList.html')}</main>`),
+    body: (_match, url) =>
+      url.searchParams.get(PAGE_PARAMETER) === '2' ? readFixture('itemListPage2.html') : itemListPage(PAGER_WITH_NEXT_PAGE),
   },
   { host: 'accounts.booth.pm', path: /^\/dashboard/, contentType: HTML, body: () => readFixture('cards.html') },
   { host: 'accounts.booth.pm', path: /^\/library/, contentType: HTML, body: () => readFixture('library.html') },
@@ -41,7 +57,7 @@ const FIXTURE_ROUTES: readonly FixtureRoute[] = [
 function fixtureFor(url: URL): { contentType: string; body: string } | null {
   for (const route of FIXTURE_ROUTES) {
     const match = url.hostname === route.host ? route.path.exec(url.pathname) : null;
-    if (match) return { contentType: route.contentType, body: route.body(match) };
+    if (match) return { contentType: route.contentType, body: route.body(match, url) };
   }
   return url.hostname === 'booth.pm' ? { contentType: HTML, body: HEADER_FIXTURE } : null;
 }
