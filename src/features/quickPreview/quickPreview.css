@@ -29,7 +29,7 @@
   width: min(960px, 100%);
   max-height: 100%;
   overflow-y: auto;
-  border-radius: var(--bp-radius);
+  border-radius: var(--bp-radius-floating);
   background: var(--bp-color-surface);
   box-shadow: var(--bp-shadow);
   font-size: var(--bp-font-size-body);
@@ -355,7 +355,7 @@ ul {
 .open-item {
   display: inline-block;
   padding: 0 20px;
-  border-radius: 5px;
+  border-radius: var(--bp-radius-box);
   background: var(--bp-color-brand);
   color: #fff;
   font-weight: 700;

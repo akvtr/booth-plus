@@ -18,7 +18,12 @@
   --bp-color-backdrop: rgba(0, 0, 0, 0.5);
   --bp-font-size-small: 12px;
   --bp-font-size-body: 13px;
+  /* Small things on or beside content: badges, chips, tooltips, thumbnails. */
   --bp-radius: 4px;
+  /* BOOTH's own buttons and boxes (its rounded-[5px] and .sub-section), so added controls match them. */
+  --bp-radius-box: 5px;
+  /* Menus, dialogs and panels floating above the page: larger than the controls they hold. */
+  --bp-radius-floating: 8px;
   --bp-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   --bp-z-card-ui: 10;
   /* BOOTH's sticky header, which sticky UI must stay below. */
