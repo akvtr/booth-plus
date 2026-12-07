@@ -47,7 +47,7 @@
   background: var(--bp-color-brand);
   color: #fff;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -63,7 +63,7 @@
 .heading {
   margin: 24px 0 4px;
   font-size: var(--bp-font-size-body);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hint {
@@ -133,7 +133,7 @@ button.column {
 
 .column[aria-pressed='true'] .label {
   color: var(--bp-color-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .chart {
