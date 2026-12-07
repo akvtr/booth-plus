@@ -67,7 +67,7 @@ svg {
   /* Leaves the page below the sticky header in view on short windows. */
   max-height: min(560px, calc(100vh - var(--bp-header-height) - 24px));
   overflow-y: auto;
-  padding: 6px 0;
+  padding: 4px 0;
   border: 1px solid var(--bp-color-border);
   border-radius: 8px;
   background: var(--bp-color-surface);
@@ -80,7 +80,7 @@ svg {
 
 .separator {
   height: 1px;
-  margin: 6px 0;
+  margin: 4px 0;
   background: var(--bp-color-border);
 }
 
@@ -89,8 +89,8 @@ svg {
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 34px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 12px;
   border: none;
   background: transparent;
   color: var(--bp-color-text);
