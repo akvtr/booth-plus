@@ -43,7 +43,7 @@ button {
   background: var(--bp-color-brand);
   color: #fff;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 

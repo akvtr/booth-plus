@@ -196,7 +196,7 @@
 h2 {
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
 }
 
@@ -220,7 +220,7 @@ h2 {
 .price {
   color: var(--bp-color-brand);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .status {
@@ -245,7 +245,7 @@ summary {
   margin: 0 0 4px;
   color: var(--bp-color-text-sub);
   font-size: var(--bp-font-size-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 summary {
@@ -293,7 +293,7 @@ ul {
 
 .variation-price {
   flex-shrink: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .avatars,
@@ -309,7 +309,7 @@ ul {
   background: var(--bp-color-badge);
   color: #fff;
   font-size: var(--bp-font-size-small);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 24px;
 }
 
@@ -358,7 +358,7 @@ ul {
   border-radius: var(--bp-radius-box);
   background: var(--bp-color-brand);
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 40px;
   text-decoration: none;
 }
