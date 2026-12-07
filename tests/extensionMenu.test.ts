@@ -295,3 +295,41 @@ it('turns the search category picker off from the display tab', async () => {
   await flush();
   expect(await searchIn3dModelsItem.getValue()).toBe(false);
 });
+
+it('switches how excluded items are shown from the exclusion tab', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  shadow.querySelector<HTMLButtonElement>('#tab-exclusion')!.click();
+  const modeButton = (label: string) =>
+    [...shadow.querySelectorAll<HTMLButtonElement>('#tabpanel-exclusion .segmented button')].find(
+      (button) => button.textContent === label,
+    )!;
+
+  expect(modeButton('非表示').getAttribute('aria-pressed')).toBe('true');
+
+  modeButton('折りたたみ').click();
+  await flush();
+  expect((await settingsItem.getValue()).ngDisplayMode).toBe('collapse');
+  expect(modeButton('折りたたみ').getAttribute('aria-pressed')).toBe('true');
+  expect(modeButton('非表示').getAttribute('aria-pressed')).toBe('false');
+});
+
+it('turns the owned badge off and seen-item dimming on from the badges tab, keeping both', async () => {
+  unmount = mountExtensionMenu({ countExcluded: () => 0 });
+  const shadow = await openMenu();
+  shadow.querySelector<HTMLButtonElement>('#tab-badges')!.click();
+  const toggle = async (labelText: string) => {
+    const checkbox = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-badges label')]
+      .find((label) => label.textContent === labelText)!
+      .querySelector('input')!;
+    checkbox.checked = !checkbox.checked;
+    checkbox.dispatchEvent(new Event('change'));
+    await flush();
+  };
+
+  await toggle('購入・受取・取得済みの商品にバッジを表示');
+  await toggle('閲覧済みの商品を薄く表示');
+  const settings = await settingsItem.getValue();
+  expect(settings.showOwnedBadge).toBe(false);
+  expect(settings.dimSeenItems).toBe(true);
+});
