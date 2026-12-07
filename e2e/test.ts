@@ -10,8 +10,41 @@ const EXTENSION_PATHS = {
   chromium: resolve(PROJECT_ROOT, '.output/chrome-mv3'),
   firefox: resolve(PROJECT_ROOT, '.output/firefox-mv3'),
 };
-const HEADER_FIXTURE = readFileSync(resolve(import.meta.dirname, 'fixtures/header.html'), 'utf8');
-const BOOTH_HOST = 'booth.pm';
+const readFixture = (name: string) => readFileSync(resolve(import.meta.dirname, 'fixtures', name), 'utf8');
+const HEADER_FIXTURE = readFixture('header.html');
+const HTML = 'text/html; charset=utf-8';
+const CSS = 'text/css; charset=utf-8';
+
+interface FixtureRoute {
+  host: string;
+  path: RegExp;
+  contentType: string;
+  body: (match: RegExpExecArray) => string;
+}
+
+// Checked in order; any other booth.pm page is the header fixture, and anything else is refused.
+const FIXTURE_ROUTES: readonly FixtureRoute[] = [
+  { host: 'booth.pm', path: /^\/static\/([\w-]+\.css)$/, contentType: CSS, body: ([, fileName]) => readFixture(fileName!) },
+  {
+    host: 'booth.pm',
+    path: /^\/ja\/items\/?$/,
+    contentType: HTML,
+    body: () => HEADER_FIXTURE.replace('</main>', `${readFixture('itemList.html')}</main>`),
+  },
+  { host: 'accounts.booth.pm', path: /^\/dashboard/, contentType: HTML, body: () => readFixture('cards.html') },
+  { host: 'accounts.booth.pm', path: /^\/library/, contentType: HTML, body: () => readFixture('library.html') },
+  // Order detail pages too, where the purchase total must not appear.
+  { host: 'accounts.booth.pm', path: /^\/orders/, contentType: HTML, body: () => readFixture('orders.html') },
+  { host: 'manage.booth.pm', path: /^\//, contentType: HTML, body: () => readFixture('cards.html') },
+];
+
+function fixtureFor(url: URL): { contentType: string; body: string } | null {
+  for (const route of FIXTURE_ROUTES) {
+    const match = url.hostname === route.host ? route.path.exec(url.pathname) : null;
+    if (match) return { contentType: route.contentType, body: route.body(match) };
+  }
+  return url.hostname === 'booth.pm' ? { contentType: HTML, body: HEADER_FIXTURE } : null;
+}
 
 function freePort(): Promise<number> {
   return new Promise((resolvePort, reject) => {
@@ -53,16 +86,15 @@ async function launchWithExtension(browserName: string): Promise<BrowserContext>
 }
 
 /**
- * Pages run with the built extension loaded. Every booth.pm page is the header fixture, so the
- * tests never reach the real site; any other request is refused.
+ * Pages run with the built extension loaded. BOOTH's pages are served from fixtures, so the tests
+ * never reach the real site; any other request is refused.
  */
 export const test = base.extend<{ context: BrowserContext }>({
   context: async ({ browserName }, use) => {
     const context = await launchWithExtension(browserName);
     await context.route('**/*', (route) => {
-      const url = new URL(route.request().url());
-      if (url.hostname !== BOOTH_HOST) return route.abort();
-      return route.fulfill({ contentType: 'text/html; charset=utf-8', body: HEADER_FIXTURE });
+      const fixture = fixtureFor(new URL(route.request().url()));
+      return fixture ? route.fulfill(fixture) : route.abort();
     });
     await use(context);
     await context.close();
