@@ -7,6 +7,7 @@ import {
   avatarDisplayNamesItem,
   avatarOrderItem,
   detectedAvatarsItem,
+  forceEnglishItem,
   librarySyncedAtItem,
   manualAvatarsItem,
   ngRulesItem,
@@ -267,6 +268,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       showFeaturedLinks,
       showRecentlyViewed,
       searchIn3dModels,
+      forceEnglish,
     ] = await Promise.all([
         settingsItem.getValue(),
         ngRulesItem.getValue(),
@@ -278,6 +280,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
         showFeaturedLinksItem.getValue(),
         showRecentlyViewedItem.getValue(),
         searchIn3dModelsItem.getValue(),
+        forceEnglishItem.getValue(),
       ]);
 
     const modeButtons = DISPLAY_MODES.map((mode) => {
@@ -403,6 +406,8 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       sectionToggle(showRecentlyViewedItem, showRecentlyViewed, MESSAGES.showRecentlyViewed),
       element('p', { className: 'hint', textContent: MESSAGES.recentlyViewedHint }),
       sectionToggle(showFeaturedLinksItem, showFeaturedLinks, MESSAGES.showFeaturedLinks),
+      sectionToggle(forceEnglishItem, forceEnglish, MESSAGES.forceEnglish),
+      element('p', { className: 'hint', textContent: MESSAGES.forceEnglishHint }),
     ]);
     const saleGlowSection = element('section', {}, [
       element('h3', { textContent: MESSAGES.saleGlowHeading }),
@@ -496,6 +501,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     showFeaturedLinksItem,
     showRecentlyViewedItem,
     searchIn3dModelsItem,
+    forceEnglishItem,
     manualAvatarsItem,
     detectedAvatarsItem,
     avatarDisplayNamesItem,
