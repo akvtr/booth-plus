@@ -38,3 +38,44 @@ it('keeps Japanese on an English page while the setting is off', async () => {
   await applyMessageLanguage(document);
   expect(messages.MESSAGES.excludeShop).toBe('このショップを除外');
 });
+
+it('translates the leftovers of English BOOTH and leaves other text alone', async () => {
+  const { translateLeftover } = await import('@/src/features/forceEnglish/translations');
+  expect(translateLeftover('  匿名配送について ')).toBe('  About Anonymous Shipping ');
+  expect(translateLeftover('Results 241,034 件')).toBe('Results 241,034');
+  expect(translateLeftover('3D Modelsの注目商品')).toBe('Featured in 3D Models');
+  expect(translateLeftover('VRChatに関する人気の同人グッズ241,034点を通販できる! - BOOTH')).toBe(
+    '241,034 popular items for VRChat - BOOTH',
+  );
+  expect(translateLeftover('$1に関する人気の同人グッズ5点を通販できる! - BOOTH')).toBe('5 popular items for $1 - BOOTH');
+  // Seller text and already English text.
+  expect(translateLeftover('春の注目商品')).toBeNull();
+  expect(translateLeftover('オリジナル3Dモデル「しなの」')).toBeNull();
+  expect(translateLeftover('About Anonymous Shipping')).toBeNull();
+});
+
+it('translates the page and text added later, including placeholders', async () => {
+  const { startLeftoverTranslation } = await loadModules();
+  document.body.innerHTML = `
+    <b id="count">Results 12 件</b>
+    <input id="keywords" placeholder="OR検索したいキーワード">
+    <p id="seller">衣装</p>`;
+  const stop = startLeftoverTranslation(document);
+  try {
+    expect(document.getElementById('count')!.textContent).toBe('Results 12');
+    expect(document.getElementById('keywords')!.getAttribute('placeholder')).toBe('Keywords for an OR search');
+    expect(document.getElementById('seller')!.textContent).toBe('衣装');
+
+    const footer = document.createElement('a');
+    footer.textContent = '外部送信規律について';
+    document.body.append(footer);
+    // React rewriting a text node in place.
+    document.getElementById('count')!.firstChild!.nodeValue = 'Results 13 件';
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(footer.textContent).toBe('About External Data Transmission');
+    expect(document.getElementById('count')!.textContent).toBe('Results 13');
+  } finally {
+    stop();
+    document.body.innerHTML = '';
+  }
+});
