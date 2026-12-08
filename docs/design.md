@@ -23,7 +23,7 @@ VRChat 向けアセットを BOOTH で探しやすくするための Chrome / Fi
 | F10 | 購入金額の集計 | 購入履歴ページに集計ボタンを置き、支払済み・完了の注文の「お支払金額」の合計と、年別・選んだ年の月別の棒グラフを表示。注文ごとの金額は保存し、次回は新しい注文だけ詳細を読む |
 | F11 | ワイドレイアウト | 検索・一覧ページで、フィルタを左端に寄せて画面に固定し、商品一覧を画面幅に合わせた列数で表示する |
 | F12 | 検索バーのカテゴリ選択 | ヘッダーの検索バーを角丸にして広げ、検索ボタンの左にカテゴリの選択を置く。既定は「3Dモデル」。メニューの「表示」タブでオンオフ |
-| F13 | 英語表示 (Force English) | BOOTH が英語表示(`<html lang="en">`)のとき、Booth Plus 自身の文言を英語にする。出品者が書いた文は訳さない。ページの読み込み時に決め、メニューの「表示」タブでオンオフ |
+| F13 | 英語表示 (Force English) | BOOTH が英語表示(`<html lang="en">`)のとき、Booth Plus 自身の文言を英語にし、BOOTH 自身の訳し忘れ(件数、見出し、フッター、タブのタイトルなど)を辞書で英語に置き換える。出品者が書いた文は訳さない。ページの読み込み時に決め、メニューの「表示」タブでオンオフ |
 
 ### v2 以降
 - 保存検索 + 新着通知 / 価格ウォッチ / omnibox・右クリック検索 / キーボードショートカット / 設定のエクスポート・インポート
@@ -120,6 +120,7 @@ booth-plus/
 │  ├─ orders.content.ts        # accounts.booth.pm/orders: F10
 │  ├─ darkMode.content.ts      # booth.pm / *.booth.pm (document_start): F6
 │  ├─ boothSections.content.ts # booth.pm (document_start): F7
+│  ├─ forceEnglish.content.ts  # booth.pm (document_start): F13 (BOOTH's leftover Japanese)
 │  ├─ searchCategory.content.ts # booth.pm (document_idle): F12
 │  └─ wideLayout.content.ts    # booth.pm (document_start): F11
 ├─ src/
