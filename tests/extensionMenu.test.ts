@@ -236,6 +236,7 @@ it('turns BOOTH\'s own sections on from the display tab, recently viewed first',
   expect(labels.map((label) => label.textContent)).toEqual([
     '「最近見た商品」を表示',
     'トップページの「注目のリンク」を表示',
+    '英語版の BOOTH に残る日本語を英語にする',
     'セール中の商品の強調表示',
     '検索バーでのカテゴリ選択',
     '無限スクロール',
