@@ -178,9 +178,10 @@ entrypoints/
   boothSections.content.ts # booth.pm: hides BOOTH's own sections the user turned off
   searchCategory.content.ts # booth.pm: rounds the header search box and adds its category picker
   wideLayout.content.ts  # booth.pm: widens search results to the window, applied before the page paints
+  forceEnglish.content.ts # booth.pm: replaces the Japanese English BOOTH leaves untranslated
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow, purchaseTotal, searchCategory, infiniteScroll, wideLayout
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow, purchaseTotal, searchCategory, infiniteScroll, wideLayout, forceEnglish
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/                   # unit tests (Vitest)
