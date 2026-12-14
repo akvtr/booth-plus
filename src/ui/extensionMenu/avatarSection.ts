@@ -7,12 +7,11 @@ import {
   renameAvatar,
   type OwnedAvatar,
 } from '@/src/storage/ownedAvatars';
-import { element } from '@/src/ui/dom';
+import { element, svgIcon } from '@/src/ui/dom';
+import { DRAG_HANDLE_ICON_PATHS, LINE_ICON_VIEW_BOX } from '@/src/ui/icons';
 import { MESSAGES } from '@/src/ui/messages';
 import { createAvatarReordering } from './avatarReordering';
 import { errorMessage, externalLink, linkButton } from './controls';
-
-const DRAG_HANDLE_MARK = '⋮⋮';
 
 /** Returns a builder for the avatar section that remembers unfinished input and edits between renders. */
 export function createAvatarSection(rerender: () => void): (avatars: readonly OwnedAvatar[]) => HTMLElement {
@@ -52,8 +51,7 @@ export function createAvatarSection(rerender: () => void): (avatars: readonly Ow
   }
 
   function buildRow(avatar: OwnedAvatar, orderedIds: readonly number[]): HTMLLIElement {
-    const handle = element('span', { className: 'drag-handle', textContent: DRAG_HANDLE_MARK });
-    handle.setAttribute('aria-hidden', 'true');
+    const handle = svgIcon(LINE_ICON_VIEW_BOX, DRAG_HANDLE_ICON_PATHS, 'drag-handle');
     const link = externalLink({ href: itemPageUrl(avatar.id), title: avatar.name, textContent: avatar.displayName });
     // Otherwise dragging the name drags its URL instead of the row.
     link.draggable = false;

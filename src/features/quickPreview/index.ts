@@ -2,6 +2,7 @@ import type { ItemCard } from '@/src/booth/card';
 import { ItemNotFoundError, type ItemJson } from '@/src/booth/itemJson';
 import type { OwnedAvatar } from '@/src/storage/ownedAvatars';
 import { createShadowHost, svgIcon } from '@/src/ui/dom';
+import { CLOSE_ICON_PATHS, LINE_ICON_VIEW_BOX } from '@/src/ui/icons';
 import { MESSAGES } from '@/src/ui/messages';
 import { createImageViewer } from './imageViewer';
 import { buildPreviewContent, PREVIEW_TITLE_ID, type Gallery } from './previewContent';
@@ -82,7 +83,7 @@ export function createQuickPreview(options: QuickPreviewOptions): QuickPreview {
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'close';
-    close.textContent = '×';
+    close.append(svgIcon(LINE_ICON_VIEW_BOX, CLOSE_ICON_PATHS));
     close.setAttribute('aria-label', MESSAGES.closePreview);
     close.addEventListener('click', closePreview);
     const body = document.createElement('div');

@@ -16,8 +16,9 @@
   padding: 0;
   border: none;
   border-radius: var(--bp-radius);
-  background: var(--bp-color-badge);
-  color: #fff;
+  /* Like the other controls laid over pictures; teal is kept for the owned and compatible badges. */
+  background: var(--bp-color-overlay);
+  color: var(--bp-color-text);
   box-shadow: var(--bp-shadow);
   cursor: pointer;
 }
