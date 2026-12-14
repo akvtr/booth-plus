@@ -1,7 +1,7 @@
 import { ORDERS } from '@/src/booth/selectors';
 import { purchaseRecordsItem, purchasesTotaledAtItem, type PurchaseRecord } from '@/src/storage/items';
 import { createBrandMark } from '@/src/ui/brandMark';
-import { createShadowHost } from '@/src/ui/dom';
+import { createShadowHost, element } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import { wait } from '@/src/wait';
 import { renderBarChart } from './barChart';
@@ -16,36 +16,32 @@ import styles from './purchaseTotalPanel.css?inline';
 
 const HOST_TAG = 'booth-plus-purchase-total';
 
-function createElement(tagName: string, className: string): HTMLElement {
-  const element = document.createElement(tagName);
-  element.className = className;
-  return element;
-}
-
 /** Shows the purchase total with yearly and monthly charts, and a button that totals the history again. */
 export function mountPurchaseTotalPanel(): () => void {
   const { host, shadow } = createShadowHost(HOST_TAG, styles);
-  const panel = createElement('div', 'panel');
-  const bar = createElement('div', 'toolbar');
-  const mark = createElement('span', 'mark');
-  mark.append(createBrandMark());
-  const status = createElement('span', 'status');
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'total-button';
-  button.textContent = MESSAGES.totalPurchases;
-  bar.append(mark, status, button);
+  const status = element('span', { className: 'status' });
+  const button = element('button', {
+    type: 'button',
+    className: 'total-button',
+    textContent: MESSAGES.totalPurchases,
+  });
+  const toolbar = element('div', { className: 'toolbar' }, [
+    element('span', { className: 'mark' }, [createBrandMark()]),
+    status,
+    button,
+  ]);
 
-  const charts = createElement('div', 'charts');
-  const yearlyHeading = createElement('h3', 'heading');
-  yearlyHeading.textContent = MESSAGES.yearlyChartHeading;
-  const yearlyHint = createElement('p', 'hint');
-  yearlyHint.textContent = MESSAGES.selectYearHint;
-  const yearlyChart = createElement('div', 'chart');
-  const monthlyHeading = createElement('h3', 'heading');
-  const monthlyChart = createElement('div', 'chart');
-  charts.append(yearlyHeading, yearlyHint, yearlyChart, monthlyHeading, monthlyChart);
-  panel.append(bar, charts);
+  const yearlyChart = element('div', { className: 'chart' });
+  const monthlyHeading = element('h3', { className: 'heading' });
+  const monthlyChart = element('div', { className: 'chart' });
+  const charts = element('div', { className: 'charts' }, [
+    element('h3', { className: 'heading', textContent: MESSAGES.yearlyChartHeading }),
+    element('p', { className: 'hint', textContent: MESSAGES.selectYearHint }),
+    yearlyChart,
+    monthlyHeading,
+    monthlyChart,
+  ]);
+  const panel = element('div', { className: 'panel' }, [toolbar, charts]);
   shadow.append(panel);
 
   let selectedYear: number | null = null;

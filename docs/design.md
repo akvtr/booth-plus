@@ -129,6 +129,7 @@ booth-plus/
 │  │  ├─ card.ts               # card element -> ItemCard (legacy, modern and shop page cards)
 │  │  ├─ itemJson.ts           # /items/{id}.json client + types
 │  │  ├─ itemPage.ts           # item page HTML (description numbers for F3)
+│  │  ├─ accountsPage.ts       # fetches accounts.booth.pm pages, telling a signed-out session apart
 │  │  └─ urls.ts
 │  ├─ features/                # ngFilter, itemBadges, avatarCompatibility, quickPreview, darkMode, boothSections, historyButton, ...
 │  ├─ storage/                 # typed storage items and helpers
