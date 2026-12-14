@@ -31,9 +31,9 @@
   z-index: calc(var(--bp-z-card-ui) + 1);
   min-width: 180px;
   margin: 0;
-  padding: 4px 0;
+  padding: 4px;
   border: 1px solid var(--bp-color-border);
-  border-radius: var(--bp-radius);
+  border-radius: var(--bp-radius-floating);
   background: var(--bp-color-surface);
   box-shadow: var(--bp-shadow);
   list-style: none;
@@ -44,6 +44,8 @@
   width: 100%;
   padding: 8px 12px;
   border: none;
+  /* The menu's radius minus its padding, so the hover background follows the rounded corners. */
+  border-radius: var(--bp-radius);
   background: none;
   color: var(--bp-color-text);
   font-size: var(--bp-font-size-body);
