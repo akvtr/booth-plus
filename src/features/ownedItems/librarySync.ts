@@ -1,10 +1,13 @@
+import { fetchAccountsDocument } from '@/src/booth/accountsPage';
 import { LIBRARY } from '@/src/booth/selectors';
 import { parseItemId } from '@/src/booth/urls';
 import type { AvatarSummary, OwnedItems, OwnedKind } from '@/src/storage/items';
 
+const LIBRARY_PATH = '/library';
+
 // Each library tab maps to how its items were obtained. Gifts listed here are ones received (they have downloads).
 export const LIBRARY_SECTIONS: readonly { path: string; kind: OwnedKind }[] = [
-  { path: '/library', kind: 'bought' },
+  { path: LIBRARY_PATH, kind: 'bought' },
   { path: '/library/gifts', kind: 'gift' },
   { path: '/library/free_downloads', kind: 'free' },
 ];
@@ -111,10 +114,6 @@ export async function syncLibrary(dependencies: LibrarySyncDependencies): Promis
 
 export class LibrarySignInRequiredError extends Error {}
 
-export async function fetchLibraryDocument(path: string): Promise<Document> {
-  const response = await fetch(path, { credentials: 'include' });
-  if (!response.ok) throw new Error(`Failed to load ${path}: HTTP ${response.status}`);
-  // A signed-out session redirects to the sign-in page, which would look like an empty library.
-  if (!new URL(response.url).pathname.startsWith('/library')) throw new LibrarySignInRequiredError();
-  return new DOMParser().parseFromString(await response.text(), 'text/html');
+export function fetchLibraryDocument(path: string): Promise<Document> {
+  return fetchAccountsDocument(path, LIBRARY_PATH, () => new LibrarySignInRequiredError());
 }

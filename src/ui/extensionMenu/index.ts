@@ -1,69 +1,36 @@
-import { fetchItemJson, ItemNotFoundError } from '@/src/booth/itemJson';
 import type { BrokenPart } from '@/src/booth/pageHealth';
 import { HEADER } from '@/src/booth/selectors';
-import { getLanguage, itemPageUrl, LIBRARY_URL, shopUrl } from '@/src/booth/urls';
-import { compileKeyword } from '@/src/features/ngFilter/matcher';
 import {
   avatarDisplayNamesItem,
   avatarOrderItem,
   detectedAvatarsItem,
-  librarySyncedAtItem,
+  forceEnglishItem,
   manualAvatarsItem,
   ngRulesItem,
-  ownedItemsItem,
   searchIn3dModelsItem,
   settingsItem,
-  shopDisplayNamesItem,
   showFeaturedLinksItem,
   showRecentlyViewedItem,
   themeItem,
-  type NgDisplayMode,
-  type Settings,
-  type Theme,
 } from '@/src/storage/items';
-import {
-  addExcludedKeyword,
-  removeExcludedKeyword,
-  removeExcludedShop,
-} from '@/src/storage/ngRules';
-import {
-  addManualAvatar,
-  loadOwnedAvatars,
-  parseAvatarInput,
-  removeManualAvatar,
-  moveAvatarId,
-  renameAvatar,
-  saveAvatarOrder,
-  type DropPosition,
-  type OwnedAvatar,
-} from '@/src/storage/ownedAvatars';
-import { countOwnedItems } from '@/src/storage/ownedItems';
 import { createBrandMark } from '@/src/ui/brandMark';
-import { createShadowHost, element, keepPlaced, svgIcon } from '@/src/ui/dom';
-import { DRAG_HANDLE_ICON_PATHS, LINE_ICON_VIEW_BOX } from '@/src/ui/icons';
+import { createShadowHost, element, keepPlaced } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
+import { createAvatarSection } from './avatarSection';
+import { buildDisplayModeSection, buildExcludedShopSection, createKeywordSection } from './exclusionSections';
 import styles from './extensionMenu.css?inline';
+import { loadMenuState } from './menuState';
+import { buildBadgeSection, buildBoothPageSections, buildThemeControl } from './settingSections';
 
 const HOST_TAG = 'booth-plus-menu';
 const FLOATING_CLASS = 'bp-floating';
-const DISPLAY_MODES: readonly NgDisplayMode[] = ['hide', 'dim', 'collapse'];
-const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
 const MENU_TABS = ['boothPage', 'badges', 'avatars', 'exclusion'] as const;
 type MenuTab = (typeof MENU_TABS)[number];
-const DRAGGING_CLASS = 'dragging';
-const DROP_BEFORE_CLASS = 'drop-before';
-const DROP_AFTER_CLASS = 'drop-after';
 
 export interface ExtensionMenuOptions {
   countExcluded: () => number;
   // Parts of this page that BOOTH changed, shown above the tabs so they are seen whichever tab is open.
   brokenParts?: readonly BrokenPart[];
-}
-
-function linkButton(label: string, onClick: () => void): HTMLButtonElement {
-  const button = element('button', { type: 'button', className: 'link-button', textContent: label });
-  button.addEventListener('click', onClick);
-  return button;
 }
 
 /**
@@ -134,337 +101,29 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   }
   showTab(activeTab);
 
-  let keywordError = '';
-  // Survives re-renders so a rejected pattern can be corrected instead of retyped.
-  let keywordDraft = '';
-  let avatarError = '';
-  let avatarDraft = '';
-  // The avatar whose name is being edited, so a re-render keeps the edit field open.
-  let renamingAvatarId: number | null = null;
-  // Drag data cannot be read during dragover, so the dragged avatar is tracked here.
-  let draggedAvatarId: number | null = null;
-
-  function dropPositionAt(row: HTMLElement, clientY: number): DropPosition {
-    const rect = row.getBoundingClientRect();
-    return clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-  }
-
-  function clearDropIndicators(row: HTMLElement): void {
-    row.classList.remove(DROP_BEFORE_CLASS, DROP_AFTER_CLASS);
-  }
-
-  /** Lets a row be dragged onto another to change the badge priority. */
-  function makeReorderable(row: HTMLLIElement, avatarId: number, orderedIds: readonly number[]): void {
-    row.draggable = true;
-    row.addEventListener('dragstart', (event) => {
-      draggedAvatarId = avatarId;
-      // Firefox starts a drag only when some data is set.
-      event.dataTransfer?.setData('text/plain', String(avatarId));
-      if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
-      row.classList.add(DRAGGING_CLASS);
-    });
-    row.addEventListener('dragend', () => {
-      draggedAvatarId = null;
-      row.classList.remove(DRAGGING_CLASS);
-      row.parentElement?.querySelectorAll<HTMLElement>('li').forEach(clearDropIndicators);
-    });
-    row.addEventListener('dragover', (event) => {
-      if (draggedAvatarId === null || draggedAvatarId === avatarId) return;
-      // Accepting the drop requires cancelling dragover.
-      event.preventDefault();
-      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-      const position = dropPositionAt(row, event.clientY);
-      row.classList.toggle(DROP_BEFORE_CLASS, position === 'before');
-      row.classList.toggle(DROP_AFTER_CLASS, position === 'after');
-    });
-    row.addEventListener('dragleave', () => clearDropIndicators(row));
-    row.addEventListener('drop', (event) => {
-      event.preventDefault();
-      clearDropIndicators(row);
-      if (draggedAvatarId === null) return;
-      const nextIds = moveAvatarId(orderedIds, draggedAvatarId, avatarId, dropPositionAt(row, event.clientY));
-      void saveAvatarOrder(nextIds);
-    });
-  }
-
-  function avatarRow(avatar: OwnedAvatar, orderedIds: readonly number[]): HTMLLIElement {
-    if (avatar.id === renamingAvatarId) {
-      const input = element('input', {
-        type: 'text',
-        value: avatar.displayName,
-        placeholder: MESSAGES.renameAvatarPlaceholder,
-        title: avatar.name,
-      });
-      const finishRenaming = () => {
-        renamingAvatarId = null;
-        void render();
-      };
-      input.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape') return;
-        // Cancel only the edit; the document-level handler would close the whole menu.
-        event.stopPropagation();
-        finishRenaming();
-      });
-      const form = element('form', { className: 'avatar-form rename-form' }, [
-        input,
-        element('button', { type: 'submit', textContent: MESSAGES.saveAvatarName }),
-      ]);
-      form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        void renameAvatar(avatar.id, input.value).then(finishRenaming);
-      });
-      return element('li', {}, [form]);
-    }
-    const handle = svgIcon(LINE_ICON_VIEW_BOX, DRAG_HANDLE_ICON_PATHS, 'drag-handle');
-    const link = element('a', {
-      href: itemPageUrl(avatar.id),
-      target: '_blank',
-      rel: 'noopener',
-      title: avatar.name,
-      textContent: avatar.displayName,
-    });
-    // Otherwise dragging the name drags its URL instead of the row.
-    link.draggable = false;
-    const row = element('li', {}, [
-      handle,
-      link,
-      element('span', { className: 'avatar-actions' }, [
-        linkButton(MESSAGES.renameAvatar, () => {
-          renamingAvatarId = avatar.id;
-          void render();
-        }),
-        avatar.isManual
-          ? linkButton(MESSAGES.removeAvatar, () => void removeManualAvatar(avatar.id))
-          : element('span', { className: 'avatar-source', textContent: MESSAGES.detectedAvatarSource }),
-      ]),
-    ]);
-    makeReorderable(row, avatar.id, orderedIds);
-    return row;
-  }
-
-  async function addAvatarById(id: number): Promise<void> {
-    try {
-      const item = await fetchItemJson(id, getLanguage(location.pathname));
-      avatarError = '';
-      avatarDraft = '';
-      await addManualAvatar({ id, name: item.name });
-    } catch (error) {
-      avatarError = error instanceof ItemNotFoundError ? MESSAGES.avatarNotFound : MESSAGES.avatarFetchFailed;
-    }
-    void render();
-  }
+  const buildAvatarSection = createAvatarSection(() => void render());
+  const buildKeywordSection = createKeywordSection(() => void render());
 
   async function render(): Promise<void> {
-    const [
-      settings,
-      rules,
-      shopNames,
-      ownedItems,
-      librarySyncedAt,
-      avatars,
-      theme,
-      showFeaturedLinks,
-      showRecentlyViewed,
-      searchIn3dModels,
-    ] = await Promise.all([
-        settingsItem.getValue(),
-        ngRulesItem.getValue(),
-        shopDisplayNamesItem.getValue(),
-        ownedItemsItem.getValue(),
-        librarySyncedAtItem.getValue(),
-        loadOwnedAvatars(),
-        themeItem.getValue(),
-        showFeaturedLinksItem.getValue(),
-        showRecentlyViewedItem.getValue(),
-        searchIn3dModelsItem.getValue(),
-      ]);
-
-    const modeButtons = DISPLAY_MODES.map((mode) => {
-      const button = element('button', { type: 'button', textContent: MESSAGES.displayModes[mode] });
-      button.setAttribute('aria-pressed', String(settings.ngDisplayMode === mode));
-      button.addEventListener('click', () => void settingsItem.setValue({ ...settings, ngDisplayMode: mode }));
-      return button;
-    });
-    const modeSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.displayModeHeading }),
-      element('div', { className: 'segmented' }, modeButtons),
-    ]);
-
-    const themeButtons = THEMES.map((option) => {
-      const button = element('button', { type: 'button', textContent: MESSAGES.themes[option] });
-      button.setAttribute('aria-pressed', String(theme === option));
-      button.addEventListener('click', () => void themeItem.setValue(option));
-      return button;
-    });
-    const themeControl = element('div', { className: 'segmented compact', title: MESSAGES.themeHeading }, themeButtons);
-    themeControl.setAttribute('role', 'group');
-    themeControl.setAttribute('aria-label', MESSAGES.themeHeading);
-
-    const shopList = rules.shopSubdomains.length
-      ? element(
-          'ul',
-          {},
-          rules.shopSubdomains.map((subdomain) =>
-            element('li', {}, [
-              element('a', {
-                href: shopUrl(subdomain),
-                target: '_blank',
-                rel: 'noopener',
-                textContent: shopNames[subdomain] ?? subdomain,
-              }),
-              linkButton(MESSAGES.removeNgRule, () => void removeExcludedShop(subdomain)),
-            ]),
-          ),
-        )
-      : element('p', { className: 'empty', textContent: MESSAGES.noExcludedShops });
-    const shopSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.excludedShopsHeading(rules.shopSubdomains.length) }),
-      shopList,
-    ]);
-
-    const keywordInput = element('input', {
-      type: 'text',
-      placeholder: MESSAGES.keywordPlaceholder,
-      value: keywordDraft,
-    });
-    keywordInput.addEventListener('input', () => {
-      keywordDraft = keywordInput.value;
-    });
-    const keywordForm = element('form', { className: 'keyword-form' }, [
-      keywordInput,
-      element('button', { type: 'submit', textContent: MESSAGES.addKeyword }),
-    ]);
-    keywordForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const pattern = keywordInput.value.trim();
-      if (pattern === '') return;
-      if (!compileKeyword(pattern)) {
-        keywordError = MESSAGES.invalidKeyword;
-        void render();
-        return;
-      }
-      keywordError = '';
-      keywordDraft = '';
-      void addExcludedKeyword(pattern);
-    });
-    const keywordSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.excludedKeywordsHeading(rules.keywords.length) }),
-      keywordForm,
-      ...(keywordError ? [element('p', { className: 'error', textContent: keywordError })] : []),
-      element(
-        'ul',
-        {},
-        rules.keywords.map((pattern) =>
-          element('li', {}, [
-            element('span', { className: 'keyword', textContent: pattern }),
-            linkButton(MESSAGES.removeNgRule, () => void removeExcludedKeyword(pattern)),
-          ]),
-        ),
-      ),
-      element('p', { className: 'hint', textContent: MESSAGES.keywordHint }),
-    ]);
-
-    const settingToggle = (key: 'showOwnedBadge' | 'dimSeenItems' | 'glowSaleItems' | 'infiniteScroll', label: string) => {
-      const checkbox = element('input', { type: 'checkbox', checked: settings[key] });
-      checkbox.addEventListener('change', () => {
-        const next: Settings = { ...settings, [key]: checkbox.checked };
-        void settingsItem.setValue(next);
-      });
-      return element('label', { className: 'checkbox' }, [checkbox, label]);
-    };
-    const badgeSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.badgeSettingsHeading }),
-      settingToggle('showOwnedBadge', MESSAGES.showOwnedBadge),
-      settingToggle('dimSeenItems', MESSAGES.dimSeenItems),
-      element('p', {
-        className: 'hint',
-        textContent: MESSAGES.ownedSummary(
-          countOwnedItems(ownedItems),
-          librarySyncedAt === null ? null : new Date(librarySyncedAt),
-        ),
-      }),
-      element('a', {
-        className: 'link-button',
-        href: LIBRARY_URL,
-        target: '_blank',
-        rel: 'noopener',
-        textContent: MESSAGES.openLibraryToSync,
-      }),
-    ]);
-
-    const sectionToggle = (item: typeof showFeaturedLinksItem, checked: boolean, label: string) => {
-      const checkbox = element('input', { type: 'checkbox', checked });
-      checkbox.addEventListener('change', () => void item.setValue(checkbox.checked));
-      return element('label', { className: 'checkbox' }, [checkbox, label]);
-    };
-    const boothPageSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.boothPageHeading }),
-      sectionToggle(showRecentlyViewedItem, showRecentlyViewed, MESSAGES.showRecentlyViewed),
-      element('p', { className: 'hint', textContent: MESSAGES.recentlyViewedHint }),
-      sectionToggle(showFeaturedLinksItem, showFeaturedLinks, MESSAGES.showFeaturedLinks),
-    ]);
-    const saleGlowSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.saleGlowHeading }),
-      settingToggle('glowSaleItems', MESSAGES.glowSaleItems),
-    ]);
-    const searchSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.searchHeading }),
-      sectionToggle(searchIn3dModelsItem, searchIn3dModels, MESSAGES.searchIn3dModels),
-      settingToggle('infiniteScroll', MESSAGES.infiniteScroll),
-    ]);
-
-    const avatarInput = element('input', {
-      type: 'text',
-      placeholder: MESSAGES.avatarInputPlaceholder,
-      value: avatarDraft,
-    });
-    avatarInput.addEventListener('input', () => {
-      avatarDraft = avatarInput.value;
-    });
-    const avatarForm = element('form', { className: 'avatar-form' }, [
-      avatarInput,
-      element('button', { type: 'submit', textContent: MESSAGES.addAvatar }),
-    ]);
-    avatarForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (avatarInput.value.trim() === '') return;
-      const id = parseAvatarInput(avatarInput.value);
-      if (id === null) {
-        avatarError = MESSAGES.invalidAvatarInput;
-        void render();
-        return;
-      }
-      void addAvatarById(id);
-    });
-    const orderedAvatarIds = avatars.map((avatar) => avatar.id);
-    const avatarSection = element('section', {}, [
-      element('h3', { textContent: MESSAGES.ownedAvatarsHeading(avatars.length) }),
-      avatarForm,
-      ...(avatarError ? [element('p', { className: 'error', textContent: avatarError })] : []),
-      avatars.length
-        ? element(
-            'ul',
-            { className: 'avatar-list' },
-            avatars.map((avatar) => avatarRow(avatar, orderedAvatarIds)),
-          )
-        : element('p', { className: 'empty', textContent: MESSAGES.noOwnedAvatars }),
-      element('p', { className: 'hint', textContent: MESSAGES.ownedAvatarsHint }),
-      ...(avatars.length > 1 ? [element('p', { className: 'hint', textContent: MESSAGES.avatarOrderHint })] : []),
-    ]);
-
+    const state = await loadMenuState();
     header.replaceChildren(
       element('span', { className: 'panel-title', textContent: MESSAGES.extensionMenuLabel }),
-      themeControl,
+      buildThemeControl(state.theme),
     );
     const summary = element('p', {
       className: 'panel-summary',
       textContent: MESSAGES.excludedOnThisPage(options.countExcluded()),
     });
     body.replaceChildren(
-      tabPanel('boothPage', [boothPageSection, saleGlowSection, searchSection]),
-      tabPanel('badges', [badgeSection]),
-      tabPanel('avatars', [avatarSection]),
-      tabPanel('exclusion', [summary, modeSection, shopSection, keywordSection]),
+      tabPanel('boothPage', buildBoothPageSections(state)),
+      tabPanel('badges', [buildBadgeSection(state)]),
+      tabPanel('avatars', [buildAvatarSection(state.avatars)]),
+      tabPanel('exclusion', [
+        summary,
+        buildDisplayModeSection(state.settings),
+        buildExcludedShopSection(state.rules.shopSubdomains, state.shopNames),
+        buildKeywordSection(state.rules.keywords),
+      ]),
     );
     body.querySelector<HTMLInputElement>('.rename-form input')?.focus();
   }
@@ -495,6 +154,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     showFeaturedLinksItem,
     showRecentlyViewedItem,
     searchIn3dModelsItem,
+    forceEnglishItem,
     manualAvatarsItem,
     detectedAvatarsItem,
     avatarDisplayNamesItem,

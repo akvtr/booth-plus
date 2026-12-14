@@ -5,6 +5,7 @@ import { findBrokenParts } from '@/src/booth/pageHealth';
 import { MARKET_LIST_PAGE } from '@/src/booth/selectors';
 import { getLanguage, getShopSubdomain, sameOriginItemPageUrl } from '@/src/booth/urls';
 import { createAvatarCompatibility } from '@/src/features/avatarCompatibility';
+import { applyMessageLanguage } from '@/src/features/forceEnglish';
 import { createItemBadges } from '@/src/features/itemBadges';
 import { mountHistoryButton } from '@/src/features/historyButton';
 import { mountInfiniteScroll } from '@/src/features/infiniteScroll';
@@ -24,6 +25,7 @@ import { wait } from '@/src/wait';
  * from the exclusion of the rest.
  */
 export async function runItemListPage(context: { onInvalidated(callback: () => void): void }): Promise<void> {
+  await applyMessageLanguage(document);
   const currentShop = getShopSubdomain(location.hostname);
   const ngFilter = await createNgFilter({ exemptShopSubdomain: currentShop });
   const itemBadges = await createItemBadges();

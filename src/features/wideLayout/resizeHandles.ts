@@ -12,10 +12,9 @@ export const COLUMN_WIDTH_RANGES: Record<ResizableColumn, { min: number; max: nu
 };
 const KEYBOARD_STEP = 16;
 
-const LABELS: Record<ResizableColumn, string> = {
-  sidebar: MESSAGES.resizeSidebar,
-  previewPanel: MESSAGES.resizePreviewPanel,
-};
+// A function, not a table, so the label is read after the page language is chosen.
+const labelOf = (column: ResizableColumn): string =>
+  column === 'sidebar' ? MESSAGES.resizeSidebar : MESSAGES.resizePreviewPanel;
 
 export function clampWidth(column: ResizableColumn, width: number, max = COLUMN_WIDTH_RANGES[column].max): number {
   return Math.round(Math.min(Math.max(width, COLUMN_WIDTH_RANGES[column].min), max));
@@ -41,7 +40,7 @@ function createHandle(column: ResizableColumn, options: ResizeHandleOptions): HT
   handle.title = MESSAGES.resizeHint;
   handle.setAttribute('role', 'separator');
   handle.setAttribute('aria-orientation', 'vertical');
-  handle.setAttribute('aria-label', LABELS[column]);
+  handle.setAttribute('aria-label', labelOf(column));
   handle.setAttribute('aria-valuemin', String(COLUMN_WIDTH_RANGES[column].min));
   handle.setAttribute('aria-valuemax', String(COLUMN_WIDTH_RANGES[column].max));
   // The sidebar's handle is on its right and the panel's on its left, so dragging right grows only the sidebar.

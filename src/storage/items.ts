@@ -68,6 +68,13 @@ export const searchIn3dModelsItem = storage.defineItem<boolean>('sync:searchIn3d
   fallback: true,
 });
 
+// Whether English BOOTH pages get their leftover Japanese translated and Booth Plus's own text in English.
+// On by default: it changes nothing on pages shown in other languages.
+export const forceEnglishItem = storage.defineItem<boolean>('sync:forceEnglish', {
+  version: INITIAL_SCHEMA_VERSION,
+  fallback: true,
+});
+
 // Pixel widths of the wide layout's resizable columns on search and item-list pages.
 export interface WideLayoutWidths {
   sidebar: number;
