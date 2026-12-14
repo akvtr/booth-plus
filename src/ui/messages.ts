@@ -1,5 +1,5 @@
 // User-facing strings live here so a later move to browser.i18n touches one file.
-export const MESSAGES = {
+const JAPANESE_MESSAGES = {
   cardMenuLabel: 'Booth Plus メニュー',
   excludeShop: 'このショップを除外',
   ngReasonShop: (shopName: string) => `除外されたショップ: ${shopName}`,
@@ -13,6 +13,8 @@ export const MESSAGES = {
   menuTabs: { boothPage: '表示', badges: '購入・閲覧', avatars: '所持アバター', exclusion: '除外' },
   boothPageHeading: 'BOOTH の表示',
   showFeaturedLinks: 'トップページの「注目のリンク」を表示',
+  forceEnglish: '英語版の BOOTH に残る日本語を英語にする',
+  forceEnglishHint: 'Booth Plus の表示も英語になります。商品名など出品者が書いた文は訳しません。ページの再読み込み後に反映されます',
   showRecentlyViewed: '「最近見た商品」を表示',
   recentlyViewedHint: '非表示の間も、ヘッダーの時計アイコンから閲覧履歴を開けます',
   viewHistory: '閲覧履歴',
@@ -95,6 +97,8 @@ export const MESSAGES = {
   searchCategoryAll: 'すべてのカテゴリ',
   searchCategoryClear: '解除',
   searchCategoryWholeThreeD: '3Dモデル全体',
+  // Category values are BOOTH's Japanese names, which it accepts in every language.
+  categoryName: (category: string) => category,
   openLibraryToSync: 'ライブラリを開いて同期',
   totalPurchases: '購入金額を集計',
   purchaseTotalListProgress: (page: number) => `購入履歴を読み込み中… ${page} ページ目`,
@@ -118,4 +122,163 @@ export const MESSAGES = {
     listLayout: '検索結果のレイアウト(ワイドレイアウト、無限スクロール、右側のプレビュー欄)',
     itemCards: '商品カードの読み取り(除外、バッジ、対応アバター表示、クイックプレビュー、セール中の商品の発光)',
   },
-} as const;
+};
+
+export type Messages = typeof JAPANESE_MESSAGES;
+
+const ENGLISH_LOCALE = 'en-US';
+// English BOOTH writes prices as "1,000 JPY" (observed 2026-12-08).
+const formatYen = (amount: number) => `${amount.toLocaleString(ENGLISH_LOCALE)} JPY`;
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// English BOOTH's names for the categories, keyed by the Japanese names the picker searches with
+// (observed 2026-12-08 in the category filter of /en/browse/3D Models).
+const ENGLISH_CATEGORY_NAMES: Record<string, string> = {
+  '3Dモデル': '3D Models',
+  '3Dキャラクター': '3D Characters',
+  '3D衣装': '3D Clothing',
+  '3D髪型': '3D Hair',
+  '3D装飾品': '3D Accessories',
+  '3D靴': '3D Shoes',
+  '3D小道具': '3D Props',
+  '3Dテクスチャ': '3D Textures',
+  '3Dツール・システム': '3D Tools & Systems',
+  '3Dモーション・アニメーション': '3D Motion & Animation',
+  '3D環境・ワールド': '3D Environments / World',
+  '3Dモデル（その他）': '3D Models (Other)',
+};
+
+const ENGLISH_MESSAGES: Messages = {
+  cardMenuLabel: 'Booth Plus menu',
+  excludeShop: 'Exclude this shop',
+  ngReasonShop: (shopName: string) => `Excluded shop: ${shopName}`,
+  ngReasonKeyword: (pattern: string) => `Excluded word: ${pattern}`,
+  reveal: 'Show',
+  removeNgRule: 'Stop excluding',
+  extensionMenuLabel: 'Booth Plus',
+  excludedOnThisPage: (count: number) => `${count} excluded on this page`,
+  displayModeHeading: 'Excluded items',
+  displayModes: { hide: 'Hide', dim: 'Dim', collapse: 'Collapse' },
+  menuTabs: { boothPage: 'Display', badges: 'Owned & seen', avatars: 'Avatars', exclusion: 'Exclusion' },
+  boothPageHeading: 'BOOTH pages',
+  showFeaturedLinks: 'Show "Featured Links" on the top page',
+  forceEnglish: 'Force English',
+  forceEnglishHint:
+    "Translates Japanese that English BOOTH leaves untranslated, and shows Booth Plus in English. Text written by sellers, such as item names, stays as is. Applies after reloading the page",
+  showRecentlyViewed: 'Show "Recently Viewed Items"',
+  recentlyViewedHint: 'While hidden, the clock icon in the header still opens your browsing history',
+  viewHistory: 'Browsing history',
+  openPreview: 'Preview',
+  closePreview: 'Close',
+  previewLoading: 'Loading…',
+  previewPanelLabel: 'Booth Plus preview',
+  previewPanelHint: "Click the eye icon on a thumbnail, or press Space over a card, to see the item's details here",
+  previewNotFound: 'Item not found',
+  previewFailed: "Couldn't load the item. Please try again later",
+  resizeSidebar: 'Filter width',
+  resizePreviewPanel: 'Preview width',
+  resizeHint: 'Drag to resize, double-click to reset',
+  zoomImage: 'Enlarge image',
+  closeImageViewer: 'Close enlarged image',
+  previousImage: 'Previous image',
+  nextImage: 'Next image',
+  showImage: (position: number) => `Image ${position}`,
+  imagePosition: (position: number, total: number) => `${position} / ${total}`,
+  soldOut: 'Sold out',
+  endOfSale: 'No longer sold',
+  variationsHeading: 'Variations',
+  unnamedVariation: '(Unnamed)',
+  showAllVariations: (count: number) => `Show all (${count})`,
+  showFewerVariations: 'Show fewer',
+  wishCount: (count: number) => `Likes ${count.toLocaleString(ENGLISH_LOCALE)}`,
+  tagsHeading: 'Tags',
+  compatibleAvatarsHeading: 'Compatible owned avatars',
+  descriptionHeading: 'Description (beginning)',
+  openItemPage: 'Open item page',
+  formatPrice: formatYen,
+  themeHeading: 'Theme',
+  themes: { light: 'Light', dark: 'Dark', system: 'System' },
+  excludedShopsHeading: (count: number) => `Excluded shops (${count})`,
+  noExcludedShops: 'Add one from the B+ button on an item card',
+  excludedKeywordsHeading: (count: number) => `Excluded words (${count})`,
+  keywordPlaceholder: 'Word or /regex/',
+  addKeyword: 'Add',
+  invalidKeyword: 'The regular expression is not valid',
+  keywordHint:
+    'Excludes items whose names contain the word (full-width and half-width, upper and lower case are treated alike)',
+  syncLibrary: 'Sync library',
+  syncProgress: (page: number, foundCount: number) => `Syncing… page ${page} (${foundCount} items)`,
+  syncSignInRequired: 'Sign in before syncing',
+  syncFailed: 'Sync failed. Please try again later',
+  ownedSummary: (count: number, syncedAt: Date | null) =>
+    `${count} purchased, received or downloaded items recorded` +
+    (syncedAt ? ` (last synced: ${syncedAt.toLocaleString(ENGLISH_LOCALE)})` : ' (not synced yet)'),
+  detectedAvatarSummary: (count: number) => ` / ${count} owned avatars`,
+  ownedAvatarsHeading: (count: number) => `Owned avatars (${count})`,
+  avatarInputPlaceholder: "Avatar's item URL or ID",
+  addAvatar: 'Add',
+  invalidAvatarInput: 'Enter an item URL or item ID',
+  avatarNotFound: 'Item not found',
+  avatarFetchFailed: "Couldn't load the item. Please try again later",
+  detectedAvatarSource: 'Auto',
+  removeAvatar: 'Remove',
+  renameAvatar: 'Rename',
+  saveAvatarName: 'Save',
+  renameAvatarPlaceholder: 'Leave empty to use the automatic name',
+  noOwnedAvatars: 'Syncing your library adds the avatars you own automatically',
+  avatarCompatibleBadge: (avatarNames: readonly string[]) =>
+    avatarNames.length === 1
+      ? `✓ ${avatarNames[0]}`
+      : `✓ ${avatarNames[0]} +${avatarNames.length - 1}`,
+  avatarCompatibleListLabel: 'Compatible owned avatars',
+  ownedAvatarsHint:
+    'Items whose description contains an avatar\'s item ID or URL get a "✓ avatar name" badge',
+  ownedBadges: { bought: 'Purchased', gift: 'Received (gift)', free: 'Downloaded (free)' },
+  badgeSettingsHeading: 'Owned and seen items',
+  showOwnedBadge: 'Badge items you purchased, received or downloaded',
+  dimSeenItems: 'Dim items you have viewed',
+  saleGlowHeading: 'Items on sale',
+  glowSaleItems: 'Highlight items on sale',
+  pageSeparator: (page: number) => `— Page ${page} —`,
+  nextPageLoading: 'Loading the next page…',
+  nextPageFailed: "Couldn't load the next page. Use the page links below to open it",
+  searchHeading: 'Search',
+  searchIn3dModels: 'Category picker in the search bar',
+  infiniteScroll: 'Infinite scroll',
+  searchCategoryLabel: 'Category to search',
+  searchCategoryAll: 'All categories',
+  searchCategoryClear: 'Clear',
+  searchCategoryWholeThreeD: 'All 3D Models',
+  categoryName: (category: string) => ENGLISH_CATEGORY_NAMES[category] ?? category,
+  openLibraryToSync: 'Open the library to sync',
+  totalPurchases: 'Total my purchases',
+  purchaseTotalListProgress: (page: number) => `Loading order history… page ${page}`,
+  purchaseTotalDetailProgress: (done: number, total: number) => `Loading amounts… ${done} / ${total}`,
+  purchaseTotalSignInRequired: 'Sign in before totaling',
+  purchaseTotalFormatChanged: "BOOTH's order history has changed, so it couldn't be totaled",
+  purchaseTotalFailed: 'Totaling failed. Please try again later',
+  purchaseTotalSummary: (total: number, orderCount: number, totaledAt: Date | null) =>
+    totaledAt === null
+      ? 'Purchases not totaled yet'
+      : `Total spent ${formatYen(total)} (${orderCount} orders / last totaled: ${totaledAt.toLocaleString(ENGLISH_LOCALE)})`,
+  yearlyChartHeading: 'By year',
+  monthlyChartHeading: (year: number, total: number) => `By month in ${year} (${formatYen(total)})`,
+  yearLabel: (year: number) => String(year),
+  monthLabel: (monthIndex: number) => MONTH_NAMES[monthIndex] ?? String(monthIndex + 1),
+  chartBarValue: (label: string, amount: number) => `${label}: ${formatYen(amount)}`,
+  selectYearHint: "Select a year's bar to see that year by month",
+  avatarOrderHint: 'Drag to reorder. Avatars higher up are named first in badges',
+  brokenPartsHeading: 'Turned off because BOOTH changed its pages',
+  brokenParts: {
+    listLayout: 'Search result layout (wide layout, infinite scroll, preview panel on the right)',
+    itemCards: 'Reading item cards (exclusion, badges, compatible avatars, quick preview, sale highlight)',
+  },
+};
+
+// Read at the moment each string is shown, so the choice made at startup reaches every feature.
+export let MESSAGES: Messages = JAPANESE_MESSAGES;
+
+/** Switches every later message to English. Called once at startup, before any UI is built. */
+export function useEnglishMessages(): void {
+  MESSAGES = ENGLISH_MESSAGES;
+}

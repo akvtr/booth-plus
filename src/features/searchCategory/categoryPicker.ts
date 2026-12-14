@@ -21,14 +21,14 @@ const SUBCATEGORY_CLASS = 'subcategory';
 
 // The pill names the category the search runs in.
 function categoryLabel(category: SearchCategory): string {
-  return category === ALL_CATEGORIES ? MESSAGES.searchCategoryAll : category;
+  return category === ALL_CATEGORIES ? MESSAGES.searchCategoryAll : MESSAGES.categoryName(category);
 }
 
 // The menu names what choosing each entry does, since the 3D model category sits above its own children.
 function optionLabel(category: SearchCategory): string {
   if (category === ALL_CATEGORIES) return MESSAGES.searchCategoryClear;
   if (category === THREE_D_MODELS_CATEGORY) return MESSAGES.searchCategoryWholeThreeD;
-  return category;
+  return MESSAGES.categoryName(category);
 }
 
 /**

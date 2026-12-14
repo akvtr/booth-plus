@@ -1,3 +1,4 @@
+import { fetchAccountsDocument } from '@/src/booth/accountsPage';
 import { ORDERS } from '@/src/booth/selectors';
 import type { PurchaseRecord } from '@/src/storage/items';
 
@@ -111,10 +112,6 @@ export async function totalPurchases(
   return records;
 }
 
-export async function fetchOrdersDocument(path: string): Promise<Document> {
-  const response = await fetch(path, { credentials: 'include' });
-  if (!response.ok) throw new Error(`Failed to load ${path}: HTTP ${response.status}`);
-  // A signed-out session redirects to the sign-in page, which would look like an empty history.
-  if (!new URL(response.url).pathname.startsWith(ORDERS_PATH)) throw new OrdersSignInRequiredError();
-  return new DOMParser().parseFromString(await response.text(), 'text/html');
+export function fetchOrdersDocument(path: string): Promise<Document> {
+  return fetchAccountsDocument(path, ORDERS_PATH, () => new OrdersSignInRequiredError());
 }

@@ -1,3 +1,4 @@
+import { applyMessageLanguage } from '@/src/features/forceEnglish';
 import { extractLibraryItemIds, getLibrarySectionKind } from '@/src/features/ownedItems/librarySync';
 import { mountLibrarySyncBar } from '@/src/features/ownedItems/librarySyncBar';
 import { ownedItemsItem } from '@/src/storage/items';
@@ -8,6 +9,7 @@ export default defineContentScript({
   matches: ['*://accounts.booth.pm/library*'],
   runAt: 'document_idle',
   async main(context) {
+    await applyMessageLanguage(document);
     // Passive collection: whatever library page the user opens is recorded without extra requests.
     const kind = getLibrarySectionKind(location.pathname);
     const idsOnPage = extractLibraryItemIds(document);
