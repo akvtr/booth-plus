@@ -131,6 +131,10 @@ button.column {
   white-space: nowrap;
 }
 
+.column[aria-pressed='false'] .bar-fill {
+  background: var(--bp-color-chart-bar-muted);
+}
+
 .column[aria-pressed='true'] .label {
   color: var(--bp-color-text);
   font-weight: 700;

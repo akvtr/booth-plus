@@ -19,5 +19,6 @@ html.bp-dark {
   --bp-color-icon: #e4e4e4;
   /* Its own step for the dark surface, not an inverted light value. */
   --bp-color-chart-bar: #2aa5b5;
+  --bp-color-chart-bar-muted: #5c5c5c;
   --bp-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
