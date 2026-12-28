@@ -30,6 +30,8 @@ type MenuTab = (typeof MENU_TABS)[number];
 
 export interface ExtensionMenuOptions {
   countExcluded: () => number;
+  // Calls back when the count may have changed without a setting changing, e.g. once wish counts have loaded.
+  onExcludedChange?: (listener: () => void) => () => void;
   // Parts of this page that BOOTH changed, shown above the tabs so they are seen whichever tab is open.
   brokenParts?: readonly BrokenPart[];
 }
@@ -106,16 +108,18 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   const buildKeywordSection = createKeywordSection(() => void render());
   const wishCountSection = createWishCountSection(() => rerenderIfOpen());
 
+  const summary = element('p', { className: 'panel-summary' });
+  function updateSummary(): void {
+    summary.textContent = MESSAGES.excludedOnThisPage(options.countExcluded());
+  }
+
   async function render(): Promise<void> {
     const state = await loadMenuState();
     header.replaceChildren(
       element('span', { className: 'panel-title', textContent: MESSAGES.extensionMenuLabel }),
       buildThemeControl(state.theme),
     );
-    const summary = element('p', {
-      className: 'panel-summary',
-      textContent: MESSAGES.excludedOnThisPage(options.countExcluded()),
-    });
+    updateSummary();
     body.replaceChildren(
       tabPanel('boothPage', buildBoothPageSections(state)),
       tabPanel('badges', [buildBadgeSection(state)]),
@@ -185,6 +189,10 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     avatarOrderItem,
   ].map((item) => item.watch(rerenderIfOpen));
 
+  const stopWatchingExcluded = options.onExcludedChange?.(() => {
+    if (!panel.hidden) updateSummary();
+  });
+
   function place(): void {
     const searchBox = document.querySelector<HTMLElement>(HEADER.searchBox);
     // getClientRects is empty when the box or an ancestor is display:none (mobile layout).
@@ -211,6 +219,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     document.removeEventListener('pointerup', onPointerRelease);
     document.removeEventListener('pointercancel', onPointerRelease);
     unwatchers.forEach((unwatch) => unwatch());
+    stopWatchingExcluded?.();
     host.remove();
   };
 }
