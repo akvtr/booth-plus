@@ -122,7 +122,6 @@ export function createAvatarSection(rerender: () => void): (avatars: readonly Ow
       buildForm(),
       ...errorMessage(error),
       buildList(avatars),
-      element('p', { className: 'hint', textContent: MESSAGES.ownedAvatarsHint }),
       ...(avatars.length > 1 ? [element('p', { className: 'hint', textContent: MESSAGES.avatarOrderHint })] : []),
     ]);
 }

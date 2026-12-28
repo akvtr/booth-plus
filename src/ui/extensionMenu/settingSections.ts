@@ -45,10 +45,8 @@ export function buildBoothPageSections(state: MenuState): HTMLElement[] {
         showRecentlyViewed,
         (checked) => void showRecentlyViewedItem.setValue(checked),
       ),
-      element('p', { className: 'hint', textContent: MESSAGES.recentlyViewedHint }),
       checkbox(MESSAGES.showFeaturedLinks, showFeaturedLinks, (checked) => void showFeaturedLinksItem.setValue(checked)),
       checkbox(MESSAGES.forceEnglish, forceEnglish, (checked) => void forceEnglishItem.setValue(checked)),
-      element('p', { className: 'hint', textContent: MESSAGES.forceEnglishHint }),
     ]),
     element('section', {}, [
       element('h3', { textContent: MESSAGES.saleGlowHeading }),
