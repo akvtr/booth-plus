@@ -132,6 +132,10 @@ export async function createNgFilter(options: NgFilterOptions = {}): Promise<NgF
   }
 
   function updateEmptyNotice(): void {
+    if (!wishCountRule.isOn()) {
+      emptyNotice.remove();
+      return;
+    }
     const cardLists = findMainCardLists();
     const shownCards = cardLists.flatMap((cardList) =>
       [...cardList.querySelectorAll<HTMLElement>(LEGACY_CARD.root)].filter((card) => card.dataset.bpNg !== 'hide'),
@@ -188,9 +192,9 @@ export async function createNgFilter(options: NgFilterOptions = {}): Promise<NgF
     },
     prepareAddedPage: (cardList) => wishCountRule.prepareAddedPage(cardList),
     hidesWholePage(cardList) {
+      if (!wishCountRule.isOn()) return false;
       const addedCards = [...cardList.querySelectorAll<HTMLElement>(LEGACY_CARD.root)].map(parseCard);
       return (
-        wishCountRule.isOn() &&
         addedCards.length > 0 &&
         addedCards.every(
           (card) => card && (wishCountRule.hides(card) || (displayMode === 'hide' && matcher(card) !== null)),
