@@ -21,6 +21,7 @@ import { buildDisplayModeSection, buildExcludedShopSection, createKeywordSection
 import styles from './extensionMenu.css?inline';
 import { loadMenuState } from './menuState';
 import { buildBadgeSection, buildBoothPageSections, buildThemeControl } from './settingSections';
+import { createWishCountSection } from './wishCountSection';
 
 const HOST_TAG = 'booth-plus-menu';
 const FLOATING_CLASS = 'bp-floating';
@@ -103,6 +104,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
 
   const buildAvatarSection = createAvatarSection(() => void render());
   const buildKeywordSection = createKeywordSection(() => void render());
+  const wishCountSection = createWishCountSection(() => rerenderIfOpen());
 
   async function render(): Promise<void> {
     const state = await loadMenuState();
@@ -120,6 +122,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
       tabPanel('avatars', [buildAvatarSection(state.avatars)]),
       tabPanel('exclusion', [
         summary,
+        wishCountSection.build(state.settings),
         buildDisplayModeSection(state.settings),
         buildExcludedShopSection(state.rules.shopSubdomains, state.shopNames),
         buildKeywordSection(state.rules.keywords),
@@ -132,6 +135,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     if (open) void render();
+    else wishCountSection.dismissSuggestion();
   }
 
   toggle.addEventListener('click', () => setOpen(panel.hidden));
@@ -144,9 +148,29 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   document.addEventListener('click', onDocumentClick);
   document.addEventListener('keydown', onKeydown);
 
+  // Pressing on a control saves the input being left, and replacing the control before the release would
+  // lose the click, so renders wait for the release.
+  let pointerPressed = false;
+  let renderWaiting = false;
   const rerenderIfOpen = () => {
-    if (!panel.hidden) void render();
+    if (pointerPressed) renderWaiting = true;
+    else if (!panel.hidden) void render();
   };
+  const onPointerRelease = () => {
+    if (!pointerPressed) return;
+    // The click comes right after the release.
+    setTimeout(() => {
+      pointerPressed = false;
+      if (renderWaiting) rerenderIfOpen();
+      renderWaiting = false;
+    });
+  };
+  panel.addEventListener('pointerdown', (event) => {
+    // Not on the scrollbar, whose release browsers do not always report.
+    if ((event.target as Element).closest('button, label, a')) pointerPressed = true;
+  });
+  document.addEventListener('pointerup', onPointerRelease);
+  document.addEventListener('pointercancel', onPointerRelease);
   const unwatchers = [
     ngRulesItem,
     settingsItem,
@@ -184,6 +208,8 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
     window.removeEventListener('resize', onResize);
     document.removeEventListener('click', onDocumentClick);
     document.removeEventListener('keydown', onKeydown);
+    document.removeEventListener('pointerup', onPointerRelease);
+    document.removeEventListener('pointercancel', onPointerRelease);
     unwatchers.forEach((unwatch) => unwatch());
     host.remove();
   };

@@ -8,6 +8,10 @@ export const LEGACY_CARD = {
   thumbnailImage: '.item-card__thumbnail-image',
   shopName: '.item-card__shop-name',
   title: '.item-card__title',
+  // Empty in the page's HTML; BOOTH's React fills in the button once the counts have loaded (observed 2026-12-29).
+  wishButtonPlace: '.l-item-card-favorite',
+  // Its only text is the count, or a label in place of 0.
+  wishButton: '.l-item-card-favorite button',
 } as const;
 
 export const LEGACY_CARD_DATA_ATTRIBUTES = {

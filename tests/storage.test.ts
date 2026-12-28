@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { ngRulesItem, settingsItem } from '@/src/storage/items';
+import { updateSettings } from '@/src/storage/settings';
 
 beforeEach(() => fakeBrowser.reset());
 
@@ -21,5 +22,34 @@ it('turns the sale glow on for settings saved before it existed', async () => {
     dimSeenItems: true,
     infiniteScroll: true,
     glowSaleItems: true,
+    hideLowWishItems: false,
+    wishCountThreshold: 0,
+    infiniteScrollSuggested: false,
   });
+});
+
+it('keeps the wish count filter off for settings saved before it existed', async () => {
+  const saved = {
+    ngDisplayMode: 'collapse',
+    showOwnedBadge: true,
+    dimSeenItems: true,
+    infiniteScroll: false,
+    glowSaleItems: false,
+  };
+  await fakeBrowser.storage.sync.set({ settings: saved, settings$: { v: 2 } });
+  await settingsItem.migrate();
+  expect(await settingsItem.getValue()).toEqual({
+    ...saved,
+    hideLowWishItems: false,
+    wishCountThreshold: 0,
+    infiniteScrollSuggested: false,
+  });
+});
+
+it('keeps every change when settings are updated at the same time', async () => {
+  await Promise.all([
+    updateSettings(() => ({ wishCountThreshold: 10 })),
+    updateSettings(() => ({ hideLowWishItems: true })),
+  ]);
+  expect(await settingsItem.getValue()).toMatchObject({ wishCountThreshold: 10, hideLowWishItems: true });
 });
