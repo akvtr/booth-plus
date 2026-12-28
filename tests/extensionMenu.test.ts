@@ -334,3 +334,23 @@ it('turns the owned badge off and seen-item dimming on from the badges tab, keep
   expect(settings.showOwnedBadge).toBe(false);
   expect(settings.dimSeenItems).toBe(true);
 });
+
+it('updates the page count while open when items are excluded later', async () => {
+  let count = 0;
+  let notify: () => void = () => {};
+  const stop = vi.fn();
+  unmount = mountExtensionMenu({
+    countExcluded: () => count,
+    onExcludedChange: (listener) => {
+      notify = listener;
+      return stop;
+    },
+  });
+  const shadow = await openMenu();
+  count = 7;
+  notify();
+  expect(shadow.querySelector('.panel-summary')!.textContent).toBe('このページで 7 件を除外中');
+
+  unmount();
+  expect(stop).toHaveBeenCalled();
+});

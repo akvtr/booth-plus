@@ -54,6 +54,7 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
   });
   const unmountMenu = mountExtensionMenu({
     countExcluded: () => ngFilter.countExcluded(),
+    onExcludedChange: (listener) => ngFilter.onFiltered(listener),
     brokenParts: findBrokenParts(document, location),
   });
   const unmountShopExclusion = currentShop ? mountShopPageExclusion(currentShop) : () => {};
