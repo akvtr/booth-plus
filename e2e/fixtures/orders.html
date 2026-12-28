@@ -2,12 +2,24 @@
 <html lang="ja">
 <head><meta charset="utf-8"><title>Orders fixture</title></head>
 <body>
-<!-- accounts.booth.pm/orders as observed on 2026-12-05, trimmed to one order. -->
+<!-- accounts.booth.pm/orders as observed on 2026-12-05, with made-up orders. Goes on in ordersPage2.html. -->
 <div class="l-orders-index">
-  <a class="nav-reverse" href="/orders/1">
+  <a class="nav-reverse" href="/orders/5">
     <div class="badge order-state paid">paid</div>
+    <div class="u-tpg-caption1">冬のコート</div>
     <div class="u-tpg-caption2">注文日時: 2026/12/05 12:50:27</div>
   </a>
+  <a class="nav-reverse" href="/orders/4">
+    <div class="badge order-state cancelled">cancelled</div>
+    <div class="u-tpg-caption1">取り消した帽子</div>
+    <div class="u-tpg-caption2">注文日時: 2026/12/04 09:00:00</div>
+  </a>
+  <a class="nav-reverse" href="/orders/3">
+    <div class="badge order-state completed">completed</div>
+    <div class="u-tpg-caption1">とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名とても長い商品名</div>
+    <div class="u-tpg-caption2">注文日時: 2026/12/03 08:00:00</div>
+  </a>
+  <div class="pager"><a rel="next" href="/orders?page=2">2</a></div>
 </div>
 </body>
 </html>
