@@ -104,8 +104,13 @@ const FIXTURE_ROUTES: readonly FixtureRoute[] = [
   },
   { host: 'accounts.booth.pm', path: /^\/dashboard/, contentType: HTML, body: () => readFixture('cards.html') },
   { host: 'accounts.booth.pm', path: /^\/library/, contentType: HTML, body: () => readFixture('library.html') },
-  // Order detail pages too, where the purchase total must not appear.
-  { host: 'accounts.booth.pm', path: /^\/orders/, contentType: HTML, body: () => readFixture('orders.html') },
+  { host: 'accounts.booth.pm', path: /^\/orders\/\d+/, contentType: HTML, body: () => readFixture('orderDetail.html') },
+  {
+    host: 'accounts.booth.pm',
+    path: /^\/orders\/?$/,
+    contentType: HTML,
+    body: (_match, url) => readFixture(url.searchParams.get(PAGE_PARAMETER) === '2' ? 'ordersPage2.html' : 'orders.html'),
+  },
   { host: 'manage.booth.pm', path: /^\//, contentType: HTML, body: () => readFixture('cards.html') },
 ];
 

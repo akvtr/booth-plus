@@ -7,6 +7,10 @@ export interface YearTotal {
   total: number;
 }
 
+export interface PurchaseOrder extends PurchaseRecord {
+  id: number;
+}
+
 const yearOf = (record: PurchaseRecord) => Number(record.month.slice(0, 4));
 const monthIndexOf = (record: PurchaseRecord) => Number(record.month.slice(5, 7)) - 1;
 
@@ -35,4 +39,21 @@ export function monthlyTotals(records: readonly PurchaseRecord[], year: number):
     if (yearOf(record) === year) totals[monthIndexOf(record)]! += record.amount;
   }
   return totals;
+}
+
+/** The orders of one month, newest first; orders without a known date come last. */
+export function ordersInMonth(
+  recordsById: Readonly<Record<string, PurchaseRecord>>,
+  year: number,
+  monthIndex: number,
+): PurchaseOrder[] {
+  return Object.entries(recordsById)
+    .filter(([, record]) => yearOf(record) === year && monthIndexOf(record) === monthIndex)
+    .map(([id, record]) => ({ ...record, id: Number(id) }))
+    .sort((a, b) => {
+      const dateA = a.orderedAt ?? '';
+      const dateB = b.orderedAt ?? '';
+      if (dateA === dateB) return b.id - a.id;
+      return dateA < dateB ? 1 : -1;
+    });
 }

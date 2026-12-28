@@ -44,7 +44,7 @@ function orderDetailPage(amountText: string): Document {
 }
 
 describe('extractOrders', () => {
-  it('reads id, month and whether the order was paid', () => {
+  it('reads id, date, item name and whether the order was paid', () => {
     const page = ordersPage(
       [
         { id: 3, state: 'completed', createdAt: '2026/12/05 12:50:27' },
@@ -54,10 +54,31 @@ describe('extractOrders', () => {
       false,
     );
     expect(extractOrders(page)).toEqual([
-      { id: 3, isCounted: true, month: '2026-12' },
-      { id: 2, isCounted: true, month: '2026-03' },
-      { id: 1, isCounted: false, month: '2025-11' },
+      { id: 3, isCounted: true, month: '2026-12', orderedAt: '2026-12-05 12:50:27', itemSummary: 'Item 3' },
+      { id: 2, isCounted: true, month: '2026-03', orderedAt: '2026-03-01 00:00:00', itemSummary: 'Item 2' },
+      { id: 1, isCounted: false, month: '2025-11', orderedAt: '2025-11-26 19:47:47', itemSummary: 'Item 1' },
     ]);
+  });
+
+  it('joins several item names and pads the date', () => {
+    const page = ordersPage([{ id: 1, state: 'paid', createdAt: '2026/1/2 3:04:05' }], false);
+    page.querySelector('.u-tpg-caption1')!.insertAdjacentHTML(
+      'afterend',
+      '<div class="u-tpg-caption1">\n  Another\n  item </div>',
+    );
+    expect(extractOrders(page)[0]).toMatchObject({
+      month: '2026-01',
+      orderedAt: '2026-01-02 03:04:05',
+      itemSummary: 'Item 1 / Another item',
+    });
+  });
+
+  it('still reads an order without an item name', () => {
+    const page = ordersPage([{ id: 1, state: 'paid', createdAt: '2026/12/05 12:50:27' }], false);
+    page.querySelector('.u-tpg-caption1')!.remove();
+    const [order] = extractOrders(page);
+    expect(order!.month).toBe('2026-12');
+    expect(order!.itemSummary).toBeUndefined();
   });
 
   it('fails loudly when an order has no readable date', () => {
@@ -103,9 +124,10 @@ describe('totalPurchases', () => {
 
     const records = await totalPurchases({ fetchDocument, wait }, { 1: { amount: 500, month: '2025-01' } });
 
+    // Order 1 was saved without details, which come from the list and not from another request.
     expect(records).toEqual({
-      1: { amount: 500, month: '2025-01' },
-      3: { amount: 1200, month: '2026-12' },
+      1: { amount: 500, month: '2025-01', orderedAt: '2025-01-02 00:00:00', itemSummary: 'Item 1' },
+      3: { amount: 1200, month: '2026-12', orderedAt: '2026-12-05 12:50:27', itemSummary: 'Item 3' },
     });
     expect(fetchDocument.mock.calls.map(([path]) => path)).toEqual(Object.keys(pages));
     expect(wait).toHaveBeenCalledTimes(2);

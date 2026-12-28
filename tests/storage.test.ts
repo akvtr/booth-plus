@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { ngRulesItem, settingsItem } from '@/src/storage/items';
+import { ngRulesItem, purchaseRecordsItem, settingsItem } from '@/src/storage/items';
 import { updateSettings } from '@/src/storage/settings';
 
 beforeEach(() => fakeBrowser.reset());
@@ -52,4 +52,11 @@ it('keeps every change when settings are updated at the same time', async () => 
     updateSettings(() => ({ hideLowWishItems: true })),
   ]);
   expect(await settingsItem.getValue()).toMatchObject({ wishCountThreshold: 10, hideLowWishItems: true });
+});
+
+it('keeps purchase records saved before item names were added', async () => {
+  const saved = { 1: { amount: 1000, month: '2025-05' } };
+  await fakeBrowser.storage.local.set({ purchaseRecords: saved, purchaseRecords$: { v: 1 } });
+  await purchaseRecordsItem.migrate();
+  expect(await purchaseRecordsItem.getValue()).toEqual(saved);
 });

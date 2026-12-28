@@ -15,7 +15,9 @@ const MAX_ORDER_PAGES = 500;
 const COUNTED_ORDER_STATES: readonly string[] = ['paid', 'completed'];
 
 const ORDER_ID_PATTERN = /^\/orders\/(\d+)/;
-const ORDER_DATE_PATTERN = /(\d{4})\/(\d{1,2})\/\d{1,2}/;
+const ORDER_DATE_PATTERN = /(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}:\d{2}:\d{2}))?/;
+// Between item names, should BOOTH list several in one order.
+const ITEM_NAME_SEPARATOR = ' / ';
 // "200 JPY" in English, "¥ 200" in Japanese.
 const PAYMENT_AMOUNT_PATTERN = /[¥￥]\s*([\d,]+)|([\d,]+)\s*(?:JPY|円)/;
 
@@ -23,6 +25,8 @@ export interface OrderSummary {
   id: number;
   isCounted: boolean;
   month: string;
+  orderedAt: string;
+  itemSummary?: string;
 }
 
 /** Thrown when BOOTH's pages no longer look as expected, so a total is never silently short. */
@@ -30,9 +34,23 @@ export class OrderPageFormatError extends Error {}
 
 export class OrdersSignInRequiredError extends Error {}
 
-function parseMonth(text: string): string | null {
+function parseOrderDate(text: string): Pick<OrderSummary, 'month' | 'orderedAt'> | null {
   const match = ORDER_DATE_PATTERN.exec(text);
-  return match ? `${match[1]}-${match[2]!.padStart(2, '0')}` : null;
+  if (!match) return null;
+  const month = `${match[1]}-${match[2]!.padStart(2, '0')}`;
+  const time = match[4] ? ` ${match[4].padStart('HH:mm:ss'.length, '0')}` : '';
+  return { month, orderedAt: `${month}-${match[3]!.padStart(2, '0')}${time}` };
+}
+
+function readItemSummary(link: Element): string | undefined {
+  const names = [...link.querySelectorAll(ORDERS.orderItemName)]
+    .map((name) => (name.textContent ?? '').replace(/\s+/g, ' ').trim())
+    .filter((name) => name !== '');
+  return names.join(ITEM_NAME_SEPARATOR) || undefined;
+}
+
+function toRecord({ month, orderedAt, itemSummary }: OrderSummary, amount: number): PurchaseRecord {
+  return { amount, month, orderedAt, ...(itemSummary !== undefined && { itemSummary }) };
 }
 
 export function extractOrders(root: ParentNode): OrderSummary[] {
@@ -40,13 +58,14 @@ export function extractOrders(root: ParentNode): OrderSummary[] {
   for (const link of root.querySelectorAll<HTMLAnchorElement>(ORDERS.orderLink)) {
     const idMatch = ORDER_ID_PATTERN.exec(link.getAttribute('href') ?? '');
     if (!idMatch) continue;
-    const month = parseMonth(link.querySelector(ORDERS.orderCreatedAt)?.textContent ?? '');
+    const date = parseOrderDate(link.querySelector(ORDERS.orderCreatedAt)?.textContent ?? '');
     const stateElement = link.querySelector(ORDERS.orderState);
-    if (month === null || !stateElement) throw new OrderPageFormatError(`Unreadable order ${idMatch[1]}`);
+    if (date === null || !stateElement) throw new OrderPageFormatError(`Unreadable order ${idMatch[1]}`);
     orders.push({
       id: Number(idMatch[1]),
       isCounted: COUNTED_ORDER_STATES.some((state) => stateElement.classList.contains(state)),
-      month,
+      ...date,
+      itemSummary: readItemSummary(link),
     });
   }
   return orders;
@@ -99,7 +118,7 @@ export async function totalPurchases(
   const missing: OrderSummary[] = [];
   for (const order of counted.values()) {
     const previous = previousRecords[order.id];
-    if (previous) records[order.id] = { amount: previous.amount, month: order.month };
+    if (previous) records[order.id] = toRecord(order, previous.amount);
     else missing.push(order);
   }
 
@@ -107,7 +126,7 @@ export async function totalPurchases(
     dependencies.onProgress?.({ phase: 'detail', done: index, total: missing.length });
     const amount = parsePaymentAmount(await fetchPaced(`${ORDERS_PATH}/${order.id}`));
     if (amount === null) throw new OrderPageFormatError(`No payment amount on order ${order.id}`);
-    records[order.id] = { amount, month: order.month };
+    records[order.id] = toRecord(order, amount);
   }
   return records;
 }

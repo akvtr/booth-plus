@@ -14,11 +14,13 @@ export interface BarChartOptions {
 /**
  * Renders a single-series bar chart into an element styled by purchaseTotalPanel.css.
  * Each bar names its amount in a tooltip on hover or focus and in its accessible name.
+ * A focused bar keeps the focus when the chart is rendered again.
  */
 export function renderBarChart(container: HTMLElement, bars: readonly Bar[], options: BarChartOptions = {}): void {
   const maxValue = Math.max(0, ...bars.map((bar) => bar.value));
   const plot = document.createElement('div');
   plot.className = 'plot';
+  plot.classList.toggle('has-selection', options.selectedIndex !== undefined);
   const tooltip = document.createElement('div');
   tooltip.className = 'tooltip';
   tooltip.hidden = true;
@@ -62,5 +64,8 @@ export function renderBarChart(container: HTMLElement, bars: readonly Bar[], opt
   });
 
   plot.append(tooltip);
+  const { activeElement } = container.getRootNode() as Document | ShadowRoot;
+  const focusedIndex = [...container.querySelectorAll('.column')].findIndex((column) => column === activeElement);
   container.replaceChildren(plot);
+  if (focusedIndex >= 0) plot.querySelectorAll<HTMLElement>('.column')[focusedIndex]?.focus({ preventScroll: true });
 }

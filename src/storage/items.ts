@@ -165,13 +165,23 @@ export interface PurchaseRecord {
   amount: number;
   // "YYYY-MM" of the order date, as BOOTH shows it (Japan time).
   month: string;
+  // What the order history shows as bought. Missing when it could not be read, or saved before v2.
+  itemSummary?: string;
+  // "YYYY-MM-DD HH:mm:ss" as BOOTH shows it (Japan time), so it sorts as text. Missing when saved before v2.
+  orderedAt?: string;
 }
 
-// Order id -> paid amount, from the last purchase total. Paid amounts never change, so a later
+const PURCHASE_DETAILS_SCHEMA_VERSION = 2;
+
+// Order id -> paid amount and what was bought, from the last purchase total. Paid amounts never change, so a later
 // total only fetches orders that are new since then.
 export const purchaseRecordsItem = storage.defineItem<Record<string, PurchaseRecord>>('local:purchaseRecords', {
-  version: INITIAL_SCHEMA_VERSION,
+  version: PURCHASE_DETAILS_SCHEMA_VERSION,
   fallback: {},
+  migrations: {
+    // v1 lacks the optional details; the next purchase total fills them in.
+    [PURCHASE_DETAILS_SCHEMA_VERSION]: (records: Record<string, PurchaseRecord>) => records,
+  },
 });
 
 // Epoch milliseconds of the last completed purchase total.
