@@ -1,7 +1,8 @@
 import { shopUrl } from '@/src/booth/urls';
 import { compileKeyword } from '@/src/features/ngFilter/matcher';
-import { settingsItem, type NgDisplayMode, type Settings } from '@/src/storage/items';
+import type { NgDisplayMode, Settings } from '@/src/storage/items';
 import { addExcludedKeyword, removeExcludedKeyword, removeExcludedShop } from '@/src/storage/ngRules';
+import { updateSettings } from '@/src/storage/settings';
 import { element } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import { errorMessage, externalLink, linkButton, optionButtons } from './controls';
@@ -13,11 +14,12 @@ export function buildDisplayModeSection(settings: Settings): HTMLElement {
     DISPLAY_MODES,
     settings.ngDisplayMode,
     MESSAGES.displayModes,
-    (mode) => void settingsItem.setValue({ ...settings, ngDisplayMode: mode }),
+    (mode) => void updateSettings(() => ({ ngDisplayMode: mode })),
   );
   return element('section', {}, [
     element('h3', { textContent: MESSAGES.displayModeHeading }),
     element('div', { className: 'segmented' }, buttons),
+    element('p', { className: 'hint', textContent: MESSAGES.displayModeHint }),
   ]);
 }
 

@@ -16,3 +16,15 @@
 .bp-next-page-status:not(:empty) {
   margin: 32px 0;
 }
+
+.bp-load-next-page {
+  height: 32px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--bp-radius-box);
+  background: var(--bp-color-brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

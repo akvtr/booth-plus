@@ -58,7 +58,10 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
   });
   const unmountShopExclusion = currentShop ? mountShopPageExclusion(currentShop) : () => {};
   const unmountHistoryButton = mountHistoryButton();
-  const unmountInfiniteScroll = await mountInfiniteScroll({ fetchDocument: fetchItemPageDocument });
+  const unmountInfiniteScroll = await mountInfiniteScroll({
+    fetchDocument: fetchItemPageDocument,
+    filter: ngFilter,
+  });
   context.onInvalidated(() => {
     unmountInfiniteScroll();
     unmountHistoryButton();

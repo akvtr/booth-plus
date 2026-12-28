@@ -2,7 +2,6 @@ import { LIBRARY_URL } from '@/src/booth/urls';
 import {
   forceEnglishItem,
   searchIn3dModelsItem,
-  settingsItem,
   showFeaturedLinksItem,
   showRecentlyViewedItem,
   themeItem,
@@ -10,6 +9,7 @@ import {
   type Theme,
 } from '@/src/storage/items';
 import { countOwnedItems } from '@/src/storage/ownedItems';
+import { updateSettings } from '@/src/storage/settings';
 import { element } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import { checkbox, externalLink, optionButtons } from './controls';
@@ -20,7 +20,7 @@ const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
 type ToggleableSetting = 'showOwnedBadge' | 'dimSeenItems' | 'glowSaleItems' | 'infiniteScroll';
 
 function settingToggle(settings: Settings, key: ToggleableSetting, label: string): HTMLElement {
-  return checkbox(label, settings[key], (checked) => void settingsItem.setValue({ ...settings, [key]: checked }));
+  return checkbox(label, settings[key], (checked) => void updateSettings(() => ({ [key]: checked })));
 }
 
 export function buildThemeControl(theme: Theme): HTMLElement {

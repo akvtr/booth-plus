@@ -161,6 +161,10 @@ h3 {
   color: var(--bp-color-text-sub);
 }
 
+.segmented + .hint {
+  margin-top: 8px;
+}
+
 .segmented {
   display: flex;
   border: 1px solid var(--bp-color-search-border);
@@ -280,6 +284,67 @@ li a {
 
 .keyword-form button,
 .avatar-form button {
+  height: 32px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--bp-radius-box);
+  background: var(--bp-color-brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.threshold-form {
+  margin-bottom: 8px;
+}
+
+.threshold-form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.threshold-form input {
+  width: 80px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--bp-radius-box);
+  background: var(--bp-color-input);
+  color: var(--bp-color-text);
+  font: inherit;
+  text-align: right;
+}
+
+.threshold-form input:focus {
+  border-color: var(--bp-color-search-border);
+  background: var(--bp-color-surface);
+  outline: none;
+}
+
+.threshold-form input[aria-invalid='true'] {
+  border-color: var(--bp-color-brand);
+}
+
+.suggestion {
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 1px solid var(--bp-color-border);
+  border-radius: var(--bp-radius-box);
+}
+
+.suggestion p {
+  margin: 0 0 8px;
+}
+
+.suggestion-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.suggestion-actions button:first-child {
   height: 32px;
   padding: 0 16px;
   border: none;
