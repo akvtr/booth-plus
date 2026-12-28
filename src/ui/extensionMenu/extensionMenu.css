@@ -161,10 +161,6 @@ h3 {
   color: var(--bp-color-text-sub);
 }
 
-.segmented + .hint {
-  margin-top: 8px;
-}
-
 .segmented {
   display: flex;
   border: 1px solid var(--bp-color-search-border);

@@ -19,7 +19,6 @@ export function buildDisplayModeSection(settings: Settings): HTMLElement {
   return element('section', {}, [
     element('h3', { textContent: MESSAGES.displayModeHeading }),
     element('div', { className: 'segmented' }, buttons),
-    element('p', { className: 'hint', textContent: MESSAGES.displayModeHint }),
   ]);
 }
 
@@ -83,6 +82,5 @@ export function createKeywordSection(rerender: () => void): (keywords: readonly 
       buildForm(),
       ...errorMessage(error),
       element('ul', {}, keywords.map(keywordRow)),
-      element('p', { className: 'hint', textContent: MESSAGES.keywordHint }),
     ]);
 }

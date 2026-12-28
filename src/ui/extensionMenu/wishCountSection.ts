@@ -105,7 +105,6 @@ export function createWishCountSection(rerender: () => void): WishCountSection {
         buildThresholdForm(settings),
         ...errorMessage(error),
         ...(suggesting && !settings.infiniteScroll ? [buildSuggestion()] : []),
-        element('p', { className: 'hint', textContent: MESSAGES.wishCountHint }),
       ]),
     dismissSuggestion() {
       suggesting = false;
