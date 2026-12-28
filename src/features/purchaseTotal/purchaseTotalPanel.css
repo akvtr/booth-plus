@@ -131,7 +131,7 @@ button.column {
   white-space: nowrap;
 }
 
-.column[aria-pressed='false'] .bar-fill {
+.has-selection .column[aria-pressed='false'] .bar-fill {
   background: var(--bp-color-chart-bar-muted);
 }
 
@@ -143,6 +143,70 @@ button.column {
 .chart {
   /* Room for the labels below the baseline. */
   padding-bottom: 22px;
+}
+
+.month-orders-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+
+.clear-month {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--bp-color-brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.clear-month:hover,
+.order-link:hover {
+  text-decoration: underline;
+}
+
+.clear-month[hidden],
+.month-orders[hidden] {
+  display: none;
+}
+
+.orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--bp-color-border);
+}
+
+.order-date {
+  flex-shrink: 0;
+  /* Fits "12月31日", so the item names line up. */
+  width: 60px;
+  color: var(--bp-color-text-sub);
+}
+
+.order-summary {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-amount {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-link {
+  flex-shrink: 0;
+  color: var(--bp-color-brand);
+  text-decoration: none;
 }
 
 .tooltip {

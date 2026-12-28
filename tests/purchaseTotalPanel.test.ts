@@ -119,7 +119,12 @@ describe('mountPurchaseTotalPanel', () => {
     [...yearlyChart().querySelectorAll<HTMLButtonElement>('.column')].find(
       (column) => column.querySelector('.label')!.textContent === label,
     )!;
-  const monthlyHeading = () => monthlyChart().previousElementSibling!.textContent;
+  const monthlyHeading = () => shadow().querySelectorAll('.charts > .heading')[1]!.textContent;
+  const monthBar = (month: number) => monthlyChart().querySelectorAll<HTMLButtonElement>('.column')[month - 1]!;
+  const monthOrders = () => shadow().querySelector<HTMLElement>('.month-orders')!;
+  const monthOrdersHeading = () => shadow().querySelector('.month-orders-header .heading')?.textContent ?? null;
+  const clearMonthButton = () => shadow().querySelector<HTMLButtonElement>('.clear-month')!;
+  const orderSummaries = () => [...monthOrders().querySelectorAll('.order-summary')].map((summary) => summary.textContent);
 
   function totalAs(records: Record<string, PurchaseRecord>): void {
     vi.mocked(totalPurchases).mockResolvedValueOnce(records);
@@ -238,6 +243,111 @@ describe('mountPurchaseTotalPanel', () => {
     totalAs({ 2: { amount: 2500, month: '2026-01' } });
     await clickTotal();
     expect(monthlyHeading()).toBe('2026年の月別(¥ 2,500)');
+  });
+
+  describe('the orders of a month', () => {
+    const records: Record<string, PurchaseRecord> = {
+      1: { amount: 1000, month: '2024-03', orderedAt: '2024-03-02 10:00:00', itemSummary: 'Old hat' },
+      2: { amount: 2500, month: '2026-03', orderedAt: '2026-03-01 10:00:00', itemSummary: '<b>Hat</b>' },
+      3: { amount: 0, month: '2026-03', orderedAt: '2026-03-18 10:00:00', itemSummary: 'Free shoes' },
+      4: { amount: 700, month: '2026-12', orderedAt: '2026-12-31 10:00:00' },
+    };
+
+    async function mountWith(saved: Record<string, PurchaseRecord>): Promise<void> {
+      await purchaseRecordsItem.setValue(saved);
+      unmount = mountPurchaseTotalPanel();
+      await flush();
+    }
+
+    it('lists them under the chart when the month is chosen, without a request', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+      await mountWith(records);
+      expect(monthOrders().hidden).toBe(true);
+      expect(clearMonthButton().hidden).toBe(true);
+      expect(monthlyChart().querySelector('.has-selection')).toBeNull();
+
+      monthBar(3).click();
+      expect(monthBar(3).getAttribute('aria-pressed')).toBe('true');
+      expect(monthlyChart().querySelector('.has-selection')).not.toBeNull();
+      expect(monthOrdersHeading()).toBe('2026年3月の購入内容(2 件・¥ 2,500)');
+      expect(orderSummaries()).toEqual(['Free shoes', '<b>Hat</b>']);
+      const row = monthOrders().querySelector('.order')!;
+      expect(row.querySelector('.order-date')!.textContent).toBe('3月18日');
+      expect(row.querySelector('.order-amount')!.textContent).toBe('¥ 0');
+      expect(row.querySelector('a')!.getAttribute('href')).toBe('/orders/3');
+      expect(row.querySelector('a')!.target).toBe('_blank');
+      expect(monthOrders().querySelector('.hint')).toBeNull();
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(totalPurchases).not.toHaveBeenCalled();
+      fetchSpy.mockRestore();
+    });
+
+    it('switches months, says when one is empty, and closes on a second click', async () => {
+      await mountWith(records);
+      monthBar(3).click();
+      monthBar(12).click();
+      // No item name could be read for this order, though it was totaled with its date.
+      expect(orderSummaries()).toEqual(['注文 #4']);
+      expect(monthOrders().querySelector('.hint')).toBeNull();
+      monthBar(1).click();
+      expect(monthOrders().textContent).toBe('この月の購入はありません');
+      monthBar(1).click();
+      expect(monthOrders().hidden).toBe(true);
+      expect(monthOrdersHeading()).toBeNull();
+    });
+
+    it('keeps the focus on the chosen bar, and returns it there when cleared', async () => {
+      await mountWith(records);
+      monthBar(3).focus();
+      monthBar(3).click();
+      expect(shadow().activeElement).toBe(monthBar(3));
+      clearMonthButton().focus();
+      clearMonthButton().click();
+      expect(monthOrders().hidden).toBe(true);
+      expect(shadow().activeElement).toBe(monthBar(3));
+    });
+
+    it('closes when another year is chosen, but not when the same year is', async () => {
+      await mountWith(records);
+      monthBar(3).click();
+      yearBar('2026年').click();
+      expect(monthOrders().hidden).toBe(false);
+      yearBar('2024年').click();
+      expect(monthOrders().hidden).toBe(true);
+    });
+
+    it('lists records saved without details, and suggests totaling again until that fills them in', async () => {
+      await mountWith({ 2: { amount: 2500, month: '2026-03' }, 3: { amount: 0, month: '2026-03' } });
+      monthBar(3).click();
+      expect(orderSummaries()).toEqual(['注文 #3', '注文 #2']);
+      expect(monthOrders().querySelector('.order-date')).toBeNull();
+      expect(monthOrders().querySelectorAll('.hint')).toHaveLength(1);
+
+      totalAs(records);
+      await clickTotal();
+      expect(orderSummaries()).toEqual(['Free shoes', '<b>Hat</b>']);
+      expect(monthOrders().querySelector('.hint')).toBeNull();
+    });
+
+    it('stays open when a total fails, and closes once its year is gone', async () => {
+      await mountWith(records);
+      yearBar('2024年').click();
+      monthBar(3).click();
+      vi.mocked(totalPurchases).mockRejectedValueOnce(new Error('HTTP 500'));
+      await clickTotal();
+      expect(orderSummaries()).toEqual(['Old hat']);
+
+      totalAs({ 2: records[2]! });
+      await clickTotal();
+      expect(monthlyHeading()).toBe('2026年の月別(¥ 2,500)');
+      expect(monthOrders().hidden).toBe(true);
+
+      monthBar(3).click();
+      totalAs({});
+      await clickTotal();
+      expect(orderSummaries()).toEqual([]);
+      expect(monthOrdersHeading()).toBeNull();
+    });
   });
 
   it.each([

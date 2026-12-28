@@ -65,6 +65,8 @@ export const ORDERS = {
   orderState: '.order-state',
   // "Created At: 2026/12/05 12:50:27" / "注文日時: …"
   orderCreatedAt: '.u-tpg-caption2',
+  // The item name (observed 2026-12-05 on single-item orders; how BOOTH lists several items is unconfirmed).
+  orderItemName: '.u-tpg-caption1',
   nextPageLink: 'a[rel="next"]',
   // Value cells of the detail page's summary (date, order number, payment type, payment amount).
   detailValueCell: '.l-row > .l-col-pc-9',
