@@ -38,6 +38,13 @@
   gap: 12px;
 }
 
+.bp-empty-results {
+  margin: 32px 0;
+  color: var(--bp-color-text-sub);
+  font-size: var(--bp-font-size-body);
+  text-align: center;
+}
+
 .bp-link-button {
   padding: 0;
   border: none;

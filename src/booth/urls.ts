@@ -52,6 +52,12 @@ export function itemJsonUrl(id: number, language: BoothLanguage = DEFAULT_LANGUA
   return `${itemPageUrl(id, language)}.json`;
 }
 
+/** Wish counts of many items at once, as BOOTH requests them for each page of cards (observed 2026-12-29). */
+export function wishCountsUrl(itemIds: readonly number[]): string {
+  const parameters = new URLSearchParams(itemIds.map((id) => ['item_ids[]', String(id)]));
+  return `https://accounts.booth.pm/wish_lists.json?${parameters}`;
+}
+
 export function shopItemPageUrl(subdomain: string, id: number): string {
   return `https://${subdomain}.booth.pm/items/${id}`;
 }

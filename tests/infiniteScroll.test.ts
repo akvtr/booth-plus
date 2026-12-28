@@ -42,6 +42,8 @@ const cardIds = () => [...document.querySelectorAll<HTMLElement>('li.item-card')
 const separators = () => [...document.querySelectorAll('.bp-page-separator')].map((separator) => separator.textContent);
 const status = () => document.querySelector('.bp-next-page-status')?.textContent;
 
+const noFilter = { prepareAddedPage: async () => {}, hidesWholePage: () => false, onFiltered: () => () => {} };
+
 let unmount: () => void = () => {};
 
 beforeEach(() => {
@@ -63,7 +65,7 @@ afterEach(() => {
 
 it('adds the next page of cards below a separator when the pager comes near', async () => {
   const fetchDocument = vi.fn(async () => parse(searchPageHtml(2, [3, 4], true)));
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
   expect(fetchDocument).not.toHaveBeenCalled();
 
   scrollPagerTo(innerHeight + 1000);
@@ -82,7 +84,7 @@ it('keeps the pager at the end, leading on from the last loaded page', async () 
     const page = Number(new URL(url).searchParams.get('page'));
     return parse(searchPageHtml(page, [page * 10], page < 3));
   });
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
 
   scrollPagerTo(0);
   pagerTop = FAR_BELOW;
@@ -110,7 +112,7 @@ it('loads the next page after a jump past the pager, and shows its cards', async
     pagerTop = FAR_BELOW;
   });
   const fetchDocument = vi.fn(async () => parse(searchPageHtml(2, [3], true)));
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
 
   // As with the End key: the pager goes from far below the window to above it in one scroll.
   scrollPagerTo(-1000);
@@ -124,7 +126,7 @@ it('loads the next page after a jump past the pager, and shows its cards', async
 it('leaves the scroll position alone while the user is still above the pager', async () => {
   const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
   const fetchDocument = vi.fn(async () => parse(searchPageHtml(2, [3], true)));
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
 
   scrollPagerTo(innerHeight);
   pagerTop = FAR_BELOW;
@@ -137,7 +139,7 @@ it('leaves the scroll position alone while the user is still above the pager', a
 it('requests one page at a time while scrolling', async () => {
   let resolvePage: (page: Document) => void = () => {};
   const fetchDocument = vi.fn(() => new Promise<Document>((resolve) => (resolvePage = resolve)));
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
 
   scrollPagerTo(0);
   scrollPagerTo(0);
@@ -154,7 +156,7 @@ it('stops and points to the pager when a page fails to load', async () => {
   const fetchDocument = vi.fn(async () => {
     throw new Error('HTTP 500');
   });
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
 
   scrollPagerTo(0);
   await flush();
@@ -173,7 +175,7 @@ it('loads nothing while turned off, and starts as soon as it is turned on', asyn
     pagerTop = FAR_BELOW;
     return parse(searchPageHtml(2, [3], true));
   });
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
 
   scrollPagerTo(0);
   await flush();
@@ -186,7 +188,7 @@ it('loads nothing while turned off, and starts as soon as it is turned on', asyn
 
 it('stops loading once turned off', async () => {
   const fetchDocument = vi.fn(async () => parse(searchPageHtml(2, [3], true)));
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
 
   await settingsItem.setValue({ ...(await settingsItem.getValue()), infiniteScroll: false });
   await flush();
@@ -198,9 +200,101 @@ it('stops loading once turned off', async () => {
 it('does nothing on pages without search results', async () => {
   document.body.innerHTML = '<ul class="l-cards-5cols"><li class="item-card" data-product-id="1"></li></ul>';
   const fetchDocument = vi.fn();
-  unmount = await mountInfiniteScroll({ fetchDocument });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter: noFilter });
 
   dispatchEvent(new Event('scroll'));
   await flush();
   expect(fetchDocument).not.toHaveBeenCalled();
+});
+
+it('pauses after a page with nothing left to show, and goes on one page per click', async () => {
+  const fetchDocument = vi.fn(async (url: string) => {
+    const page = Number(new URL(url).searchParams.get('page'));
+    return parse(searchPageHtml(page, [page * 10], page < 4));
+  });
+  let refilter: () => void = () => {};
+  const shownPages = new Set<string>();
+  const filter = {
+    prepareAddedPage: async () => {},
+    hidesWholePage: (list: HTMLElement) => !shownPages.has(list.querySelector<HTMLElement>('li')!.dataset.productId!),
+    onFiltered: (listener: () => void) => {
+      refilter = listener;
+      return () => {};
+    },
+  };
+  unmount = await mountInfiniteScroll({ fetchDocument, filter });
+  const loadNext = () => document.querySelector<HTMLButtonElement>('.bp-load-next-page');
+
+  scrollPagerTo(0);
+  await flush();
+  expect(fetchDocument).toHaveBeenCalledTimes(1);
+  expect(loadNext()?.textContent).toBe('次のページを読み込む');
+  // Neither scrolling nor filtering again with the same result goes on.
+  scrollPagerTo(0);
+  refilter();
+  await flush();
+  expect(fetchDocument).toHaveBeenCalledTimes(1);
+
+  loadNext()!.click();
+  await flush();
+  expect(fetchDocument).toHaveBeenCalledTimes(2);
+  expect(loadNext()).not.toBeNull();
+
+  // Once the page's cards are shown again there is no reason to wait. Page 4 is the last: no button.
+  shownPages.add('30');
+  refilter();
+  await flush();
+  expect(fetchDocument).toHaveBeenCalledTimes(3);
+  expect(loadNext()).toBeNull();
+});
+
+it('offers no button when turned off while the page was loading', async () => {
+  let finishPreparing: () => void = () => {};
+  const filter = {
+    ...noFilter,
+    prepareAddedPage: () => new Promise<void>((resolve) => (finishPreparing = resolve)),
+    hidesWholePage: () => true,
+  };
+  const fetchDocument = vi.fn(async () => parse(searchPageHtml(2, [3], true)));
+  unmount = await mountInfiniteScroll({ fetchDocument, filter });
+  scrollPagerTo(0);
+  await flush();
+  await settingsItem.setValue({ ...(await settingsItem.getValue()), infiniteScroll: false });
+  await flush();
+  finishPreparing();
+  await flush();
+
+  expect(cardIds()).toEqual(['1', '2', '3']);
+  expect(document.querySelector('.bp-load-next-page')).toBeNull();
+});
+
+it('pauses when an already added page is emptied later, but not for the page the user opened', async () => {
+  let refilter: () => void = () => {};
+  let hidden = true;
+  const filter = {
+    ...noFilter,
+    hidesWholePage: () => hidden,
+    onFiltered: (listener: () => void) => {
+      refilter = listener;
+      return () => {};
+    },
+  };
+  const fetchDocument = vi.fn(async () => {
+    hidden = false;
+    pagerTop = FAR_BELOW;
+    return parse(searchPageHtml(2, [3], true));
+  });
+  unmount = await mountInfiniteScroll({ fetchDocument, filter });
+
+  pagerTop = 0;
+  refilter();
+  await flush();
+  expect(fetchDocument).toHaveBeenCalledTimes(1);
+
+  hidden = true;
+  pagerTop = 0;
+  refilter();
+  await flush();
+  expect(fetchDocument).toHaveBeenCalledTimes(1);
+  expect(document.querySelector('.bp-load-next-page')).not.toBeNull();
 });

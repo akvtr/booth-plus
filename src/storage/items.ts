@@ -11,6 +11,11 @@ export interface Settings {
   dimSeenItems: boolean;
   infiniteScroll: boolean;
   glowSaleItems: boolean;
+  // Hides items in the main search results with wishCountThreshold wishes or fewer.
+  hideLowWishItems: boolean;
+  wishCountThreshold: number;
+  // Set the first time the user turns hideLowWishItems on, so infinite scroll is suggested at most once.
+  infiniteScrollSuggested: boolean;
 }
 
 export interface NgRules {
@@ -21,21 +26,32 @@ export interface NgRules {
 }
 
 const SALE_GLOW_SCHEMA_VERSION = 2;
+const WISH_COUNT_SCHEMA_VERSION = 3;
+
+const WISH_COUNT_DEFAULTS = { hideLowWishItems: false, wishCountThreshold: 0, infiniteScrollSuggested: false };
+type SettingsBeforeWishCount = Omit<Settings, keyof typeof WISH_COUNT_DEFAULTS>;
 
 export const settingsItem = storage.defineItem<Settings>('sync:settings', {
-  version: SALE_GLOW_SCHEMA_VERSION,
+  version: WISH_COUNT_SCHEMA_VERSION,
   fallback: {
     ngDisplayMode: 'hide',
     showOwnedBadge: true,
     dimSeenItems: false,
     infiniteScroll: true,
     glowSaleItems: true,
+    ...WISH_COUNT_DEFAULTS,
   },
   migrations: {
     // Settings saved before the sale glow existed lack its flag; turn it on as a fresh install does.
-    [SALE_GLOW_SCHEMA_VERSION]: (settings: Omit<Settings, 'glowSaleItems'>): Settings => ({
+    [SALE_GLOW_SCHEMA_VERSION]: (
+      settings: Omit<SettingsBeforeWishCount, 'glowSaleItems'>,
+    ): SettingsBeforeWishCount => ({
       ...settings,
       glowSaleItems: true,
+    }),
+    [WISH_COUNT_SCHEMA_VERSION]: (settings: SettingsBeforeWishCount): Settings => ({
+      ...settings,
+      ...WISH_COUNT_DEFAULTS,
     }),
   },
 });
