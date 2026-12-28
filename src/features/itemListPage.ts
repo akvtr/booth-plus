@@ -54,11 +54,15 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
   });
   const unmountMenu = mountExtensionMenu({
     countExcluded: () => ngFilter.countExcluded(),
+    onExcludedChange: (listener) => ngFilter.onFiltered(listener),
     brokenParts: findBrokenParts(document, location),
   });
   const unmountShopExclusion = currentShop ? mountShopPageExclusion(currentShop) : () => {};
   const unmountHistoryButton = mountHistoryButton();
-  const unmountInfiniteScroll = await mountInfiniteScroll({ fetchDocument: fetchItemPageDocument });
+  const unmountInfiniteScroll = await mountInfiniteScroll({
+    fetchDocument: fetchItemPageDocument,
+    filter: ngFilter,
+  });
   context.onInvalidated(() => {
     unmountInfiniteScroll();
     unmountHistoryButton();

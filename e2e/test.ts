@@ -20,6 +20,7 @@ interface FixtureRoute {
   path: RegExp;
   contentType: string;
   body: (match: RegExpExecArray, url: URL) => string;
+  headers?: Record<string, string>;
 }
 
 // Where the item-list fixture's pager goes.
@@ -35,6 +36,45 @@ function itemListPage(pager: string): string {
   return HEADER_FIXTURE.replace('</main>', `${readFixture('itemList.html').replace(PAGER_SLOT, pager)}</main>`);
 }
 
+const WISH_LIST_PATH = '/ja/search/wishes';
+// Page -> wish counts of its cards, in order. Item ids are the page number followed by the position.
+const WISH_COUNTS: Readonly<Record<string, readonly number[]>> = { 1: [0, 10, 11, 1234], 2: [3], 3: [5], 4: [50] };
+const wishItemId = (page: string, index: number) => Number(page) * 100 + index;
+
+// Cards as BOOTH sends them, with an empty place for the wish button (observed 2026-12-29).
+function wishCard(id: number): string {
+  return `<li class="item-card l-card" data-product-id="${id}" data-product-brand="shop" data-product-name="Item ${id}">
+    <div class="item-card__wrap"><a class="item-card__thumbnail" href="/ja/items/${id}"></a>
+      <div class="l-item-card-favorite"><div class="js-item-card-wish-list-button" data-item-id="${id}"></div></div>
+    </div></li>`;
+}
+
+// Page 1 fills in the wish buttons after it has loaded, as BOOTH's React does; fetched pages never do.
+function wishListPage(page: string): string {
+  const counts = WISH_COUNTS[page] ?? [];
+  const next = Number(page) + 1;
+  const nextLink = WISH_COUNTS[next] ? `<li><a rel="next" href="${WISH_LIST_PATH}?${PAGE_PARAMETER}=${next}">${next}</a></li>` : '';
+  const results = `<div class="flex"><div class="w-[176px]">filters</div><div><div class="container"><div class="l-row l-market-grid"><div class="l-col">
+    <div><ul class="l-cards-5cols">${counts.map((_count, index) => wishCard(wishItemId(page, index))).join('')}</ul></div>
+    <div class="pager"><nav><ul><li class="current">${page}</li>${nextLink}</ul></nav></div>
+  </div></div></div></div></div>
+  <script>
+    addEventListener('load', () => setTimeout(() => ${JSON.stringify(counts)}.forEach((count, index) => {
+      const place = document.querySelectorAll('.js-item-card-wish-list-button')[index];
+      place.innerHTML = '<button><div>' + (count || 'スキ！') + '</div></button>';
+    }), 100));
+  </script>`;
+  return HEADER_FIXTURE.replace('</main>', `${results}</main>`);
+}
+
+function wishCountsJson(url: URL): string {
+  const counts = Object.entries(WISH_COUNTS).flatMap(([page, pageCounts]) =>
+    pageCounts.map((count, index) => [String(wishItemId(page, index)), count] as const),
+  );
+  const requested = new Set(url.searchParams.getAll('item_ids[]'));
+  return JSON.stringify({ item_ids: [], wishlists_counts: Object.fromEntries(counts.filter(([id]) => requested.has(id))) });
+}
+
 // Checked in order; any other booth.pm page is the header fixture, and anything else is refused.
 const FIXTURE_ROUTES: readonly FixtureRoute[] = [
   { host: 'booth.pm', path: /^\/static\/([\w-]+\.css)$/, contentType: CSS, body: ([, fileName]) => readFixture(fileName!) },
@@ -47,6 +87,21 @@ const FIXTURE_ROUTES: readonly FixtureRoute[] = [
     body: (_match, url) =>
       url.searchParams.get(PAGE_PARAMETER) === '2' ? readFixture('itemListPage2.html') : itemListPage(PAGER_WITH_NEXT_PAGE),
   },
+  // A list of four pages whose cards have wish counts.
+  {
+    host: 'booth.pm',
+    path: new RegExp(`^${WISH_LIST_PATH}$`),
+    contentType: HTML,
+    body: (_match, url) => wishListPage(url.searchParams.get(PAGE_PARAMETER) ?? '1'),
+  },
+  {
+    host: 'accounts.booth.pm',
+    path: /^\/wish_lists\.json$/,
+    contentType: 'application/json',
+    body: (_match, url) => wishCountsJson(url),
+    // Requested from booth.pm; BOOTH allows that origin (observed 2026-12-29).
+    headers: { 'access-control-allow-origin': 'https://booth.pm', 'access-control-allow-credentials': 'true' },
+  },
   { host: 'accounts.booth.pm', path: /^\/dashboard/, contentType: HTML, body: () => readFixture('cards.html') },
   { host: 'accounts.booth.pm', path: /^\/library/, contentType: HTML, body: () => readFixture('library.html') },
   // Order detail pages too, where the purchase total must not appear.
@@ -54,10 +109,10 @@ const FIXTURE_ROUTES: readonly FixtureRoute[] = [
   { host: 'manage.booth.pm', path: /^\//, contentType: HTML, body: () => readFixture('cards.html') },
 ];
 
-function fixtureFor(url: URL): { contentType: string; body: string } | null {
+function fixtureFor(url: URL): { contentType: string; body: string; headers?: Record<string, string> } | null {
   for (const route of FIXTURE_ROUTES) {
     const match = url.hostname === route.host ? route.path.exec(url.pathname) : null;
-    if (match) return { contentType: route.contentType, body: route.body(match, url) };
+    if (match) return { contentType: route.contentType, body: route.body(match, url), headers: route.headers };
   }
   return url.hostname === 'booth.pm' ? { contentType: HTML, body: HEADER_FIXTURE } : null;
 }
