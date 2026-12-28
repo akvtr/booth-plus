@@ -64,6 +64,7 @@ export async function mountInfiniteScroll(dependencies: InfiniteScrollDependenci
   const findNextUrl = () => pager.querySelector<HTMLAnchorElement>(MARKET_LIST_PAGE.nextPageLink)?.href;
 
   const pause = (): void => {
+    if (paused) return;
     paused = true;
     const button = element('button', {
       type: 'button',
@@ -81,6 +82,19 @@ export async function mountInfiniteScroll(dependencies: InfiniteScrollDependenci
     if (!paused) return;
     paused = false;
     status.replaceChildren();
+  };
+
+  // Pauses when the last added page has nothing to show, and otherwise loads the next one once it is near.
+  // The page the user opened themselves never pauses, so the first page after it is always tried.
+  const pauseOrLoad = (): void => {
+    if (loading || stopped) return;
+    const lastPageAdded = lastCardList !== cardList;
+    if (enabled && lastPageAdded && findNextUrl() && dependencies.filter.hidesWholePage(lastCardList)) {
+      pause();
+      return;
+    }
+    resume();
+    loadIfNear();
   };
 
   const stop = () => {
@@ -116,9 +130,8 @@ export async function mountInfiniteScroll(dependencies: InfiniteScrollDependenci
       status.textContent = '';
       loading = false;
       if (passedPager) separator.scrollIntoView({ block: 'start' });
-      // A page whose cards are all hidden leaves the pager near, so the next one loads without a scroll.
-      if (findNextUrl() && dependencies.filter.hidesWholePage(nextCardList)) pause();
-      else loadIfNear();
+      // A page with few cards left leaves the pager near, so the next one loads without a scroll.
+      pauseOrLoad();
     } catch {
       if (stopped) return;
       // Stop rather than retry on every scroll; the pager still leads to the next page.
@@ -130,14 +143,10 @@ export async function mountInfiniteScroll(dependencies: InfiniteScrollDependenci
   // Turned on from the menu, it starts right away, without reloading the page.
   const unwatchSettings = settingsItem.watch((settings) => {
     enabled = settings.infiniteScroll;
-    if (!enabled) resume();
-    loadIfNear();
+    pauseOrLoad();
   });
-  // Hiding cards brings the pager nearer without a scroll, and showing them again ends the reason to pause.
-  const stopListening = dependencies.filter.onFiltered(() => {
-    if (!dependencies.filter.hidesWholePage(lastCardList)) resume();
-    loadIfNear();
-  });
+  // Hiding cards brings the pager nearer without a scroll, and can empty or refill the last page.
+  const stopListening = dependencies.filter.onFiltered(pauseOrLoad);
   addEventListener('scroll', loadIfNear, { passive: true });
   loadIfNear();
   return () => {
