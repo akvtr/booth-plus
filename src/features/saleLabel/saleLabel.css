@@ -1,0 +1,22 @@
+/*
+ * Sits after the price in BOOTH's flex row and takes only the space left over: its text never counts
+ * towards the row's width, so it cannot push the wish button away or onto another line.
+ * The font size, line height and family are copied from the price (see index.ts) to share its baseline.
+ */
+.bp-sale-label {
+  flex: 1 1 0;
+  contain: inline-size;
+  min-width: 0;
+  /* The gap to the price. An indent rather than a margin, which would count towards the row's width. */
+  text-indent: 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bp-sale-label__text {
+  color: var(--bp-color-brand);
+  font-size: 11px;
+  font-weight: 700;
+  /* Leaves the line's height to the copied one, so the label is exactly as tall as the price. */
+  line-height: 0;
+}

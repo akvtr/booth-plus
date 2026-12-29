@@ -237,7 +237,7 @@ it('turns BOOTH\'s own sections on from the display tab, recently viewed first',
     '「最近見た商品」を表示',
     'トップページの「注目のリンク」を表示',
     '英語版の BOOTH に残る日本語を英語にする',
-    'セール中の商品の強調表示',
+    'セール情報を価格の横に表示',
     '検索バーでのカテゴリ選択',
     '無限スクロール',
   ]);
@@ -255,18 +255,18 @@ it('turns BOOTH\'s own sections on from the display tab, recently viewed first',
   expect(await showFeaturedLinksItem.getValue()).toBe(true);
 });
 
-it('turns the sale glow off from the display tab', async () => {
+it('turns the sale labels off from the display tab', async () => {
   unmount = mountExtensionMenu({ countExcluded: () => 0 });
   const shadow = await openMenu();
   shadow.querySelector<HTMLButtonElement>('#tab-boothPage')!.click();
   const checkbox = [...shadow.querySelectorAll<HTMLLabelElement>('#tabpanel-boothPage label')]
-    .find((label) => label.textContent === 'セール中の商品の強調表示')!
+    .find((label) => label.textContent === 'セール情報を価格の横に表示')!
     .querySelector('input')!;
   expect(checkbox.checked).toBe(true);
   checkbox.checked = false;
   checkbox.dispatchEvent(new Event('change'));
   await flush();
-  expect((await settingsItem.getValue()).glowSaleItems).toBe(false);
+  expect((await settingsItem.getValue()).showSaleLabels).toBe(false);
 });
 
 it('turns infinite scroll off from the display tab', async () => {

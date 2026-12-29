@@ -10,7 +10,7 @@ it('returns fallbacks when nothing is stored', async () => {
   expect(await ngRulesItem.getValue()).toEqual({ shopSubdomains: [], keywords: [], tags: [] });
 });
 
-it('turns the sale glow on for settings saved before it existed', async () => {
+it('turns the sale labels on for settings saved before it existed', async () => {
   await fakeBrowser.storage.sync.set({
     settings: { ngDisplayMode: 'dim', showOwnedBadge: false, dimSeenItems: true, infiniteScroll: true },
     settings$: { v: 1 },
@@ -21,7 +21,7 @@ it('turns the sale glow on for settings saved before it existed', async () => {
     showOwnedBadge: false,
     dimSeenItems: true,
     infiniteScroll: true,
-    glowSaleItems: true,
+    showSaleLabels: true,
     hideLowWishItems: false,
     wishCountThreshold: 0,
     infiniteScrollSuggested: false,
@@ -34,16 +34,23 @@ it('keeps the wish count filter off for settings saved before it existed', async
     showOwnedBadge: true,
     dimSeenItems: true,
     infiniteScroll: false,
-    glowSaleItems: false,
   };
-  await fakeBrowser.storage.sync.set({ settings: saved, settings$: { v: 2 } });
+  await fakeBrowser.storage.sync.set({ settings: { ...saved, glowSaleItems: false }, settings$: { v: 2 } });
   await settingsItem.migrate();
   expect(await settingsItem.getValue()).toEqual({
     ...saved,
+    showSaleLabels: false,
     hideLowWishItems: false,
     wishCountThreshold: 0,
     infiniteScrollSuggested: false,
   });
+});
+
+it.each([true, false])('carries the sale glow choice (%s) over to the sale labels', async (glowSaleItems) => {
+  const { showSaleLabels: _replaced, ...unchanged } = await settingsItem.getValue();
+  await fakeBrowser.storage.sync.set({ settings: { ...unchanged, glowSaleItems }, settings$: { v: 3 } });
+  await settingsItem.migrate();
+  expect(await settingsItem.getValue()).toEqual({ ...unchanged, showSaleLabels: glowSaleItems });
 });
 
 it('keeps every change when settings are updated at the same time', async () => {
