@@ -3,10 +3,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { startSearchCategory } from '@/src/features/searchCategory';
 import { categorySearchUrl, initialCategory } from '@/src/features/searchCategory/categories';
 import { searchIn3dModelsItem } from '@/src/storage/items';
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
+import { flush } from './flush';
 
 const THREE_D_MODELS_PATH = '/ja/browse/3D%E3%83%A2%E3%83%87%E3%83%AB';
 const THREE_D_CLOTHING_PATH = '/ja/browse/3D%E8%A1%A3%E8%A3%85';

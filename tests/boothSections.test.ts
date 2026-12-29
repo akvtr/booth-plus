@@ -2,10 +2,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { startBoothSectionVisibility } from '@/src/features/boothSections';
 import { showFeaturedLinksItem, showRecentlyViewedItem } from '@/src/storage/items';
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
+import { flush } from './flush';
 
 // Markup of the top page sections as observed on 2026-12-05, trimmed to what the selector uses.
 function renderTopPage(): { featuredLinks: HTMLElement; followedShops: HTMLElement } {

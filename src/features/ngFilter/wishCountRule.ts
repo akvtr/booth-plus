@@ -1,10 +1,9 @@
 import { parseCard, type ItemCard } from '@/src/booth/card';
-import { LEGACY_CARD, MARKET_LIST_PAGE } from '@/src/booth/selectors';
+import { LEGACY_CARD, MAIN_CARD_LIST } from '@/src/booth/selectors';
 import { fetchWishCounts, readWishCount } from '@/src/booth/wishCount';
 import type { Settings } from '@/src/storage/items';
 import { wait } from '@/src/wait';
 
-const MAIN_CARD_LIST = `${MARKET_LIST_PAGE.layout} ${MARKET_LIST_PAGE.cardList}`;
 // Between the requests for pages that were already open when the rule was turned on.
 const REQUEST_INTERVAL = 500;
 

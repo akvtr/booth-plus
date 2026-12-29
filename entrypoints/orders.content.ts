@@ -1,5 +1,5 @@
+import { ORDERS_PATH } from '@/src/booth/urls';
 import { applyMessageLanguage } from '@/src/features/forceEnglish';
-import { ORDERS_PATH } from '@/src/features/purchaseTotal/orderHistory';
 import { mountPurchaseTotalPanel } from '@/src/features/purchaseTotal/purchaseTotalPanel';
 import '@/src/ui/tokens.css';
 

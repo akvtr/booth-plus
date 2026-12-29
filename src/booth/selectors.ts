@@ -99,6 +99,8 @@ export const MARKET_LIST_PAGE = {
   nextPageLink: 'a[rel="next"]',
 } as const;
 
+export const MAIN_CARD_LIST = `${MARKET_LIST_PAGE.layout} ${MARKET_LIST_PAGE.cardList}`;
+
 // Top page (booth.pm/{lang}) sections, found by their headings since the sections share classes.
 export const TOP_PAGE = {
   // 注目のリンク: event and campaign banners.

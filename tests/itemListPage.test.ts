@@ -2,10 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { runItemListPage } from '@/src/features/itemListPage';
 import { ngRulesItem } from '@/src/storage/items';
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
+import { flush } from './flush';
 
 const SEARCH_PATH = '/ja/search/VRChat';
 

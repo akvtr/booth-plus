@@ -4,10 +4,7 @@ import { observeCards } from '@/src/booth/card';
 import { createNgFilter, type NgFilter } from '@/src/features/ngFilter';
 import { ngRulesItem } from '@/src/storage/items';
 import { updateSettings } from '@/src/storage/settings';
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
+import { flush } from './flush';
 
 const buttonHtml = (text: string | null) => (text === null ? '' : `<button><div>${text}</div></button>`);
 const cardHtml = (id: number, count: string | null) => `<li class="item-card" data-product-id="${id}" data-product-brand="shop${id}">

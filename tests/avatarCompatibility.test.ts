@@ -11,6 +11,7 @@ import {
   putDescriptionNumbers,
 } from '@/src/storage/descriptionCache';
 import { avatarOrderItem, descriptionNumbersCacheItem, manualAvatarsItem } from '@/src/storage/items';
+import { flush } from './flush';
 
 const PLUM_ID = 7770415;
 const NOW = 1_000_000_000;
@@ -47,10 +48,6 @@ function itemPage(description: string): Document {
     'text/html',
   );
 }
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
 
 beforeEach(() => {
   fakeBrowser.reset();

@@ -14,10 +14,7 @@ import {
 } from '@/src/storage/items';
 import { addExcludedShop } from '@/src/storage/ngRules';
 import { mountExtensionMenu } from '@/src/ui/extensionMenu';
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
+import { flush } from './flush';
 
 let unmount: () => void = () => {};
 

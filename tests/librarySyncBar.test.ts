@@ -3,16 +3,13 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { LibrarySignInRequiredError, syncLibrary } from '@/src/features/ownedItems/librarySync';
 import { mountLibrarySyncBar } from '@/src/features/ownedItems/librarySyncBar';
 import { detectedAvatarsItem, librarySyncedAtItem, ownedItemsItem } from '@/src/storage/items';
+import { flush } from './flush';
 
 // The bar's own logic is under test; walking the library pages is covered in librarySync.test.ts.
 vi.mock('@/src/features/ownedItems/librarySync', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/src/features/ownedItems/librarySync')>()),
   syncLibrary: vi.fn(),
 }));
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
 
 const SYNCED_AT = Date.UTC(2026, 11, 5);
 const REMEMBERED_OWNED = { bought: [1, 2], gift: [3], free: [] };

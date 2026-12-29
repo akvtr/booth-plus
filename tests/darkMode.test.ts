@@ -3,10 +3,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { DARK_CLASS, startDarkMode } from '@/src/features/darkMode';
 import { DARK_CSS_GENERATOR_VERSION } from '@/src/features/darkMode/converter';
 import { darkStylesheetCacheItem, themeItem } from '@/src/storage/items';
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
+import { flush } from './flush';
 
 // A controllable stand-in for the OS color scheme.
 function stubSystemScheme(prefersDark: boolean) {

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { mountInfiniteScroll } from '@/src/features/infiniteScroll';
 import { settingsItem } from '@/src/storage/items';
+import { flush } from './flush';
 
 const SEARCH_PATH = '/ja/search/VRChat';
 // Far enough below the window that nothing loads yet.
@@ -26,10 +27,6 @@ function searchPageHtml(page: number, itemIds: number[], hasNextPage: boolean): 
 function parse(html: string): Document {
   return new DOMParser().parseFromString(html, 'text/html');
 }
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
 
 // happy-dom has no layout, so the pager's position in the window is set by hand.
 let pagerTop = FAR_BELOW;
