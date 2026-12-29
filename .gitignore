@@ -4,3 +4,4 @@ node_modules/
 web-ext.config.ts
 test-results/
 playwright-report/
+store/screenshots/
