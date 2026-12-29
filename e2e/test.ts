@@ -87,6 +87,7 @@ const FIXTURE_ROUTES: readonly FixtureRoute[] = [
     body: (_match, url) =>
       url.searchParams.get(PAGE_PARAMETER) === '2' ? readFixture('itemListPage2.html') : itemListPage(PAGER_WITH_NEXT_PAGE),
   },
+  { host: 'booth.pm', path: /^\/ja\/search\/sale-labels$/, contentType: HTML, body: () => readFixture('saleLabels.html') },
   // A list of four pages whose cards have wish counts.
   {
     host: 'booth.pm',

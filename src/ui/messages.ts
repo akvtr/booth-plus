@@ -93,8 +93,12 @@ const JAPANESE_MESSAGES = {
   badgeSettingsHeading: '購入済み・閲覧済みの表示',
   showOwnedBadge: '購入・受取・取得済みの商品にバッジを表示',
   dimSeenItems: '閲覧済みの商品を薄く表示',
-  saleGlowHeading: 'セール中の商品',
-  glowSaleItems: 'セール中の商品の強調表示',
+  saleLabelHeading: 'セール中の商品',
+  showSaleLabels: 'セール情報を価格の横に表示',
+  saleLabelHint: '商品名からセール表記や割引率・割引額を読み取って表示します',
+  salePercentage: (percentage: number) => `${percentage}% OFF`,
+  saleAmount: (yen: number) => `${yen.toLocaleString('ja-JP')}円 OFF`,
+  saleWithoutDiscount: 'SALE',
   pageSeparator: (page: number) => `— ${page} ページ目 —`,
   nextPageLoading: '次のページを読み込み中…',
   nextPageFailed: '次のページを読み込めませんでした。下のページ送りから開けます',
@@ -139,7 +143,7 @@ const JAPANESE_MESSAGES = {
   brokenPartsHeading: 'BOOTH の仕様変更により無効化中',
   brokenParts: {
     listLayout: '検索結果のレイアウト(ワイドレイアウト、無限スクロール、右側のプレビュー欄)',
-    itemCards: '商品カードの読み取り(除外、バッジ、対応アバター表示、クイックプレビュー、セール中の商品の発光)',
+    itemCards: '商品カードの読み取り(除外、バッジ、対応アバター表示、クイックプレビュー、セール情報の表示)',
   },
 };
 
@@ -261,8 +265,12 @@ const ENGLISH_MESSAGES: Messages = {
   badgeSettingsHeading: 'Owned and seen items',
   showOwnedBadge: 'Badge items you purchased, received or downloaded',
   dimSeenItems: 'Dim items you have viewed',
-  saleGlowHeading: 'Items on sale',
-  glowSaleItems: 'Highlight items on sale',
+  saleLabelHeading: 'Items on sale',
+  showSaleLabels: 'Show sale information next to prices',
+  saleLabelHint: 'Detects sales and discounts from item names',
+  salePercentage: (percentage: number) => `${percentage}% OFF`,
+  saleAmount: (yen: number) => `${formatYen(yen)} OFF`,
+  saleWithoutDiscount: 'SALE',
   pageSeparator: (page: number) => `— Page ${page} —`,
   nextPageLoading: 'Loading the next page…',
   nextPageFailed: "Couldn't load the next page. Use the page links below to open it",
@@ -306,7 +314,7 @@ const ENGLISH_MESSAGES: Messages = {
   brokenPartsHeading: 'Turned off because BOOTH changed its pages',
   brokenParts: {
     listLayout: 'Search result layout (wide layout, infinite scroll, preview panel on the right)',
-    itemCards: 'Reading item cards (exclusion, badges, compatible avatars, quick preview, sale highlight)',
+    itemCards: 'Reading item cards (exclusion, badges, compatible avatars, quick preview, sale information)',
   },
 };
 
