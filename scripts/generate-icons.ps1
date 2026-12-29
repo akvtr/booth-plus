@@ -1,7 +1,7 @@
 # Regenerates the B+ mark everywhere it appears, from one set of outlines:
 #   - the extension icons (public/icon/*.png, picked up by WXT) and the Chrome Web Store icon (store/icon-128.png)
-#   - the SVG path data the in-page UI draws the mark with (src/ui/brandMarkPaths.ts)
-# Windows only: draws with System.Drawing, so no packages are needed. Run: powershell -File scripts/generate-icons.ps1
+#   - the SVG path data the in-page UI draws the mark and the logo with (src/ui/brandMarkPaths.ts)
+# Windows only: draws with System.Drawing, so no packages are needed. Downloads the logo's font. Run: powershell -File scripts/generate-icons.ps1
 param([string]$ProjectRoot = (Split-Path $PSScriptRoot -Parent))
 Add-Type -AssemblyName System.Drawing
 
@@ -11,6 +11,11 @@ $markSize = 100
 $cornerRadius = $markSize * 0.22
 $lettersWidth = $markSize * 0.66
 $fontEmSize = 100
+# The logo: the mark, then "Booth Plus" with its capitals centred on the mark's height.
+$wordmarkCapitalHeight = 56
+$wordmarkGap = 28
+# Noto Sans JP SemiBold (SIL Open Font License), cut down to the letters the wordmark uses.
+$wordmarkFontCssUrl = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@600&text=BPhlostu'
 $svgDecimals = 2
 $invariantCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
@@ -67,6 +72,38 @@ function New-LettersPath {
   return , $letters
 }
 
+function Get-WordmarkFontFile {
+  $css = (Invoke-WebRequest -UseBasicParsing $wordmarkFontCssUrl -UserAgent 'curl').Content
+  if ($css -notmatch "url\(([^)]+)\) format\('truetype'\)") { throw 'Google Fonts did not offer a TrueType file' }
+  $file = Join-Path ([System.IO.Path]::GetTempPath()) 'booth-plus-wordmark.ttf'
+  Invoke-WebRequest -UseBasicParsing $Matches[1] -OutFile $file
+  return $file
+}
+
+# The two words of the logo as separate outlines, because they differ in colour, placed in the mark's units.
+function New-WordmarkPaths {
+  $fonts = New-Object System.Drawing.Text.PrivateFontCollection
+  $fonts.AddFontFile((Get-WordmarkFontFile))
+  $family = $fonts.Families[0]
+  $capital = (New-GlyphPath $family 'B').GetBounds()
+  $both = (New-GlyphPath $family 'Booth Plus').GetBounds()
+  $booth = New-GlyphPath $family 'Booth'
+  $plus = New-GlyphPath $family 'Plus'
+  # Keeps the word space the font gives "Booth Plus".
+  $plusShift = New-Object System.Drawing.Drawing2D.Matrix
+  $plusShift.Translate($both.Right - $plus.GetBounds().Right, 0)
+  $plus.Transform($plusShift)
+
+  $scale = $wordmarkCapitalHeight / $capital.Height
+  $matrix = New-Object System.Drawing.Drawing2D.Matrix
+  $matrix.Translate($markSize + $wordmarkGap, $markSize / 2)
+  $matrix.Scale($scale, $scale)
+  $matrix.Translate(-$both.X, -($capital.Y + $capital.Height / 2))
+  $booth.Transform($matrix)
+  $plus.Transform($matrix)
+  return $booth, $plus
+}
+
 function Format-Point([System.Drawing.PointF]$point) {
   $x = [math]::Round($point.X, $svgDecimals).ToString($invariantCulture)
   $y = [math]::Round($point.Y, $svgDecimals).ToString($invariantCulture)
@@ -115,6 +152,8 @@ function New-Icon([int]$canvasSize, [int]$artworkSize, [string]$path, $tile, $le
 
 $tile = New-TilePath
 $letters = New-LettersPath
+$boothWord, $plusWord = New-WordmarkPaths
+$logoWidth = [math]::Ceiling($plusWord.GetBounds().Right)
 
 $iconDirectory = Join-Path $ProjectRoot 'public/icon'
 $storeDirectory = Join-Path $ProjectRoot 'store'
@@ -131,6 +170,10 @@ export const BRAND_MARK_VIEW_BOX = '0 0 $markSize $markSize';
 export const BRAND_MARK_TILE_PATH = '$(ConvertTo-SvgPathData $tile)';
 // Drawn with the even-odd rule, as System.Drawing fills it, so the counters of the B stay open.
 export const BRAND_MARK_LETTERS_PATH = '$(ConvertTo-SvgPathData $letters)';
+// The logo is the mark above followed by these two words, all in the same units.
+export const LOGO_VIEW_BOX = '0 0 $logoWidth $markSize';
+export const LOGO_BOOTH_PATH = '$(ConvertTo-SvgPathData $boothWord)';
+export const LOGO_PLUS_PATH = '$(ConvertTo-SvgPathData $plusWord)';
 
 "@
 $source = $source -replace "`r`n", "`n"

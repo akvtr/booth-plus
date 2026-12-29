@@ -22,6 +22,15 @@
   gap: 12px;
 }
 
+.summary {
+  display: flex;
+  /* Grows from the width of its text, so the buttons move to the next line before the text wraps. */
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 .mark {
   /* The B+ tile at the height of a line of small text. */
   display: block;
@@ -32,11 +41,68 @@
 
 .status {
   flex: 1;
+  min-width: 0;
   color: var(--bp-color-text-sub);
+  line-height: 20px;
 }
 
 .status.error {
   color: var(--bp-color-brand);
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.total-amount {
+  min-width: 0;
+  color: var(--bp-color-text);
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.save-button {
+  height: 28px;
+  padding: 0 16px;
+  border: 1px solid var(--bp-color-search-border);
+  border-radius: var(--bp-radius-box);
+  background: var(--bp-color-surface);
+  color: var(--bp-color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-button:hover:enabled {
+  background: var(--bp-color-hover);
+}
+
+.save-button[hidden] {
+  display: none;
+}
+
+.save-button:focus-visible,
+.total-button:focus-visible {
+  outline: 2px solid var(--bp-color-chart-bar);
+  outline-offset: 2px;
+}
+
+.save-error:not(:empty) {
+  margin-top: 8px;
 }
 
 .total-button {
@@ -51,6 +117,7 @@
   cursor: pointer;
 }
 
+.save-button:disabled,
 .total-button:disabled {
   opacity: 0.5;
   cursor: default;
@@ -123,12 +190,13 @@ button.column {
 .label {
   /* Sits below the baseline, outside the plot height. */
   position: relative;
-  top: 18px;
+  top: 4px;
   height: 0;
   color: var(--bp-color-text-sub);
   font-size: var(--bp-font-size-small);
+  /* With many years in a narrow window, "2013年" breaks before 年 instead of running into its neighbours. */
+  line-height: 16px;
   text-align: center;
-  white-space: nowrap;
 }
 
 .has-selection .column[aria-pressed='false'] .bar-fill {
