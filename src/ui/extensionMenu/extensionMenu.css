@@ -78,8 +78,8 @@
   border-bottom: 1px solid var(--bp-color-border);
 }
 
-.panel-title {
-  font-weight: 600;
+.panel-logo svg {
+  height: 20px;
 }
 
 .tabs {

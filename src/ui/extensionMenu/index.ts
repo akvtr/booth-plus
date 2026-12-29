@@ -13,7 +13,7 @@ import {
   showRecentlyViewedItem,
   themeItem,
 } from '@/src/storage/items';
-import { createBrandMark } from '@/src/ui/brandMark';
+import { createBrandMark, createLogo } from '@/src/ui/brandMark';
 import { createShadowHost, element, keepPlaced } from '@/src/ui/dom';
 import { MESSAGES } from '@/src/ui/messages';
 import { createAvatarSection } from './avatarSection';
@@ -116,7 +116,7 @@ export function mountExtensionMenu(options: ExtensionMenuOptions): () => void {
   async function render(): Promise<void> {
     const state = await loadMenuState();
     header.replaceChildren(
-      element('span', { className: 'panel-title', textContent: MESSAGES.extensionMenuLabel }),
+      element('span', { className: 'panel-logo' }, [createLogo()]),
       buildThemeControl(state.theme),
     );
     updateSummary();
