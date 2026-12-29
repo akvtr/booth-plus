@@ -3,10 +3,7 @@ import { parseCard, type ItemCard } from '@/src/booth/card';
 import { ItemNotFoundError, type ItemJson } from '@/src/booth/itemJson';
 import { createQuickPreview, type QuickPreview } from '@/src/features/quickPreview';
 import type { OwnedAvatar } from '@/src/storage/ownedAvatars';
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
+import { flush } from './flush';
 
 function createCard(id: number): ItemCard {
   const li = document.createElement('li');

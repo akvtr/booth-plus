@@ -2,10 +2,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { mountShopPageExclusion } from '@/src/features/shopPageExclusion';
 import { ngRulesItem, shopDisplayNamesItem } from '@/src/storage/items';
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
+import { flush } from './flush';
 
 let unmount: () => void = () => {};
 

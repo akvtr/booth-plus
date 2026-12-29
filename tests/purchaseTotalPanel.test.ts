@@ -8,16 +8,13 @@ import {
 } from '@/src/features/purchaseTotal/orderHistory';
 import { mountPurchaseTotalPanel } from '@/src/features/purchaseTotal/purchaseTotalPanel';
 import { purchaseRecordsItem, purchasesTotaledAtItem, type PurchaseRecord } from '@/src/storage/items';
+import { flush } from './flush';
 
 // The panel's own logic is under test; walking BOOTH's order pages is covered in orderHistory.test.ts.
 vi.mock('@/src/features/purchaseTotal/orderHistory', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/src/features/purchaseTotal/orderHistory')>()),
   totalPurchases: vi.fn(),
 }));
-
-const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-};
 
 const TOTALED_AT = Date.UTC(2026, 11, 5);
 
