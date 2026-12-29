@@ -30,7 +30,7 @@ Booth Plus は BOOTH および pixiv とは関係ありません。「BOOTH」�
 
 ### Chrome
 
-1. [最新リリース](https://github.com/akvtr/booth-plus/releases/latest)の **Assets** から `booth-plus-<バージョン>-chrome.zip` をダウンロードし、使い続ける場所に展開します。
+1. 最新版の [`booth-plus-chrome.zip`](https://github.com/akvtr/booth-plus/releases/latest/download/booth-plus-chrome.zip) をダウンロードし、使い続ける場所に展開します。
 2. `chrome://extensions` を開き、右上の「デベロッパーモード」をオンにします。
 3. 「パッケージ化されていない拡張機能を読み込む」を押し、展開先の **`manifest.json` があるフォルダ**を選びます。
 
