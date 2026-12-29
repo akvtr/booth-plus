@@ -40,6 +40,21 @@ export const LIBRARY_URL = 'https://accounts.booth.pm/library';
 // The same page the "最近見た商品" section links to as "もっと見る".
 export const HISTORY_URL = 'https://booth.pm/history';
 
+export const ORDERS_PATH = '/orders';
+const ORDER_ID_PATTERN = /^\/orders\/(\d+)/;
+
+export function orderDetailPath(id: number): string {
+  return `${ORDERS_PATH}/${id}`;
+}
+
+export function orderListPath(page: number): string {
+  return `${ORDERS_PATH}?page=${page}`;
+}
+
+export function orderIdText(href: string): string | null {
+  return ORDER_ID_PATTERN.exec(href)?.[1] ?? null;
+}
+
 export function shopUrl(subdomain: string): string {
   return `https://${subdomain}.booth.pm/`;
 }

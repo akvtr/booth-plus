@@ -1,4 +1,5 @@
 import { ORDERS } from '@/src/booth/selectors';
+import { orderDetailPath } from '@/src/booth/urls';
 import { purchaseRecordsItem, purchasesTotaledAtItem, type PurchaseRecord } from '@/src/storage/items';
 import { createBrandMark } from '@/src/ui/brandMark';
 import { createShadowHost, element } from '@/src/ui/dom';
@@ -7,7 +8,6 @@ import { wait } from '@/src/wait';
 import { renderBarChart } from './barChart';
 import {
   fetchOrdersDocument,
-  ORDERS_PATH,
   OrderPageFormatError,
   OrdersSignInRequiredError,
   totalPurchases,
@@ -29,7 +29,7 @@ function createOrderRow(order: PurchaseOrder, monthIndex: number): HTMLLIElement
     element('span', { className: 'order-amount', textContent: MESSAGES.orderAmount(order.amount) }),
     element('a', {
       className: 'order-link',
-      href: `${ORDERS_PATH}/${order.id}`,
+      href: orderDetailPath(order.id),
       target: '_blank',
       rel: 'noopener',
       textContent: MESSAGES.orderDetails,

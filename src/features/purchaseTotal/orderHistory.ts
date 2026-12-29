@@ -1,8 +1,7 @@
 import { fetchAccountsDocument } from '@/src/booth/accountsPage';
 import { ORDERS } from '@/src/booth/selectors';
+import { orderDetailPath, orderIdText, orderListPath, ORDERS_PATH } from '@/src/booth/urls';
 import type { PurchaseRecord } from '@/src/storage/items';
-
-export const ORDERS_PATH = '/orders';
 
 // Waited after each response, one request at a time: about 4 requests a second, since every order
 // needs its own detail page and BOOTH answers each in well under 200 ms (observed 2026-12-05).
@@ -14,7 +13,6 @@ const MAX_ORDER_PAGES = 500;
 // Unpaid and cancelled orders cost the buyer nothing.
 const COUNTED_ORDER_STATES: readonly string[] = ['paid', 'completed'];
 
-const ORDER_ID_PATTERN = /^\/orders\/(\d+)/;
 const ORDER_DATE_PATTERN = /(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}:\d{2}:\d{2}))?/;
 // Between item names, should BOOTH list several in one order.
 const ITEM_NAME_SEPARATOR = ' / ';
@@ -56,13 +54,13 @@ function toRecord({ month, orderedAt, itemSummary }: OrderSummary, amount: numbe
 export function extractOrders(root: ParentNode): OrderSummary[] {
   const orders: OrderSummary[] = [];
   for (const link of root.querySelectorAll<HTMLAnchorElement>(ORDERS.orderLink)) {
-    const idMatch = ORDER_ID_PATTERN.exec(link.getAttribute('href') ?? '');
-    if (!idMatch) continue;
+    const idText = orderIdText(link.getAttribute('href') ?? '');
+    if (idText === null) continue;
     const date = parseOrderDate(link.querySelector(ORDERS.orderCreatedAt)?.textContent ?? '');
     const stateElement = link.querySelector(ORDERS.orderState);
-    if (date === null || !stateElement) throw new OrderPageFormatError(`Unreadable order ${idMatch[1]}`);
+    if (date === null || !stateElement) throw new OrderPageFormatError(`Unreadable order ${idText}`);
     orders.push({
-      id: Number(idMatch[1]),
+      id: Number(idText),
       isCounted: COUNTED_ORDER_STATES.some((state) => stateElement.classList.contains(state)),
       ...date,
       itemSummary: readItemSummary(link),
@@ -108,7 +106,7 @@ export async function totalPurchases(
   const counted = new Map<number, OrderSummary>();
   for (let page = 1; page <= MAX_ORDER_PAGES; page++) {
     dependencies.onProgress?.({ phase: 'list', page });
-    const document = await fetchPaced(`${ORDERS_PATH}?page=${page}`);
+    const document = await fetchPaced(orderListPath(page));
     const orders = extractOrders(document);
     for (const order of orders) if (order.isCounted) counted.set(order.id, order);
     if (orders.length === 0 || !document.querySelector(ORDERS.nextPageLink)) break;
@@ -124,7 +122,7 @@ export async function totalPurchases(
 
   for (const [index, order] of missing.entries()) {
     dependencies.onProgress?.({ phase: 'detail', done: index, total: missing.length });
-    const amount = parsePaymentAmount(await fetchPaced(`${ORDERS_PATH}/${order.id}`));
+    const amount = parsePaymentAmount(await fetchPaced(orderDetailPath(order.id)));
     if (amount === null) throw new OrderPageFormatError(`No payment amount on order ${order.id}`);
     records[order.id] = toRecord(order, amount);
   }
