@@ -123,12 +123,13 @@ button.column {
 .label {
   /* Sits below the baseline, outside the plot height. */
   position: relative;
-  top: 18px;
+  top: 4px;
   height: 0;
   color: var(--bp-color-text-sub);
   font-size: var(--bp-font-size-small);
+  /* With many years in a narrow window, "2013年" breaks before 年 instead of running into its neighbours. */
+  line-height: 16px;
   text-align: center;
-  white-space: nowrap;
 }
 
 .has-selection .column[aria-pressed='false'] .bar-fill {
