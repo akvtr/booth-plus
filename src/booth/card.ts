@@ -15,6 +15,8 @@ export interface ItemCard {
   frame: HTMLElement;
   // Thumbnail box: anchor card controls to this.
   thumbnail: HTMLElement;
+  // The price text; null when the card shows none.
+  priceElement: HTMLElement | null;
 }
 
 function parseOptionalNumber(value: string | undefined | null): number | null {
@@ -42,6 +44,7 @@ function parseLegacyCard(element: HTMLElement): ItemCard | null {
     element,
     frame: element.querySelector<HTMLElement>(LEGACY_CARD.frame) ?? element,
     thumbnail: element.querySelector<HTMLElement>(LEGACY_CARD.thumbnail) ?? element,
+    priceElement: element.querySelector<HTMLElement>(LEGACY_CARD.price),
   };
 }
 
@@ -74,16 +77,19 @@ function parseModernCard(element: HTMLElement): ItemCard | null {
     .map((link) => link.textContent?.trim() ?? '')
     .find((text) => text !== '');
 
+  const priceElement = element.querySelector<HTMLElement>(MODERN_CARD.price);
+
   return {
     id,
     shopSubdomain,
     shopName: shopName || shopSubdomain,
     name: name ?? '',
-    price: parsePriceText(element.querySelector(MODERN_CARD.price)?.textContent ?? '') ?? 0,
+    price: parsePriceText(priceElement?.textContent ?? '') ?? 0,
     categoryId: null,
     element,
     frame: element,
     thumbnail: element.querySelector<HTMLElement>(MODERN_CARD.thumbnail) ?? element,
+    priceElement,
   };
 }
 
@@ -116,6 +122,7 @@ function parseShopCard(element: HTMLElement): ItemCard | null {
     element,
     frame,
     thumbnail: frame.querySelector<HTMLElement>(SHOP_CARD.thumbnail) ?? frame,
+    priceElement: frame.querySelector<HTMLElement>(SHOP_CARD.price),
   };
 }
 

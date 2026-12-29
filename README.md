@@ -76,11 +76,12 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 - 幅 1600px 以上の画面では、右側にクイックプレビュー用の欄を空けます
 - フィルタと商品一覧の間、商品一覧とプレビュー欄の間をドラッグすると幅を変えられます。ダブルクリックで元の幅に戻ります。幅はこの PC のブラウザに保存します
 
-### セール中の商品を光らせる
-- セール中の商品のサムネイルを、ゆっくり色が移り変わる虹色の細い枠で囲みます(既定はオン)
-- ショップページ(`{shop}.booth.pm`)では画像と文字が 1 枚のカードになっているため、カード全体の縁を光らせます
-- BOOTH にはセールの情報がないため、商品名に「セール」「SALE」「○%OFF」「割引」「値下げ」が含まれる商品を対象にします。「セール終了」や、数字のない「OFF」は対象外です
-- OS で動きを減らす設定にしているとき(Windows の「アニメーション効果」オフ、macOS の「視差効果を減らす」など)は、色の移り変わりを止めます
+### セール情報を価格の横に表示
+- セール中の商品の価格の右に、割引率や割引額(「30% OFF」「1,000円 OFF」)を赤い文字で表示します(既定はオン)
+- BOOTH にはセールの情報がないため、商品名から読み取ります。「セール」「SALE」「○%OFF」「○円OFF」「割引」「値下げ」が含まれる商品が対象です。「セール終了」や、数字のない「OFF」は対象外です
+- 割引率や割引額が書かれていない商品、「最大50%OFF」のような条件付きの割引、複数の割引が書かれている商品には「SALE」と表示します
+- 価格の横に収まらないときは「SALE」に短縮し、それも収まらないときは表示しません
+- 出品者がセール後に商品名を戻していない場合など、実際の価格と合わないことがあります
 - メニューの「表示」タブでオン・オフを切り替えられます
 
 ### 購入金額の集計
@@ -119,7 +120,7 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 
 | タブ | 内容 |
 |---|---|
-| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示)、英語表示、セール中の商品を光らせるかどうか、検索バーでカテゴリを選べるようにするかどうか、無限スクロール |
+| 表示 | BOOTH 自体の表示の切り替え(「最近見た商品」、トップページの「注目のリンク」の表示)、英語表示、セール情報を価格の横に表示するかどうか、検索バーでカテゴリを選べるようにするかどうか、無限スクロール |
 | 購入・閲覧 | 購入済み・閲覧済みの表示設定、記録件数と最終同期日時 |
 | 所持アバター | 所持アバターの一覧と手動での追加・削除、名前の変更、ドラッグでの並べ替え |
 | 除外 | このページで除外している件数、スキ数による非表示、除外した商品の表示方法、除外したショップ・ワードの一覧と解除、ワードの追加 |
@@ -131,10 +132,10 @@ https://raw.githubusercontent.com/akvtr/booth-plus/refs/heads/main/README.md
 ### 対応ページ
 | ページ | 対応内容 |
 |---|---|
-| 検索結果・商品一覧(`booth.pm`) | 除外、スキ数による非表示、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光、無限スクロール、ワイドレイアウト |
-| トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光 |
-| フォロー中ショップの新着一覧(`accounts.booth.pm/dashboard`) | 除外、バッジ、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光(対応アバター表示は、別ドメインの商品ページを読めないため非対応) |
-| ショップページ(`{shop}.booth.pm`) | 除外、バッジ、対応アバター表示(そのショップの商品だけ)、カードの B+ ボタン、クイックプレビュー、セール中の商品の発光、ショップの除外ボタン |
+| 検索結果・商品一覧(`booth.pm`) | 除外、スキ数による非表示、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール情報の表示、無限スクロール、ワイドレイアウト |
+| トップページ(フォロー中ショップの新着、おすすめ商品、注目商品) | 除外、バッジ、対応アバター表示、カードの B+ ボタン、クイックプレビュー、セール情報の表示 |
+| フォロー中ショップの新着一覧(`accounts.booth.pm/dashboard`) | 除外、バッジ、カードの B+ ボタン、クイックプレビュー、セール情報の表示(対応アバター表示は、別ドメインの商品ページを読めないため非対応) |
+| ショップページ(`{shop}.booth.pm`) | 除外、バッジ、対応アバター表示(そのショップの商品だけ)、カードの B+ ボタン、クイックプレビュー、セール情報の表示、ショップの除外ボタン |
 | 商品ページ | 閲覧済みとして記録 |
 | ライブラリ(`accounts.booth.pm/library`) | 所持商品の記録・同期 |
 | 購入履歴(`accounts.booth.pm/orders`) | 購入金額の集計 |
@@ -192,7 +193,7 @@ entrypoints/
   forceEnglish.content.ts # booth.pm: replaces the Japanese English BOOTH leaves untranslated
 src/
   booth/                 # site adapter: the only place that knows BOOTH's DOM and URLs
-  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleGlow, purchaseTotal, searchCategory, infiniteScroll, wideLayout, forceEnglish
+  features/              # ngFilter, shopPageExclusion, ownedItems, itemBadges, seenItems, avatarCompatibility, darkMode, boothSections, historyButton, quickPreview, saleLabel, purchaseTotal, searchCategory, infiniteScroll, wideLayout, forceEnglish
   storage/               # typed storage items and helpers
   ui/                    # card menu, Booth Plus menu, design tokens, messages
 tests/                   # unit tests (Vitest)

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><title>Sale label fixture</title>
+<!-- The three card markups with the layout rules of their price rows, as BOOTH's stylesheets and scripts have them
+     (observed 2026-12-29). Every sale card is followed by the same card without a sale. -->
+<style>
+  body { font: 13px/1.5 sans-serif }
+  ul, li { margin: 0; padding: 0; list-style: none }
+  .item-card, .item-card-wrapper, .item { width: 200px }
+  .title { height: 40px; overflow: hidden }
+  .flex, .lo-grid { display: flex }
+  .items-center { align-items: center }
+  .justify-between { justify-content: space-between }
+  .lo-grid { flex-wrap: wrap }
+  .contents { display: contents }
+  .price { font-weight: 600; font-family: Arial, sans-serif; text-align: right; white-space: nowrap }
+  .u-tpg-caption2 { font-size: .6875rem; line-height: 1.5454545455 }
+  .text-primary400 { color: rgb(255 92 103) }
+  .typography-14 { font-size: 14px; line-height: 22px }
+  .typography-14::before { display: block; width: 0; height: 0; content: ""; margin-top: -4px }
+  .typography-14::after { display: block; width: 0; height: 0; content: ""; margin-bottom: -4px }
+  .py-4 { padding-top: 4px; padding-bottom: 4px }
+  .item-head .price { font-size: 16px }
+  button.wish { box-sizing: border-box; width: 60px; height: 28px; padding: 0 }
+</style>
+</head>
+<body>
+<ul id="legacy"></ul>
+<div id="modern"></div>
+<ul id="shop"></ul>
+<ul id="widths"></ul>
+<script>
+  const wish = '<button class="wish">12</button>';
+  let nextId = 1;
+  const templates = {
+    legacy: (name, price) => `<li class="item-card l-card" data-product-id="${nextId++}" data-product-brand="shop" data-product-name="${name}">
+      <div class="item-card__wrap"><a class="item-card__thumbnail"></a><div class="item-card__summary">
+        <div class="item-card__title title">${name}</div>
+        <div class="flex items-center justify-between" data-row><div class="price text-primary400 u-tpg-caption2">${price}</div><div class="l-item-card-favorite">${wish}</div></div>
+      </div></div></li>`,
+    modern: (name, price) => `<div class="item-card-wrapper"><div class="relative"></div><div>
+      <a href="https://booth.pm/ja/items/${nextId++}"><div class="title">${name}</div></a>
+      <div class="flex justify-between" data-row><div class="text-primary400 typography-14 py-4" style="font-weight:700">${price}</div>${wish}</div></div></div>`,
+    shop: (name, price) => `<li class="js-mount-point-shop-item-card contents" data-item='${JSON.stringify({ id: nextId++, name })}'>
+      <div class="item"><div class="thumb"></div><div class="item-head"><h2 class="item-name title">${name}</h2>
+        <div class="lo-grid justify-between items-center" data-row><div class="price">${price}</div>${wish}</div></div></div></li>`,
+  };
+  for (const [type, template] of Object.entries(templates)) {
+    document.getElementById(type).innerHTML = template('【30%OFF】Hat', '¥ 1,200~') + template('Hat', '¥ 1,200~');
+  }
+  // The same sale with less and less space between the price and the wish button.
+  document.getElementById('widths').innerHTML = [200, 160, 120]
+    .map((width) => templates.legacy('【1,000円OFF】Hat', '¥ 1,200~').replace('<li ', `<li style="width:${width}px" `)).join('');
+</script>
+</body>
+</html>

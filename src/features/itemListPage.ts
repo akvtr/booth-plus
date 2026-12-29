@@ -12,7 +12,7 @@ import { mountInfiniteScroll } from '@/src/features/infiniteScroll';
 import { createNgFilter } from '@/src/features/ngFilter';
 import { createQuickPreview } from '@/src/features/quickPreview';
 import { mountSidePanel } from '@/src/features/quickPreview/sidePanel';
-import { createSaleGlow } from '@/src/features/saleGlow';
+import { createSaleLabels } from '@/src/features/saleLabel';
 import { recordSeenItem } from '@/src/features/seenItems';
 import { mountShopPageExclusion } from '@/src/features/shopPageExclusion';
 import { attachCardMenu } from '@/src/ui/cardMenu';
@@ -29,7 +29,7 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
   const currentShop = getShopSubdomain(location.hostname);
   const ngFilter = await createNgFilter({ exemptShopSubdomain: currentShop });
   const itemBadges = await createItemBadges();
-  const saleGlow = await createSaleGlow();
+  const saleLabels = await createSaleLabels();
   const avatarCompatibility = await createAvatarCompatibility({
     pageUrlFor: (card) => sameOriginItemPageUrl(card.id, card.shopSubdomain, location),
     fetchDocument: fetchItemPageDocument,
@@ -47,7 +47,7 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
   const stopObserving = observeCards(document.body, (card) => {
     ngFilter.handleCard(card);
     itemBadges.handleCard(card);
-    saleGlow.handleCard(card);
+    saleLabels.handleCard(card);
     avatarCompatibility.handleCard(card);
     attachCardMenu(card, ngFilter.menuItems);
     quickPreview.handleCard(card);
@@ -71,7 +71,7 @@ export async function runItemListPage(context: { onInvalidated(callback: () => v
     stopObserving();
     ngFilter.dispose();
     itemBadges.dispose();
-    saleGlow.dispose();
+    saleLabels.dispose();
     avatarCompatibility.dispose();
     quickPreview.dispose();
     sidePanel?.dispose();
