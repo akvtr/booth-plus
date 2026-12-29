@@ -110,6 +110,8 @@ describe('mountPurchaseTotalPanel', () => {
   const shadow = () => document.querySelector('booth-plus-purchase-total')!.shadowRoot!;
   const status = () => shadow().querySelector('.status')!;
   const totalButton = () => shadow().querySelector<HTMLButtonElement>('.total-button')!;
+  const totalAmount = () => shadow().querySelector('.total-amount')?.textContent ?? null;
+  const totalDetails = () => shadow().querySelector('.total-details')?.textContent ?? null;
   const yearlyChart = () => shadow().querySelectorAll<HTMLElement>('.chart')[0]!;
   const monthlyChart = () => shadow().querySelectorAll<HTMLElement>('.chart')[1]!;
   const yearBar = (label: string) =>
@@ -161,7 +163,10 @@ describe('mountPurchaseTotalPanel', () => {
     unmount = mountPurchaseTotalPanel();
     await flush();
 
-    expect(status().textContent).toContain('購入金額の合計 ¥ 4,000(3 件');
+    const totaledAt = new Date(TOTALED_AT).toLocaleString('ja-JP');
+    expect(totalAmount()).toBe('¥ 4,000');
+    expect(totalDetails()).toBe(`3 件 / 最終集計: ${totaledAt}`);
+    expect(status().textContent).toBe(`購入金額の合計 ¥ 4,000 3 件 / 最終集計: ${totaledAt}`);
     // Years without purchases are kept so the chart reads as a timeline.
     expect([...yearlyChart().querySelectorAll('.label')].map((label) => label.textContent)).toEqual([
       '2024年',
@@ -201,7 +206,8 @@ describe('mountPurchaseTotalPanel', () => {
     expect(vi.mocked(totalPurchases).mock.calls[0]![1]).toEqual(remembered);
     expect(await purchaseRecordsItem.getValue()).toEqual({ 2: { amount: 300, month: '2026-02' } });
     expect(await purchasesTotaledAtItem.getValue()).not.toBeNull();
-    expect(status().textContent).toContain('購入金額の合計 ¥ 300(1 件');
+    expect(totalAmount()).toBe('¥ 300');
+    expect(totalDetails()).toMatch(/^1 件 /);
     expect(totalButton().disabled).toBe(false);
   });
 
@@ -370,5 +376,73 @@ describe('mountPurchaseTotalPanel', () => {
     totalAs(remembered);
     await clickTotal();
     expect(status().classList.contains('error')).toBe(false);
+  });
+
+  describe('the highlighted total', () => {
+    const records: Record<string, PurchaseRecord> = {
+      1: { amount: 1000, month: '2024-03', orderedAt: '2024-03-02 10:00:00', itemSummary: 'Old hat' },
+      2: { amount: 2500, month: '2026-01', orderedAt: '2026-01-05 10:00:00', itemSummary: 'Secret coat' },
+    };
+
+    async function mountTotaled(
+      saved: Record<string, PurchaseRecord> = records,
+      totaledAt: number | null = TOTALED_AT,
+    ): Promise<void> {
+      await purchaseRecordsItem.setValue(saved);
+      await purchasesTotaledAtItem.setValue(totaledAt);
+      unmount = mountPurchaseTotalPanel();
+      await flush();
+    }
+
+    it.each([
+      ['no order', {}, TOTALED_AT, '¥ 0'],
+      ['only free orders', { 1: { amount: 0, month: '2026-01' } }, TOTALED_AT, '¥ 0'],
+      ['no date', records, null, null],
+      ['an unusable date', records, Number.MAX_VALUE, null],
+    ])('fits a history with %s', async (_name, saved, totaledAt, amount) => {
+      await mountTotaled(saved, totaledAt);
+      expect(totalAmount()).toBe(amount);
+      if (amount === null) expect(status().textContent).toBe('購入金額は未集計です');
+      expect(shadow().querySelector<HTMLElement>('.charts')!.hidden).toBe(Object.keys(saved).length === 0);
+    });
+
+    it('allows no total until the remembered one is read, or its read has failed', async () => {
+      let fail: (error: Error) => void = () => {};
+      const read = vi
+        .spyOn(purchaseRecordsItem, 'getValue')
+        .mockReturnValueOnce(new Promise((_resolve, reject) => (fail = reject)));
+      unmount = mountPurchaseTotalPanel();
+      await flush();
+      expect(status().textContent).toBe('');
+      expect(totalButton().disabled).toBe(true);
+
+      fail(new Error('Storage failed'));
+      await flush();
+      expect(status().textContent).toBe('集計に失敗しました。時間をおいて再度お試しください');
+      expect(shadow().querySelector<HTMLElement>('.charts')!.hidden).toBe(true);
+      expect(totalButton().disabled).toBe(false);
+      read.mockRestore();
+    });
+
+    it('drops the old total at once when totaling starts, and does not bring it back after a failure', async () => {
+      await mountTotaled();
+      let fail: (error: Error) => void = () => {};
+      vi.mocked(totalPurchases).mockReturnValueOnce(new Promise((_resolve, reject) => (fail = reject)));
+      totalButton().click();
+      expect(totalAmount()).toBeNull();
+      expect(status().textContent).toBe('購入履歴を読み込み中… 1 ページ目');
+
+      await flush();
+      fail(new Error('HTTP 500'));
+      await flush();
+      yearBar('2024年').click();
+      monthBar(3).click();
+      expect(orderSummaries()).toEqual(['Old hat']);
+      expect(totalAmount()).toBeNull();
+
+      totalAs(records);
+      await clickTotal();
+      expect(totalAmount()).toBe('¥ 3,500');
+    });
   });
 });

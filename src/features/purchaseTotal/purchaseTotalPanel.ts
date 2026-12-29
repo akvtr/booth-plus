@@ -17,6 +17,12 @@ import styles from './purchaseTotalPanel.css?inline';
 
 const HOST_TAG = 'booth-plus-purchase-total';
 
+function toValidDate(epochMilliseconds: number | null): Date | null {
+  if (epochMilliseconds === null) return null;
+  const date = new Date(epochMilliseconds);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 function createOrderRow(order: PurchaseOrder, monthIndex: number): HTMLLIElement {
   const summary = order.itemSummary ?? MESSAGES.orderNumber(order.id);
   const row = element('li', { className: 'order' });
@@ -42,16 +48,15 @@ function createOrderRow(order: PurchaseOrder, monthIndex: number): HTMLLIElement
 /** Shows the purchase total with yearly and monthly charts, the orders of a chosen month, and a button that totals the history again. */
 export function mountPurchaseTotalPanel(): () => void {
   const { host, shadow } = createShadowHost(HOST_TAG, styles);
-  const status = element('span', { className: 'status' });
-  const button = element('button', {
+  const status = element('div', { className: 'status', ariaLive: 'polite', ariaAtomic: 'true' });
+  const totalButton = element('button', {
     type: 'button',
     className: 'total-button',
     textContent: MESSAGES.totalPurchases,
   });
   const toolbar = element('div', { className: 'toolbar' }, [
-    element('span', { className: 'mark' }, [createBrandMark()]),
-    status,
-    button,
+    element('div', { className: 'summary' }, [element('span', { className: 'mark' }, [createBrandMark()]), status]),
+    element('div', { className: 'actions' }, [totalButton]),
   ]);
 
   const yearlyChart = element('div', { className: 'chart' });
@@ -69,7 +74,8 @@ export function mountPurchaseTotalPanel(): () => void {
     clearMonthButton,
   ]);
   const monthOrders = element('div', { className: 'month-orders' });
-  const charts = element('div', { className: 'charts' }, [
+  // Hidden until there is something to chart, so a failed first read leaves no empty headings.
+  const charts = element('div', { className: 'charts', hidden: true }, [
     element('h3', { className: 'heading', textContent: MESSAGES.yearlyChartHeading }),
     element('p', { className: 'hint', textContent: MESSAGES.selectYearHint }),
     yearlyChart,
@@ -171,36 +177,60 @@ export function mountPurchaseTotalPanel(): () => void {
     if (closedMonthIndex !== null) monthlyChart.querySelectorAll<HTMLElement>('.column')[closedMonthIndex]?.focus();
   });
 
+  function showStatus(message: string): void {
+    status.classList.remove('error');
+    status.replaceChildren(message);
+  }
+
+  function showError(message: string): void {
+    showStatus(message);
+    status.classList.add('error');
+  }
+
   async function showSummary(): Promise<void> {
     const [storedRecords, totaledAt] = await Promise.all([
       purchaseRecordsItem.getValue(),
       purchasesTotaledAtItem.getValue(),
     ]);
     recordsById = storedRecords;
+    const shownTotaledAt = toValidDate(totaledAt);
     const records = Object.values(recordsById);
-    status.classList.remove('error');
-    status.textContent = MESSAGES.purchaseTotalSummary(
-      sumAmounts(records),
-      records.length,
-      totaledAt === null ? null : new Date(totaledAt),
-    );
     renderCharts();
+    if (shownTotaledAt === null) {
+      showStatus(MESSAGES.purchasesNotTotaled);
+      return;
+    }
+    status.classList.remove('error');
+    // The spaces keep the parts apart when the status is read out.
+    status.replaceChildren(
+      element('div', { className: 'total' }, [
+        element('span', { textContent: MESSAGES.purchaseTotalLabel }),
+        ' ',
+        element('strong', { className: 'total-amount', textContent: MESSAGES.orderAmount(sumAmounts(records)) }),
+      ]),
+      ' ',
+      element('div', {
+        className: 'total-details',
+        textContent: MESSAGES.purchaseTotalDetails(records.length, shownTotaledAt),
+      }),
+    );
   }
 
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    status.classList.remove('error');
+  totalButton.addEventListener('click', async () => {
+    totalButton.disabled = true;
+    // Replaces the old total before anything is awaited, so it never passes for the new one.
+    showStatus(MESSAGES.purchaseTotalListProgress(1));
     try {
       const records = await totalPurchases(
         {
           fetchDocument: fetchOrdersDocument,
           wait,
-          onProgress: (progress) => {
-            status.textContent =
+          onProgress: (progress) =>
+            showStatus(
               progress.phase === 'list'
                 ? MESSAGES.purchaseTotalListProgress(progress.page)
-                : MESSAGES.purchaseTotalDetailProgress(progress.done, progress.total);
-          },
+                : MESSAGES.purchaseTotalDetailProgress(progress.done, progress.total),
+            ),
         },
         await purchaseRecordsItem.getValue(),
       );
@@ -209,15 +239,15 @@ export function mountPurchaseTotalPanel(): () => void {
       await purchasesTotaledAtItem.setValue(Date.now());
       await showSummary();
     } catch (error) {
-      status.classList.add('error');
-      status.textContent =
+      showError(
         error instanceof OrdersSignInRequiredError
           ? MESSAGES.purchaseTotalSignInRequired
           : error instanceof OrderPageFormatError
             ? MESSAGES.purchaseTotalFormatChanged
-            : MESSAGES.purchaseTotalFailed;
+            : MESSAGES.purchaseTotalFailed,
+      );
     } finally {
-      button.disabled = false;
+      totalButton.disabled = false;
     }
   });
 
@@ -225,7 +255,11 @@ export function mountPurchaseTotalPanel(): () => void {
   const firstOrder = document.querySelector(ORDERS.orderLink);
   if (firstOrder) firstOrder.before(host);
   else document.body.prepend(host);
-  void showSummary();
+  // Totaling waits for this, or a slow first read could overwrite the new total.
+  totalButton.disabled = true;
+  showSummary()
+    .catch(() => showError(MESSAGES.purchaseTotalFailed))
+    .finally(() => (totalButton.disabled = false));
 
   return () => host.remove();
 }
