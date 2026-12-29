@@ -51,7 +51,6 @@ export function buildBoothPageSections(state: MenuState): HTMLElement[] {
     element('section', {}, [
       element('h3', { textContent: MESSAGES.saleLabelHeading }),
       settingToggle(settings, 'showSaleLabels', MESSAGES.showSaleLabels),
-      element('p', { className: 'hint', textContent: MESSAGES.saleLabelHint }),
     ]),
     element('section', {}, [
       element('h3', { textContent: MESSAGES.searchHeading }),
