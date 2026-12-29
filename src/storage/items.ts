@@ -10,7 +10,7 @@ export interface Settings {
   showOwnedBadge: boolean;
   dimSeenItems: boolean;
   infiniteScroll: boolean;
-  glowSaleItems: boolean;
+  showSaleLabels: boolean;
   // Hides items in the main search results with wishCountThreshold wishes or fewer.
   hideLowWishItems: boolean;
   wishCountThreshold: number;
@@ -27,18 +27,20 @@ export interface NgRules {
 
 const SALE_GLOW_SCHEMA_VERSION = 2;
 const WISH_COUNT_SCHEMA_VERSION = 3;
+const SALE_LABEL_SCHEMA_VERSION = 4;
 
 const WISH_COUNT_DEFAULTS = { hideLowWishItems: false, wishCountThreshold: 0, infiniteScrollSuggested: false };
-type SettingsBeforeWishCount = Omit<Settings, keyof typeof WISH_COUNT_DEFAULTS>;
+type SettingsBeforeSaleLabel = Omit<Settings, 'showSaleLabels'> & { glowSaleItems: boolean };
+type SettingsBeforeWishCount = Omit<SettingsBeforeSaleLabel, keyof typeof WISH_COUNT_DEFAULTS>;
 
 export const settingsItem = storage.defineItem<Settings>('sync:settings', {
-  version: WISH_COUNT_SCHEMA_VERSION,
+  version: SALE_LABEL_SCHEMA_VERSION,
   fallback: {
     ngDisplayMode: 'hide',
     showOwnedBadge: true,
     dimSeenItems: false,
     infiniteScroll: true,
-    glowSaleItems: true,
+    showSaleLabels: true,
     ...WISH_COUNT_DEFAULTS,
   },
   migrations: {
@@ -49,9 +51,14 @@ export const settingsItem = storage.defineItem<Settings>('sync:settings', {
       ...settings,
       glowSaleItems: true,
     }),
-    [WISH_COUNT_SCHEMA_VERSION]: (settings: SettingsBeforeWishCount): Settings => ({
+    [WISH_COUNT_SCHEMA_VERSION]: (settings: SettingsBeforeWishCount): SettingsBeforeSaleLabel => ({
       ...settings,
       ...WISH_COUNT_DEFAULTS,
+    }),
+    // The label beside the price replaced the glow; keep the user's choice.
+    [SALE_LABEL_SCHEMA_VERSION]: ({ glowSaleItems, ...settings }: SettingsBeforeSaleLabel): Settings => ({
+      ...settings,
+      showSaleLabels: glowSaleItems,
     }),
   },
 });

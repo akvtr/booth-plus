@@ -8,6 +8,8 @@ export const LEGACY_CARD = {
   thumbnailImage: '.item-card__thumbnail-image',
   shopName: '.item-card__shop-name',
   title: '.item-card__title',
+  // In a flex row with the wish button (observed 2026-12-29).
+  price: '.price',
   // Empty in the page's HTML; BOOTH's React fills in the button once the counts have loaded (observed 2026-12-29).
   wishButtonPlace: '.l-item-card-favorite',
   // Its only text is the count, or a label in place of 0.
@@ -39,6 +41,8 @@ export const SHOP_CARD = {
   root: 'li.js-mount-point-shop-item-card',
   frame: '.item',
   thumbnail: '.thumb',
+  // In a wrapping flex row with the wish button (read from BOOTH's script 2026-12-29).
+  price: '.item-head .price',
   // JSON-encoded item summary.
   dataAttribute: 'item',
 } as const;

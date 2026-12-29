@@ -91,6 +91,7 @@ describe('parseCard (client-rendered card)', () => {
       categoryId: null,
     });
     expect(card?.thumbnail).toBe(element.querySelector(':scope > div.relative'));
+    expect(card?.priceElement?.textContent).toBe('¥ 1,200~');
   });
 
   it('waits until links are rendered', async () => {
@@ -124,7 +125,7 @@ function createShopCard(id: number): HTMLElement {
     shop: { name: 'Nine Gates' },
     tracking_data: { product_brand: 'yamirin', product_price: 2500, product_category: 215 },
   });
-  li.innerHTML = '<div class="item"><div class="thumb"><a href="/items/1"></a></div></div>';
+  li.innerHTML = '<div class="item"><div class="thumb"><a href="/items/1"></a></div><div class="item-head"><div class="lo-grid"><div class="price">2,500 JPY</div></div></div></div>';
   return li;
 }
 
@@ -142,6 +143,7 @@ describe('parseCard (shop page card)', () => {
     });
     expect(card?.frame).toBe(element.querySelector('.item'));
     expect(card?.thumbnail).toBe(element.querySelector('.thumb'));
+    expect(card?.priceElement?.textContent).toBe('2,500 JPY');
   });
 
   it('returns null for malformed JSON', () => {

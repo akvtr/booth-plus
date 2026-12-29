@@ -17,7 +17,7 @@ import type { MenuState } from './menuState';
 
 const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
 
-type ToggleableSetting = 'showOwnedBadge' | 'dimSeenItems' | 'glowSaleItems' | 'infiniteScroll';
+type ToggleableSetting = 'showOwnedBadge' | 'dimSeenItems' | 'showSaleLabels' | 'infiniteScroll';
 
 function settingToggle(settings: Settings, key: ToggleableSetting, label: string): HTMLElement {
   return checkbox(label, settings[key], (checked) => void updateSettings(() => ({ [key]: checked })));
@@ -49,8 +49,9 @@ export function buildBoothPageSections(state: MenuState): HTMLElement[] {
       checkbox(MESSAGES.forceEnglish, forceEnglish, (checked) => void forceEnglishItem.setValue(checked)),
     ]),
     element('section', {}, [
-      element('h3', { textContent: MESSAGES.saleGlowHeading }),
-      settingToggle(settings, 'glowSaleItems', MESSAGES.glowSaleItems),
+      element('h3', { textContent: MESSAGES.saleLabelHeading }),
+      settingToggle(settings, 'showSaleLabels', MESSAGES.showSaleLabels),
+      element('p', { className: 'hint', textContent: MESSAGES.saleLabelHint }),
     ]),
     element('section', {}, [
       element('h3', { textContent: MESSAGES.searchHeading }),
