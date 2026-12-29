@@ -121,6 +121,8 @@ const JAPANESE_MESSAGES = {
   purchaseTotalDetails: (orderCount: number, totaledAt: Date) =>
     `${orderCount} 件 / 最終集計: ${totaledAt.toLocaleString('ja-JP')}`,
   purchasesNotTotaled: '購入金額は未集計です',
+  savePurchaseImage: '画像を保存',
+  purchaseImageFailed: '画像を保存できませんでした。もう一度お試しください',
   yearlyChartHeading: '年別',
   monthlyChartHeading: (year: number, total: number) => `${year}年の月別(¥ ${total.toLocaleString('ja-JP')})`,
   yearLabel: (year: number) => `${year}年`,
@@ -291,6 +293,8 @@ const ENGLISH_MESSAGES: Messages = {
   purchaseTotalDetails: (orderCount: number, totaledAt: Date) =>
     `${orderCount} ${orderCount === 1 ? 'order' : 'orders'} / Last updated: ${totaledAt.toLocaleString(ENGLISH_LOCALE)}`,
   purchasesNotTotaled: 'Purchases not totaled yet',
+  savePurchaseImage: 'Save image',
+  purchaseImageFailed: 'Could not save the image. Please try again.',
   yearlyChartHeading: 'By year',
   monthlyChartHeading: (year: number, total: number) => `By month in ${year} (${formatYen(total)})`,
   yearLabel: (year: number) => String(year),

@@ -75,9 +75,34 @@
   margin-left: auto;
 }
 
+.save-button {
+  height: 28px;
+  padding: 0 16px;
+  border: 1px solid var(--bp-color-search-border);
+  border-radius: var(--bp-radius-box);
+  background: var(--bp-color-surface);
+  color: var(--bp-color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-button:hover:enabled {
+  background: var(--bp-color-hover);
+}
+
+.save-button[hidden] {
+  display: none;
+}
+
+.save-button:focus-visible,
 .total-button:focus-visible {
   outline: 2px solid var(--bp-color-chart-bar);
   outline-offset: 2px;
+}
+
+.save-error:not(:empty) {
+  margin-top: 8px;
 }
 
 .total-button {
@@ -92,6 +117,7 @@
   cursor: pointer;
 }
 
+.save-button:disabled,
 .total-button:disabled {
   opacity: 0.5;
   cursor: default;

@@ -6,6 +6,7 @@ import {
   OrdersSignInRequiredError,
   totalPurchases,
 } from '@/src/features/purchaseTotal/orderHistory';
+import { createPurchaseImageBlob } from '@/src/features/purchaseTotal/purchaseImage';
 import { mountPurchaseTotalPanel } from '@/src/features/purchaseTotal/purchaseTotalPanel';
 import { purchaseRecordsItem, purchasesTotaledAtItem, type PurchaseRecord } from '@/src/storage/items';
 import { flush } from './flush';
@@ -15,6 +16,8 @@ vi.mock('@/src/features/purchaseTotal/orderHistory', async (importOriginal) => (
   ...(await importOriginal<typeof import('@/src/features/purchaseTotal/orderHistory')>()),
   totalPurchases: vi.fn(),
 }));
+// happy-dom cannot draw; the image itself is covered in purchaseImage.test.ts.
+vi.mock('@/src/features/purchaseTotal/purchaseImage', () => ({ createPurchaseImageBlob: vi.fn() }));
 
 const TOTALED_AT = Date.UTC(2026, 11, 5);
 
@@ -101,6 +104,7 @@ describe('mountPurchaseTotalPanel', () => {
   beforeEach(() => {
     fakeBrowser.reset();
     vi.mocked(totalPurchases).mockReset();
+    vi.mocked(createPurchaseImageBlob).mockReset();
   });
   afterEach(() => {
     unmount();
@@ -110,6 +114,8 @@ describe('mountPurchaseTotalPanel', () => {
   const shadow = () => document.querySelector('booth-plus-purchase-total')!.shadowRoot!;
   const status = () => shadow().querySelector('.status')!;
   const totalButton = () => shadow().querySelector<HTMLButtonElement>('.total-button')!;
+  const saveButton = () => shadow().querySelector<HTMLButtonElement>('.save-button')!;
+  const saveError = () => shadow().querySelector('.save-error')!;
   const totalAmount = () => shadow().querySelector('.total-amount')?.textContent ?? null;
   const totalDetails = () => shadow().querySelector('.total-details')?.textContent ?? null;
   const yearlyChart = () => shadow().querySelectorAll<HTMLElement>('.chart')[0]!;
@@ -138,6 +144,7 @@ describe('mountPurchaseTotalPanel', () => {
     unmount = mountPurchaseTotalPanel();
     await flush();
     expect(status().textContent).toBe('購入金額は未集計です');
+    expect(saveButton().hidden).toBe(true);
     expect(shadow().querySelector<HTMLElement>('.charts')!.hidden).toBe(true);
   });
 
@@ -167,6 +174,7 @@ describe('mountPurchaseTotalPanel', () => {
     expect(totalAmount()).toBe('¥ 4,000');
     expect(totalDetails()).toBe(`3 件 / 最終集計: ${totaledAt}`);
     expect(status().textContent).toBe(`購入金額の合計 ¥ 4,000 3 件 / 最終集計: ${totaledAt}`);
+    expect(saveButton().hidden).toBe(false);
     // Years without purchases are kept so the chart reads as a timeline.
     expect([...yearlyChart().querySelectorAll('.label')].map((label) => label.textContent)).toEqual([
       '2024年',
@@ -208,6 +216,7 @@ describe('mountPurchaseTotalPanel', () => {
     expect(await purchasesTotaledAtItem.getValue()).not.toBeNull();
     expect(totalAmount()).toBe('¥ 300');
     expect(totalDetails()).toMatch(/^1 件 /);
+    expect(saveButton().hidden).toBe(false);
     expect(totalButton().disabled).toBe(false);
   });
 
@@ -378,11 +387,13 @@ describe('mountPurchaseTotalPanel', () => {
     expect(status().classList.contains('error')).toBe(false);
   });
 
-  describe('the highlighted total', () => {
+  describe('the highlighted total and the image button', () => {
     const records: Record<string, PurchaseRecord> = {
       1: { amount: 1000, month: '2024-03', orderedAt: '2024-03-02 10:00:00', itemSummary: 'Old hat' },
       2: { amount: 2500, month: '2026-01', orderedAt: '2026-01-05 10:00:00', itemSummary: 'Secret coat' },
     };
+    const IMAGE_URL_LIFETIME_MS = 60_000;
+    const image = new Blob(['png']);
 
     async function mountTotaled(
       saved: Record<string, PurchaseRecord> = records,
@@ -395,14 +406,15 @@ describe('mountPurchaseTotalPanel', () => {
     }
 
     it.each([
-      ['no order', {}, TOTALED_AT, '¥ 0'],
-      ['only free orders', { 1: { amount: 0, month: '2026-01' } }, TOTALED_AT, '¥ 0'],
-      ['no date', records, null, null],
-      ['an unusable date', records, Number.MAX_VALUE, null],
-    ])('fits a history with %s', async (_name, saved, totaledAt, amount) => {
+      ['no order', {}, TOTALED_AT, '¥ 0', true],
+      ['only free orders', { 1: { amount: 0, month: '2026-01' } }, TOTALED_AT, '¥ 0', false],
+      ['no date', records, null, null, true],
+      ['an unusable date', records, Number.MAX_VALUE, null, true],
+    ])('fits a history with %s', async (_name, saved, totaledAt, amount, isSaveHidden) => {
       await mountTotaled(saved, totaledAt);
       expect(totalAmount()).toBe(amount);
       if (amount === null) expect(status().textContent).toBe('購入金額は未集計です');
+      expect(saveButton().hidden).toBe(isSaveHidden);
       expect(shadow().querySelector<HTMLElement>('.charts')!.hidden).toBe(Object.keys(saved).length === 0);
     });
 
@@ -415,6 +427,7 @@ describe('mountPurchaseTotalPanel', () => {
       await flush();
       expect(status().textContent).toBe('');
       expect(totalButton().disabled).toBe(true);
+      expect(saveButton().hidden).toBe(true);
 
       fail(new Error('Storage failed'));
       await flush();
@@ -431,6 +444,8 @@ describe('mountPurchaseTotalPanel', () => {
       totalButton().click();
       expect(totalAmount()).toBeNull();
       expect(status().textContent).toBe('購入履歴を読み込み中… 1 ページ目');
+      expect(saveButton().hidden).toBe(false);
+      expect(saveButton().disabled).toBe(true);
 
       await flush();
       fail(new Error('HTTP 500'));
@@ -439,10 +454,140 @@ describe('mountPurchaseTotalPanel', () => {
       monthBar(3).click();
       expect(orderSummaries()).toEqual(['Old hat']);
       expect(totalAmount()).toBeNull();
+      expect(saveButton().hidden).toBe(true);
 
       totalAs(records);
       await clickTotal();
       expect(totalAmount()).toBe('¥ 3,500');
+      expect(saveButton().hidden).toBe(false);
+      expect(saveButton().disabled).toBe(false);
+    });
+
+    describe('saving', () => {
+      let clickedLinks: { href: string; download: string }[];
+      let clickLink: ReturnType<typeof vi.spyOn>;
+      let revoke: ReturnType<typeof vi.spyOn>;
+
+      beforeEach(() => {
+        clickedLinks = [];
+        let urlCount = 0;
+        vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:${++urlCount}`);
+        revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+        clickLink = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+          clickedLinks.push({ href: this.href, download: this.download });
+        });
+        vi.mocked(createPurchaseImageBlob).mockResolvedValue(image);
+      });
+      afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+      });
+
+      const savedData = () => vi.mocked(createPurchaseImageBlob).mock.calls.map(([data]) => data);
+      const dataOf = (selectedYear: number, months: Record<number, number>) => ({
+        total: 3500,
+        orderCount: 2,
+        totaledAt: new Date(TOTALED_AT),
+        years: [
+          { year: 2024, total: 1000 },
+          { year: 2025, total: 0 },
+          { year: 2026, total: 2500 },
+        ],
+        selectedYear,
+        months: Array.from({ length: 12 }, (_, index) => months[index + 1] ?? 0),
+      });
+
+      it('passes on only totals, whether or not a month is open', async () => {
+        await mountTotaled();
+        saveButton().click();
+        await flush();
+        monthBar(1).click();
+        saveButton().click();
+        await flush();
+        const expected = dataOf(2026, { 1: 2500 });
+        // Strict, so an order's details could not slip in as an extra key.
+        expect(savedData()).toStrictEqual([expected, expected]);
+        expect(clickedLinks.map(({ download }) => download)).toEqual(new Array(2).fill('booth-plus-purchases-2026.png'));
+        expect(shadow().querySelector('a[download]')).toBeNull();
+      });
+
+      it('saves once per click, as things were when it was clicked', async () => {
+        await mountTotaled();
+        let finish: (blob: Blob) => void = () => {};
+        vi.mocked(createPurchaseImageBlob).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+        saveButton().click();
+        saveButton().click();
+        expect(totalButton().disabled).toBe(true);
+        expect(totalAmount()).toBe('¥ 3,500');
+        yearBar('2024年').click();
+        finish(image);
+        await flush();
+        expect(clickedLinks.map(({ download }) => download)).toEqual(['booth-plus-purchases-2026.png']);
+        expect(totalButton().disabled).toBe(false);
+
+        saveButton().click();
+        await flush();
+        expect(savedData()).toStrictEqual([dataOf(2026, { 1: 2500 }), dataOf(2024, { 3: 1000 })]);
+        expect(clickedLinks[1]!.download).toBe('booth-plus-purchases-2024.png');
+      });
+
+      it('explains a failure until the next attempt, and releases an unused URL', async () => {
+        await mountTotaled();
+        vi.mocked(createPurchaseImageBlob).mockRejectedValueOnce(new Error('No canvas'));
+        saveButton().click();
+        await flush();
+        expect(saveError().textContent).toBe('画像を保存できませんでした。もう一度お試しください');
+        expect(totalAmount()).toBe('¥ 3,500');
+
+        clickLink.mockImplementationOnce(() => {
+          throw new Error('Blocked');
+        });
+        saveButton().click();
+        expect(saveError().textContent).toBe('');
+        await flush();
+        expect(saveError().textContent).not.toBe('');
+        expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:1');
+        expect(shadow().querySelector('a[download]')).toBeNull();
+
+        totalAs(records);
+        await clickTotal();
+        expect(saveError().textContent).toBe('');
+        saveButton().click();
+        await flush();
+        expect(clickedLinks).toHaveLength(1);
+      });
+
+      it('releases each URL a minute after its download starts, or when unmounted', async () => {
+        await mountTotaled();
+        vi.useFakeTimers();
+        const save = async () => {
+          saveButton().click();
+          await vi.advanceTimersByTimeAsync(0);
+        };
+        await save();
+        await vi.advanceTimersByTimeAsync(IMAGE_URL_LIFETIME_MS - 1);
+        expect(revoke).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(revoke.mock.calls).toEqual([['blob:1']]);
+
+        await save();
+        await save();
+        unmount();
+        expect(revoke.mock.calls).toEqual([['blob:1'], ['blob:2'], ['blob:3']]);
+        expect(vi.getTimerCount()).toBe(0);
+      });
+
+      it('downloads nothing once unmounted', async () => {
+        await mountTotaled();
+        let finish: (blob: Blob) => void = () => {};
+        vi.mocked(createPurchaseImageBlob).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+        saveButton().click();
+        unmount();
+        finish(image);
+        await flush();
+        expect(URL.createObjectURL).not.toHaveBeenCalled();
+        expect(clickedLinks).toEqual([]);
+      });
     });
   });
 });

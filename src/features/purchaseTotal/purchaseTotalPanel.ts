@@ -12,10 +12,29 @@ import {
   OrdersSignInRequiredError,
   totalPurchases,
 } from './orderHistory';
+import { createPurchaseImageBlob, type PurchaseImageColours, type PurchaseImageData } from './purchaseImage';
 import { monthlyTotals, ordersInMonth, sumAmounts, yearlyTotals, type PurchaseOrder } from './purchaseSummary';
 import styles from './purchaseTotalPanel.css?inline';
 
 const HOST_TAG = 'booth-plus-purchase-total';
+// The browser reads the file after the click returns, and does not say when it has finished.
+const IMAGE_URL_LIFETIME_MS = 60_000;
+
+const imageFileName = (year: number) => `booth-plus-purchases-${year}.png`;
+
+/** Reads the colours in use now, so the image follows the light or dark theme on screen. */
+function readImageColours(panel: HTMLElement): PurchaseImageColours {
+  const style = getComputedStyle(panel);
+  const colour = (token: string) => style.getPropertyValue(token).trim();
+  return {
+    surface: colour('--bp-color-surface'),
+    text: colour('--bp-color-text'),
+    subText: colour('--bp-color-text-sub'),
+    bar: colour('--bp-color-chart-bar'),
+    mutedBar: colour('--bp-color-chart-bar-muted'),
+    brand: colour('--bp-color-brand'),
+  };
+}
 
 function toValidDate(epochMilliseconds: number | null): Date | null {
   if (epochMilliseconds === null) return null;
@@ -45,10 +64,16 @@ function createOrderRow(order: PurchaseOrder, monthIndex: number): HTMLLIElement
   return row;
 }
 
-/** Shows the purchase total with yearly and monthly charts, the orders of a chosen month, and a button that totals the history again. */
+/** Shows the purchase total with yearly and monthly charts, the orders of a chosen month, and buttons that total the history again and save the charts as an image. */
 export function mountPurchaseTotalPanel(): () => void {
   const { host, shadow } = createShadowHost(HOST_TAG, styles);
   const status = element('div', { className: 'status', ariaLive: 'polite', ariaAtomic: 'true' });
+  const saveButton = element('button', {
+    type: 'button',
+    className: 'save-button',
+    textContent: MESSAGES.savePurchaseImage,
+    hidden: true,
+  });
   const totalButton = element('button', {
     type: 'button',
     className: 'total-button',
@@ -56,8 +81,10 @@ export function mountPurchaseTotalPanel(): () => void {
   });
   const toolbar = element('div', { className: 'toolbar' }, [
     element('div', { className: 'summary' }, [element('span', { className: 'mark' }, [createBrandMark()]), status]),
-    element('div', { className: 'actions' }, [totalButton]),
+    element('div', { className: 'actions' }, [saveButton, totalButton]),
   ]);
+  // Always in the page, so screen readers announce the text once it fills in.
+  const saveError = element('div', { className: 'save-error', role: 'alert' });
 
   const yearlyChart = element('div', { className: 'chart' });
   const monthlyHeading = element('h3', { className: 'heading' });
@@ -85,12 +112,16 @@ export function mountPurchaseTotalPanel(): () => void {
     monthOrdersHeader,
     monthOrders,
   ]);
-  const panel = element('div', { className: 'panel' }, [toolbar, charts]);
+  const panel = element('div', { className: 'panel' }, [toolbar, saveError, charts]);
   shadow.append(panel);
 
   let selectedYear: number | null = null;
   let selectedMonthIndex: number | null = null;
   let recordsById: Readonly<Record<string, PurchaseRecord>> = {};
+  // Null unless the total on screen is the last completed one, which is all an image may be made from.
+  let shownTotaledAt: Date | null = null;
+  let isDisposed = false;
+  const imageUrlTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   function selectMonth(monthIndex: number | null): void {
     selectedMonthIndex = monthIndex;
@@ -177,6 +208,11 @@ export function mountPurchaseTotalPanel(): () => void {
     if (closedMonthIndex !== null) monthlyChart.querySelectorAll<HTMLElement>('.column')[closedMonthIndex]?.focus();
   });
 
+  function setBusy(isBusy: boolean): void {
+    totalButton.disabled = isBusy;
+    saveButton.disabled = isBusy;
+  }
+
   function showStatus(message: string): void {
     status.classList.remove('error');
     status.replaceChildren(message);
@@ -185,6 +221,7 @@ export function mountPurchaseTotalPanel(): () => void {
   function showError(message: string): void {
     showStatus(message);
     status.classList.add('error');
+    saveButton.hidden = true;
   }
 
   async function showSummary(): Promise<void> {
@@ -193,9 +230,10 @@ export function mountPurchaseTotalPanel(): () => void {
       purchasesTotaledAtItem.getValue(),
     ]);
     recordsById = storedRecords;
-    const shownTotaledAt = toValidDate(totaledAt);
+    shownTotaledAt = toValidDate(totaledAt);
     const records = Object.values(recordsById);
     renderCharts();
+    saveButton.hidden = shownTotaledAt === null || records.length === 0;
     if (shownTotaledAt === null) {
       showStatus(MESSAGES.purchasesNotTotaled);
       return;
@@ -217,7 +255,9 @@ export function mountPurchaseTotalPanel(): () => void {
   }
 
   totalButton.addEventListener('click', async () => {
-    totalButton.disabled = true;
+    setBusy(true);
+    saveError.replaceChildren();
+    shownTotaledAt = null;
     // Replaces the old total before anything is awaited, so it never passes for the new one.
     showStatus(MESSAGES.purchaseTotalListProgress(1));
     try {
@@ -247,7 +287,55 @@ export function mountPurchaseTotalPanel(): () => void {
             : MESSAGES.purchaseTotalFailed,
       );
     } finally {
-      totalButton.disabled = false;
+      setBusy(false);
+    }
+  });
+
+  function releaseImageUrl(url: string): void {
+    clearTimeout(imageUrlTimers.get(url));
+    imageUrlTimers.delete(url);
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadImage(image: Blob, fileName: string): void {
+    const link = element('a', { download: fileName, hidden: true });
+    const url = URL.createObjectURL(image);
+    try {
+      link.href = url;
+      // Inside the shadow root, so BOOTH's own link handlers do not see an anchor being clicked.
+      shadow.append(link);
+      link.click();
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      throw error;
+    } finally {
+      link.remove();
+    }
+    imageUrlTimers.set(url, setTimeout(() => releaseImageUrl(url), IMAGE_URL_LIFETIME_MS));
+  }
+
+  saveButton.addEventListener('click', async () => {
+    if (shownTotaledAt === null || selectedYear === null) return;
+    setBusy(true);
+    saveError.replaceChildren();
+    try {
+      const records = Object.values(recordsById);
+      // Fixed before anything is awaited, so choosing another year meanwhile only affects the next image.
+      const data: PurchaseImageData = {
+        total: sumAmounts(records),
+        orderCount: records.length,
+        totaledAt: shownTotaledAt,
+        years: yearlyTotals(records),
+        selectedYear,
+        months: monthlyTotals(records, selectedYear),
+      };
+      const image = await createPurchaseImageBlob(data, readImageColours(panel));
+      if (isDisposed) return;
+      downloadImage(image, imageFileName(data.selectedYear));
+    } catch {
+      saveError.textContent = MESSAGES.purchaseImageFailed;
+    } finally {
+      setBusy(false);
     }
   });
 
@@ -256,10 +344,14 @@ export function mountPurchaseTotalPanel(): () => void {
   if (firstOrder) firstOrder.before(host);
   else document.body.prepend(host);
   // Totaling waits for this, or a slow first read could overwrite the new total.
-  totalButton.disabled = true;
+  setBusy(true);
   showSummary()
     .catch(() => showError(MESSAGES.purchaseTotalFailed))
-    .finally(() => (totalButton.disabled = false));
+    .finally(() => setBusy(false));
 
-  return () => host.remove();
+  return () => {
+    isDisposed = true;
+    for (const url of [...imageUrlTimers.keys()]) releaseImageUrl(url);
+    host.remove();
+  };
 }
