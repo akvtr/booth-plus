@@ -1,4 +1,4 @@
-import { LEGACY_CARD, MARKET_LIST_PAGE } from '@/src/booth/selectors';
+import { LEGACY_CARD, MAIN_CARD_LIST, MARKET_LIST_PAGE } from '@/src/booth/selectors';
 import { wideLayoutWidthsItem, type WideLayoutWidths } from '@/src/storage/items';
 import { clampWidth, mountResizeHandles, RESIZE_HANDLE_TAG } from './resizeHandles';
 
@@ -28,7 +28,7 @@ const PREVIEW_PANEL_WIDTH_PROPERTY = '--bp-preview-panel-width';
 
 function wideLayoutRules(): string {
   const layout = MARKET_LIST_PAGE.layout;
-  const cardList = `${layout} ${MARKET_LIST_PAGE.cardList}`;
+  const cardList = MAIN_CARD_LIST;
   const handle = `${layout} > ${RESIZE_HANDLE_TAG}`;
   return `
     ${PREVIEW_PANEL_TAG}, ${RESIZE_HANDLE_TAG} { display: none; }

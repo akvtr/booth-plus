@@ -1,4 +1,4 @@
-import { MARKET_LIST_PAGE } from '@/src/booth/selectors';
+import { MAIN_CARD_LIST, MARKET_LIST_PAGE } from '@/src/booth/selectors';
 import type { NgFilter } from '@/src/features/ngFilter';
 import { settingsItem } from '@/src/storage/items';
 import { element } from '@/src/ui/dom';
@@ -21,7 +21,7 @@ export interface InfiniteScrollDependencies {
 }
 
 function findCardList(root: ParentNode): HTMLElement | null {
-  return root.querySelector<HTMLElement>(`${MARKET_LIST_PAGE.layout} ${MARKET_LIST_PAGE.cardList}`);
+  return root.querySelector<HTMLElement>(MAIN_CARD_LIST);
 }
 
 function findPager(root: ParentNode): HTMLElement | null {
